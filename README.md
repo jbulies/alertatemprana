@@ -11,6 +11,7 @@
   <img alt="Versión 0.27.0" src="https://img.shields.io/badge/versión-0.27.0%20beta-0e7c7b">
   <a href="https://github.com/jbulies/alertatemprana/actions/workflows/ci.yml"><img alt="Pruebas" src="https://github.com/jbulies/alertatemprana/actions/workflows/ci.yml/badge.svg"></a>
   <img alt="Licencia GPL v3" src="https://img.shields.io/badge/licencia-GPL%20v3-6b7c8a">
+  <a href="https://doi.org/10.5281/zenodo.25108437"><img alt="DOI" src="https://zenodo.org/badge/DOI/10.5281/zenodo.25108437.svg"></a>
 </p>
 
 <p align="center">
