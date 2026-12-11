@@ -1,7 +1,28 @@
 <?php
-// Examen manual corto de Bioestadística (datos ficticios), excluido del cálculo de riesgo: «Examen de 3 preguntas
-// (prueba)», notas de 2 a 5 y nota del libro sacada de la tabla de decisiones. Temas distintos: las preguntas se
-// relacionan poco entre sí y la α sale baja, como en un examen real de 3 preguntas.
+// This file is part of Moodle - http://moodle.org/
+//
+// Moodle is free software: you can redistribute it and/or modify
+// it under the terms of the GNU General Public License as published by
+// the Free Software Foundation, either version 3 of the License, or
+// (at your option) any later version.
+//
+// Moodle is distributed in the hope that it will be useful,
+// but WITHOUT ANY WARRANTY; without even the implied warranty of
+// MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
+// GNU General Public License for more details.
+//
+// You should have received a copy of the GNU General Public License
+// along with Moodle.  If not, see <http://www.gnu.org/licenses/>.
+
+/**
+ * Examen manual corto de Bioestadística (datos ficticios), excluido del cálculo de riesgo: «Examen de 3 preguntas
+ * (prueba)», notas de 2 a 5 y nota del libro sacada de la tabla de decisiones. Temas distintos: las preguntas se
+ * relacionan poco entre sí y la α sale baja, como en un examen real de 3 preguntas.
+ *
+ * @package    local_alertatemprana
+ * @copyright  2026 jbulies
+ * @license    http://www.gnu.org/copyleft/gpl.html GNU GPL v3 or later
+ */
 define('CLI_SCRIPT', true);
 require(getenv('AT_MOODLE_CONFIG') ?: __DIR__ . '/../../../../../config.php');
 require_once(__DIR__ . '/comun.php');

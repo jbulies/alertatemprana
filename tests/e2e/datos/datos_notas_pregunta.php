@@ -1,8 +1,29 @@
 <?php
-// Exámenes manuales con notas por pregunta en Bioestadística (datos ficticios), excluidos del cálculo de riesgo:
-// - «Examen final escrito (prueba)»: 5 preguntas de 2 a 5 con las notas ya introducidas y la nota del libro sacada de la
-//   tabla de decisiones (con dos errores de tecleo a propósito, dos estudiantes a medias y algunos sin presentarse).
-// - «Examen parcial (prueba de planilla)»: sin configurar, para probar la planilla en el navegador.
+// This file is part of Moodle - http://moodle.org/
+//
+// Moodle is free software: you can redistribute it and/or modify
+// it under the terms of the GNU General Public License as published by
+// the Free Software Foundation, either version 3 of the License, or
+// (at your option) any later version.
+//
+// Moodle is distributed in the hope that it will be useful,
+// but WITHOUT ANY WARRANTY; without even the implied warranty of
+// MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
+// GNU General Public License for more details.
+//
+// You should have received a copy of the GNU General Public License
+// along with Moodle.  If not, see <http://www.gnu.org/licenses/>.
+
+/**
+ * Exámenes manuales con notas por pregunta en Bioestadística (datos ficticios), excluidos del cálculo de riesgo:
+ * - «Examen final escrito (prueba)»: 5 preguntas de 2 a 5 con las notas ya introducidas y la nota del libro sacada de la
+ *   tabla de decisiones (con dos errores de tecleo a propósito, dos estudiantes a medias y algunos sin presentarse).
+ * - «Examen parcial (prueba de planilla)»: sin configurar, para probar la planilla en el navegador.
+ *
+ * @package    local_alertatemprana
+ * @copyright  2026 jbulies
+ * @license    http://www.gnu.org/copyleft/gpl.html GNU GPL v3 or later
+ */
 define('CLI_SCRIPT', true);
 require(getenv('AT_MOODLE_CONFIG') ?: __DIR__ . '/../../../../../config.php');
 require_once(__DIR__ . '/comun.php');

@@ -267,3 +267,13 @@ En un curso desactivado no se calcula ni se guarda nada y la tarea nocturna lo o
 ---
 
 <p align="center"><sub>Licencia GNU GPL v3 o posterior · Desarrollado por jbulies</sub></p>
+
+## Cómo citar / How to cite
+
+Si usas Alerta temprana en un trabajo académico, cítalo con los datos de [CITATION.cff](CITATION.cff). GitHub los muestra en el botón *Cite this repository*.
+
+If you use Alerta temprana in academic work, please cite it using the metadata in [CITATION.cff](CITATION.cff). GitHub shows them under *Cite this repository*.
+
+<!-- DOI de Zenodo / Zenodo DOI badge:
+[![DOI](https://zenodo.org/badge/DOI/10.5281/zenodo.XXXXXXX.svg)](https://doi.org/10.5281/zenodo.XXXXXXX)
+-->

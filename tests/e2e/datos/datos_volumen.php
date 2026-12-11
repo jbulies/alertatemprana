@@ -1,8 +1,29 @@
 <?php
-// Prueba de volumen de Alerta temprana (datos permanentes del Moodle local; idempotente: si ya existen, no repite).
-// 6 años, 400 estudiantes en partes iguales; brigadas: 2 por año en 1.º-3.º y 4 grupos en 4.º-6.º.
-// Por año: 5-7 asignaturas en marcha (semestre actual) y 5-7 terminadas (curso pasado), con los mismos estudiantes.
-// Notas, actividad en el registro, jefes de año, profesores guía y algunos seguimientos y expedientes en cursos terminados.
+// This file is part of Moodle - http://moodle.org/
+//
+// Moodle is free software: you can redistribute it and/or modify
+// it under the terms of the GNU General Public License as published by
+// the Free Software Foundation, either version 3 of the License, or
+// (at your option) any later version.
+//
+// Moodle is distributed in the hope that it will be useful,
+// but WITHOUT ANY WARRANTY; without even the implied warranty of
+// MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
+// GNU General Public License for more details.
+//
+// You should have received a copy of the GNU General Public License
+// along with Moodle.  If not, see <http://www.gnu.org/licenses/>.
+
+/**
+ * Prueba de volumen de Alerta temprana (datos permanentes del Moodle local; idempotente: si ya existen, no repite).
+ * 6 años, 400 estudiantes en partes iguales; brigadas: 2 por año en 1.º-3.º y 4 grupos en 4.º-6.º.
+ * Por año: 5-7 asignaturas en marcha (semestre actual) y 5-7 terminadas (curso pasado), con los mismos estudiantes.
+ * Notas, actividad en el registro, jefes de año, profesores guía y algunos seguimientos y expedientes en cursos terminados.
+ *
+ * @package    local_alertatemprana
+ * @copyright  2026 jbulies
+ * @license    http://www.gnu.org/copyleft/gpl.html GNU GPL v3 or later
+ */
 define('CLI_SCRIPT', true);
 require(getenv('AT_MOODLE_CONFIG') ?: __DIR__ . '/../../../../../config.php');
 require_once(__DIR__ . '/comun.php');

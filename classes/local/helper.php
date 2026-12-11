@@ -221,9 +221,7 @@ class helper {
      */
     public static function footer(): string {
         $credit = \html_writer::div(
-            get_string('developedby', 'local_alertatemprana') . ' ' .
-            \html_writer::link('https://www.instagram.com/pepebulies', 'jbulies', ['target' => '_blank', 'rel' =>
-                'noopener noreferrer']),
+            get_string('developedby', 'local_alertatemprana') . ' jbulies',
             'footer-left'
         );
         return \html_writer::div($credit, 'lat-credit');

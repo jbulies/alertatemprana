@@ -1,0 +1,23 @@
+cff-version: 1.2.0
+message: "If you use this software, please cite it using the metadata from this file."
+type: software
+title: "Alerta temprana (local_alertatemprana)"
+abstract: >-
+  Moodle local plugin for the early detection of academic risk. It computes an
+  explainable 0-100 risk score per student and course from data Moodle already
+  records (course access, assessments, assignments and forums), supports the
+  follow-up of at-risk students, and validates the alert against actual results
+  (sensitivity, specificity, predictive values, ROC curve and AUC).
+authors:
+  - given-names: "José Ramón"
+    family-names: "Bulies Cruz"
+    orcid: "https://orcid.org/0009-0001-2226-6630"
+version: "0.27.0"
+date-released: "2026-12-11"
+license: GPL-3.0-or-later
+repository-code: "https://github.com/jbulies/alertatemprana"
+keywords:
+  - moodle
+  - learning analytics
+  - early warning
+  - medical education

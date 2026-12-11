@@ -904,13 +904,6 @@ body.lat-page {
     font-size: 0.8rem;
     color: var(--lat-faint);
 }
-.lat-credit .footer-left a {
-    color: inherit;
-    text-decoration: underline dotted;
-}
-.lat-credit .footer-left a:hover {
-    color: var(--lat-link);
-}
 
 /* Análisis por ítem. */
 .lat-itemform {
