@@ -1,0 +1,279 @@
+{{!
+    @template local_alertatemprana/global_student
+
+    Alerta temprana: un estudiante en todos sus cursos.
+
+    Context variables required for this template:
+    * picture, name, idnumber, profileurl, levelclass, kpis, summary, rows, factors, chart, recent, canglobal, listurl, backurl, backlabel, fromlist
+
+    Example context (json):
+    {}
+}}
+<div class="lat-wrap">
+    <p class="mb-2 d-flex justify-content-between flex-wrap gap-2">
+        <span>
+            {{#hasback}}<a href="{{backurl}}">← {{#backlabel}}{{backlabel}}{{/backlabel}}{{^backlabel}}{{#str}}global_back, local_alertatemprana{{/str}}{{/backlabel}}</a>{{/hasback}}
+            {{^hasback}}{{#canglobal}}<a href="{{listurl}}">← {{#str}}global_title, local_alertatemprana{{/str}}</a>{{/canglobal}}{{/hasback}}
+        </span>
+        {{#hasback}}{{#canglobal}}{{^fromlist}}<a href="{{listurl}}">{{#str}}global_title, local_alertatemprana{{/str}}</a>{{/fromlist}}{{/canglobal}}{{/hasback}}
+    </p>
+
+    <section class="lat-panel lat-hero {{levelclass}}">
+        <div class="lat-hero-who">
+            {{{picture}}}
+            <div>
+                <h3 class="lat-title"><a href="{{profileurl}}">{{name}}</a></h3>
+                {{#idnumber}}<div class="lat-muted">{{idnumber}}</div>{{/idnumber}}
+                {{#guide}}<div class="lat-muted">{{#str}}guide_of_student, local_alertatemprana, {{guide}}{{/str}}</div>{{/guide}}
+                <div class="lat-muted">{{summary}}</div>
+            </div>
+        </div>
+    </section>
+
+    <div class="lat-kpis">
+        {{#kpis}}<div class="lat-kpi {{class}}"><div class="lat-kpi-value">{{value}}</div><div class="lat-kpi-label">{{label}}</div></div>{{/kpis}}
+    </div>
+
+    <section class="lat-panel">
+        <h4>{{#str}}global_courses, local_alertatemprana{{/str}} {{{help.global_courses}}}</h4>
+        {{^hasrows}}<p class="lat-muted mb-0">{{#str}}global_noactive, local_alertatemprana{{/str}}</p>{{/hasrows}}
+        {{#hasrows}}
+        <div class="lat-scroll">
+            <table class="lat-table">
+                <thead><tr>
+                    <th scope="col">{{#str}}global_col_course, local_alertatemprana{{/str}}</th>
+                    <th scope="col">{{#str}}col_risk, local_alertatemprana{{/str}}</th>
+                    <th scope="col">{{#str}}col_factors, local_alertatemprana{{/str}}</th>
+                    <th scope="col">{{#str}}col_lastaccess, local_alertatemprana{{/str}}</th>
+                    <th scope="col">{{#str}}col_gradeavg, local_alertatemprana{{/str}}</th>
+                    <th scope="col">{{#str}}col_tasks, local_alertatemprana{{/str}}</th>
+                    <th scope="col">{{#str}}col_followup, local_alertatemprana{{/str}}</th>
+                </tr></thead>
+                <tbody>
+                {{#rows}}
+                <tr>
+                    <td>
+                        {{#hasurl}}<a class="lat-case-name" href="{{url}}">{{course}}</a>{{/hasurl}}{{^hasurl}}<strong>{{course}}</strong>{{/hasurl}}
+                        <div class="lat-muted">{{shortname}}{{#week}} · {{week}}{{/week}}{{#ended}} · {{#str}}global_ended, local_alertatemprana{{/str}}{{/ended}}</div>
+                    </td>
+                    <td>
+                        <span class="lat-pill {{levelclass}}">{{levelname}}</span>{{#levelnote}}<div class="lat-levelnote">{{levelnote}}</div>{{/levelnote}}
+                        {{#dismissed}}<div><span class="lat-dis">{{#str}}dis_badge, local_alertatemprana, {{disreason}}{{/str}}</span></div>{{/dismissed}}
+                    </td>
+                    <td>
+                        {{#reasons}}<div class="lat-factor-line"><span class="lat-pill {{levelclass}}">{{label}}</span> {{text}}</div>{{/reasons}}
+                        {{#factors}}<div class="lat-factor-line"><span class="lat-pill lat-lv0">{{label}}</span> {{text}}</div>{{/factors}}
+                    </td>
+                    <td>{{last}}</td>
+                    <td>{{gradeavg}}</td>
+                    <td>{{tasks}}</td>
+                    <td>
+                        <span class="lat-status {{statusclass}}">{{status}}</span>
+                        {{#hasexp}}<div><span class="lat-pill lat-lv1">{{#str}}tracked_hasexp, local_alertatemprana{{/str}}</span></div>{{/hasexp}}
+                    </td>
+                </tr>
+                {{#showevals}}
+                <tr class="lat-evals-row">
+                    <td colspan="7">
+                        <details class="lat-evals"{{#nfailed}} open{{/nfailed}}>
+                            <summary>{{#evalsall}}{{#str}}guide_evals_all, local_alertatemprana, {{shortname}}{{/str}}{{/evalsall}}{{^evalsall}}{{#str}}guide_evals_failed, local_alertatemprana, {{shortname}}{{/str}}{{/evalsall}}
+                                <span class="lat-pill {{#nfailed}}lat-lv3{{/nfailed}}{{^nfailed}}lat-lv1{{/nfailed}}">{{nfailed}}</span></summary>
+                            {{#hasevals}}
+                            <table class="lat-table lat-evals-table">
+                                <thead><tr>
+                                    <th scope="col">{{#str}}guide_eval_name, local_alertatemprana{{/str}}</th>
+                                    <th scope="col">{{#str}}guide_eval_result, local_alertatemprana{{/str}}</th>
+                                    <th scope="col">{{#str}}guide_eval_pass, local_alertatemprana{{/str}}</th>
+                                    <th scope="col">{{#str}}guide_eval_date, local_alertatemprana{{/str}}</th>
+                                </tr></thead>
+                                <tbody>
+                                {{#evals}}
+                                <tr>
+                                    <td>{{#hascategory}}<span class="lat-muted">{{category}} &rsaquo; </span>{{/hascategory}}{{name}}</td>
+                                    <td><span class="lat-pill {{stateclass}}">{{result}}</span></td>
+                                    <td>{{pass}}</td>
+                                    <td>{{date}}</td>
+                                </tr>
+                                {{/evals}}
+                                </tbody>
+                            </table>
+                            {{/hasevals}}
+                            {{^hasevals}}<p class="lat-muted mb-0">{{#str}}guide_evals_none, local_alertatemprana{{/str}}</p>{{/hasevals}}
+                        </details>
+                    </td>
+                </tr>
+                {{/showevals}}
+                {{/rows}}
+                </tbody>
+            </table>
+        </div>
+        <p class="lat-muted mb-0 mt-2">{{#str}}global_reasons_legend, local_alertatemprana{{/str}}</p>
+        {{/hasrows}}
+    </section>
+
+    {{#hasended}}
+    <details class="lat-help-sec">
+        <summary><span class="lat-help-stitle">{{#str}}global_ended_title, local_alertatemprana, {{nended}}{{/str}}</span></summary>
+        <div class="lat-help-body">
+            <p class="lat-muted">{{#str}}global_ended_desc, local_alertatemprana{{/str}}</p>
+            <div class="lat-scroll">
+                <table class="lat-table">
+                    <thead><tr>
+                        <th scope="col">{{#str}}global_col_course, local_alertatemprana{{/str}}</th>
+                        <th scope="col">{{#str}}global_col_final, local_alertatemprana{{/str}}</th>
+                        <th scope="col">{{#str}}col_gradeavg, local_alertatemprana{{/str}}</th>
+                        <th scope="col">{{#str}}col_tasks, local_alertatemprana{{/str}}</th>
+                        <th scope="col">{{#str}}col_followup, local_alertatemprana{{/str}}</th>
+                    </tr></thead>
+                    <tbody>
+                    {{#endedrows}}
+                    <tr>
+                        <td>
+                            {{#hasurl}}<a href="{{url}}">{{course}}</a>{{/hasurl}}{{^hasurl}}{{course}}{{/hasurl}}
+                            <div class="lat-muted">{{shortname}}{{#enddate}} · {{#str}}global_endedon, local_alertatemprana, {{enddate}}{{/str}}{{/enddate}}</div>
+                        </td>
+                        <td><span class="lat-pill {{levelclass}}">{{levelname}}</span>{{#levelnote}}<div class="lat-levelnote">{{levelnote}}</div>{{/levelnote}}</td>
+                        <td>{{gradeavg}}</td>
+                        <td>{{tasks}}</td>
+                        <td><span class="lat-status {{statusclass}}">{{status}}</span>{{#hasexp}} <span class="lat-pill lat-lv1">{{#str}}tracked_hasexp, local_alertatemprana{{/str}}</span>{{/hasexp}}</td>
+                    </tr>
+                    {{/endedrows}}
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </details>
+    {{/hasended}}
+
+    {{#showhistory}}
+    <section class="lat-panel" id="lat-history">
+        <h4>{{#str}}hist_title, local_alertatemprana{{/str}} {{{help.global_history}}}</h4>
+        {{^hashistory}}<p class="lat-muted mb-0">{{#str}}hist_none, local_alertatemprana{{/str}}</p>{{/hashistory}}
+        {{#hashistory}}
+        <p class="mb-2">{{#hasantecedents}}<span class="lat-pill lat-lv2">{{#str}}hist_ante, local_alertatemprana{{/str}}</span> {{historysummary}}{{/hasantecedents}}{{^hasantecedents}}<span class="lat-muted">{{#str}}hist_clean, local_alertatemprana{{/str}}</span>{{/hasantecedents}}</p>
+        {{#historygroups}}
+        <h5 class="lat-hist-group">{{period}}{{#year}} · {{year}}{{/year}} <span class="lat-muted small">{{summary}}</span></h5>
+        <div class="lat-scroll">
+            <table class="lat-table lat-hist-table">
+                <thead><tr>
+                    <th scope="col">{{#str}}global_col_course, local_alertatemprana{{/str}}</th>
+                    {{#historyresults}}<th scope="col">{{#str}}hist_col_result, local_alertatemprana{{/str}}</th>{{/historyresults}}
+                    <th scope="col">{{#str}}hist_col_risk, local_alertatemprana{{/str}}</th>
+                    <th scope="col">{{#str}}col_followup, local_alertatemprana{{/str}}</th>
+                    <th scope="col">{{#str}}hist_col_exp, local_alertatemprana{{/str}}</th>
+                </tr></thead>
+                <tbody>
+                {{#rows}}
+                <tr>
+                    <td>
+                        <strong>{{course}}</strong>
+                        <div class="lat-muted">{{shortname}} · {{#str}}global_endedon, local_alertatemprana, {{enddate}}{{/str}}</div>
+                        {{#brigade}}<div class="lat-muted small">{{brigade}}{{#guide}} · {{#str}}guide_of_student, local_alertatemprana, {{guide}}{{/str}}{{/guide}}</div>{{/brigade}}
+                    </td>
+                    {{#results}}
+                    <td>
+                        <span class="lat-pill {{resultclass}}">{{result}}</span>
+                        {{#total}}<div class="lat-muted small">{{total}}</div>{{/total}}
+                        {{#evals}}<div class="small{{#hasfailedevals}} lat-gfail-red{{/hasfailedevals}}">{{evals}}</div>{{/evals}}
+                    </td>
+                    {{/results}}
+                    <td>
+                        <span class="lat-pill {{levelclass}}">{{levelname}}</span>
+                        {{#highweeks}}<div class="lat-muted small">{{highweeks}}</div>{{/highweeks}}
+                        {{#dismissed}}<div class="lat-muted small">{{#str}}dis_badge, local_alertatemprana, {{dismissed}}{{/str}}</div>{{/dismissed}}
+                    </td>
+                    <td>
+                        {{#status}}<span class="lat-status {{statusclass}}">{{status}}</span>{{/status}}
+                        {{#followups}}<div class="lat-muted small">{{followups}}</div>{{/followups}}
+                        {{^status}}{{^followups}}<span class="lat-muted">—</span>{{/followups}}{{/status}}
+                    </td>
+                    <td>
+                        {{#hasexp}}
+                        <div><span class="lat-pill lat-lv1">{{expcode}}</span></div>
+                        {{#expmeasures}}<div class="lat-muted small">{{expmeasures}}</div>{{/expmeasures}}
+                        {{#exppdf}}<div class="small"><a href="{{exppdf}}">PDF</a> · <a href="{{expdocx}}">Word</a></div>{{/exppdf}}
+                        {{/hasexp}}
+                        {{^hasexp}}<span class="lat-muted">—</span>{{/hasexp}}
+                    </td>
+                </tr>
+                {{/rows}}
+                </tbody>
+            </table>
+        </div>
+        {{/historygroups}}
+        {{/hashistory}}
+    </section>
+    {{/showhistory}}
+
+    <div class="lat-cols lat-cols-even">
+        <section class="lat-panel">
+            <h4>{{#str}}global_factors, local_alertatemprana{{/str}} {{{help.global_factors}}}</h4>
+            {{#hasfactors}}
+            {{#factors}}
+            <div class="lat-factor {{class}}">
+                <div class="lat-factor-top"><span>{{name}}</span><strong>{{n}}/{{total}}</strong></div>
+                <div class="lat-bar"><span style="width: {{pct}}%;"></span></div>
+            </div>
+            {{/factors}}
+            {{/hasfactors}}
+            {{^hasfactors}}<p class="lat-muted">{{#str}}global_nofactors, local_alertatemprana{{/str}}</p>{{/hasfactors}}
+        </section>
+        <section class="lat-panel">
+            <h4>{{#str}}global_evolution, local_alertatemprana{{/str}} {{{help.global_evolution}}}</h4>
+            {{#haschart}}{{{chart}}}{{/haschart}}
+            {{^haschart}}<p class="lat-muted">{{#str}}timeline_empty, local_alertatemprana{{/str}}</p>{{/haschart}}
+        </section>
+    </div>
+
+    {{#shownotes}}
+    <section class="lat-panel" id="lat-notes">
+        <h4>{{#str}}gnote_title, local_alertatemprana{{/str}} {{{help.gnote}}}</h4>
+        <p class="lat-muted">{{#str}}gnote_intro, local_alertatemprana{{/str}}</p>
+        {{#canwritenote}}
+        <form method="post" action="{{noteaction}}" class="lat-note-form mb-3">
+            <input type="hidden" name="sesskey" value="{{sesskey}}">
+            <input type="hidden" name="addnote" value="1">
+            <label class="visually-hidden" for="lat-note-text">{{#str}}gnote_add, local_alertatemprana{{/str}}</label>
+            <textarea class="form-control" id="lat-note-text" name="note" rows="3" maxlength="{{notemax}}" required placeholder="{{#str}}gnote_placeholder, local_alertatemprana{{/str}}"></textarea>
+            <button type="submit" class="btn btn-primary btn-sm mt-2">{{#str}}gnote_add, local_alertatemprana{{/str}}</button>
+        </form>
+        {{/canwritenote}}
+        {{#hasnotes}}
+        {{#notes}}
+        <div class="lat-note">
+            <div class="lat-note-top"><span class="lat-pill {{#notice}}lat-lv2{{/notice}}{{^notice}}lat-mine{{/notice}}">{{kind}}</span> <span class="lat-muted">{{date}} · {{author}}{{#course}} · {{course}}{{/course}}{{#recipients}} · {{#str}}gnote_to, local_alertatemprana, {{recipients}}{{/str}}{{/recipients}}</span></div>
+            <div class="lat-usertext">{{{text}}}</div>
+            {{#edited}}<div class="lat-muted small">{{#str}}gnote_edited, local_alertatemprana, {{edited}}{{/str}}</div>{{/edited}}
+            {{#canedit}}
+            <details class="lat-note-edit">
+                <summary class="lat-muted small">{{#str}}gnote_edit, local_alertatemprana, {{until}}{{/str}}</summary>
+                <form method="post" action="{{noteaction}}" class="mt-2">
+                    <input type="hidden" name="sesskey" value="{{sesskey}}">
+                    <input type="hidden" name="editnote" value="{{id}}">
+                    <label class="visually-hidden" for="lat-note-edit-{{id}}">{{#str}}gnote_edit_label, local_alertatemprana{{/str}}</label>
+                    <textarea class="form-control" id="lat-note-edit-{{id}}" name="note" rows="3" maxlength="{{notemax}}" required>{{raw}}</textarea>
+                    <button type="submit" class="btn btn-primary btn-sm mt-2">{{#str}}savechanges{{/str}}</button>
+                    <a class="btn btn-link btn-sm text-danger mt-2" href="{{deleteurl}}">{{#str}}gnote_delete, local_alertatemprana{{/str}}</a>
+                </form>
+            </details>
+            {{/canedit}}
+        </div>
+        {{/notes}}
+        {{/hasnotes}}
+        {{^hasnotes}}<p class="lat-muted mb-0">{{#str}}gnote_none, local_alertatemprana{{/str}}</p>{{/hasnotes}}
+    </section>
+    {{/shownotes}}
+
+    <section class="lat-panel">
+        <h4>{{#str}}global_recent, local_alertatemprana{{/str}} {{{help.global_recent}}}</h4>
+        {{#hasrecent}}
+        {{#recent}}
+        <div class="lat-note">
+            <div class="lat-note-top"><span class="lat-status {{statusclass}}">{{status}}</span> <span class="lat-muted">{{date}} · {{course}} · {{author}}</span></div>
+            {{#hasnote}}<div class="lat-usertext">{{{note}}}</div>{{/hasnote}}
+        </div>
+        {{/recent}}
+        {{/hasrecent}}
+        {{^hasrecent}}<p class="lat-muted">{{#str}}history_none, local_alertatemprana{{/str}}</p>{{/hasrecent}}
+    </section>
+</div>

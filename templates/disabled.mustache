@@ -1,0 +1,26 @@
+{{!
+    @template local_alertatemprana/disabled
+
+    Alerta temprana: aviso cuando el curso no está monitoreado.
+
+    Context variables required for this template:
+    * lastchange, canenable, action, sesskey, settingsurl
+
+    Example context (json):
+    {}
+}}
+<div class="lat-wrap">
+    <div class="lat-empty">
+        <h3 class="lat-title">{{#str}}disabled_title, local_alertatemprana{{/str}}</h3>
+        <p class="lat-lead">{{#str}}disabled_text, local_alertatemprana{{/str}}</p>
+        {{#lastchange}}<p class="lat-muted">{{lastchange}}</p>{{/lastchange}}
+        {{#canenable}}
+        <form method="post" action="{{action}}" class="d-inline">
+            <input type="hidden" name="sesskey" value="{{sesskey}}">
+            <input type="hidden" name="action" value="enable">
+            <button type="submit" class="btn btn-primary">{{#str}}disabled_enable, local_alertatemprana{{/str}}</button>
+        </form>
+        <a class="btn btn-secondary" href="{{settingsurl}}">{{#str}}view_settings, local_alertatemprana{{/str}}</a>
+        {{/canenable}}
+    </div>
+</div>

@@ -1,0 +1,182 @@
+{{!
+    @template local_alertatemprana/item
+
+    Alerta temprana: análisis de los resultados de un ítem de evaluación.
+
+    Context variables required for this template:
+    * hasitems, items, action, courseid, computed
+
+    Example context (json):
+    {}
+}}
+<div class="lat-wrap">
+    <header class="lat-head">
+        <div>
+            <h3 class="lat-title">{{#str}}view_item, local_alertatemprana{{/str}}</h3>
+            <p class="lat-lead mb-0">{{#str}}item_intro, local_alertatemprana{{/str}}</p>
+        </div>
+        {{#computed}}
+        <div class="lat-head-actions">
+            <a class="btn btn-outline-secondary btn-sm" href="{{xlsxurl}}">{{#str}}export_xlsx, local_alertatemprana{{/str}}</a>
+        </div>
+        {{/computed}}
+    </header>
+
+    {{#banner.has}}
+    <div class="alert {{banner.class}}">{{banner.text}}</div>
+    {{/banner.has}}
+
+    {{^hasitems}}
+    <div class="lat-empty"><p class="lat-lead mb-0">{{#str}}item_noitems, local_alertatemprana{{/str}}</p></div>
+    {{/hasitems}}
+
+    {{#hasitems}}
+    <section class="lat-panel">
+        <form method="get" action="{{action}}" class="lat-valform lat-itemform">
+            <input type="hidden" name="id" value="{{courseid}}">
+            <input type="hidden" name="view" value="item">
+            <div class="lat-itemform-select">
+                <label for="lat-itemsel">{{#str}}item_select, local_alertatemprana{{/str}} {{{help.item_select}}}</label>
+                <select id="lat-itemsel" name="item" class="form-select">
+                    {{#items}}<option value="{{value}}" {{#selected}}selected{{/selected}}>{{name}}</option>{{/items}}
+                </select>
+            </div>
+            <div class="lat-valform-go">
+                <button type="submit" class="btn btn-primary">{{#str}}item_run, local_alertatemprana{{/str}}</button>
+            </div>
+        </form>
+    </section>
+    {{/hasitems}}
+
+    {{#computed}}
+    {{#empty}}<div class="alert alert-warning">{{#str}}item_nograde, local_alertatemprana{{/str}}</div>{{/empty}}
+
+    <section class="lat-panel">
+        <h4>{{itemname}} {{{help.item_table}}}</h4>
+        <p class="lat-muted">{{rule}}</p>
+        <div class="lat-scroll">
+            <table class="lat-table lat-itemtable">
+                <thead>
+                    <tr>
+                        <th rowspan="2">{{#str}}item_brigade, local_alertatemprana{{/str}}</th>
+                        <th rowspan="2">{{#str}}item_enrolled, local_alertatemprana{{/str}}</th>
+                        <th rowspan="2">{{#str}}item_present, local_alertatemprana{{/str}}</th>
+                        <th colspan="4" class="text-center">{{#str}}item_grades, local_alertatemprana{{/str}}</th>
+                        <th rowspan="2">{{#str}}item_promo_enrolled, local_alertatemprana{{/str}}</th>
+                        <th rowspan="2">{{#str}}item_promo_present, local_alertatemprana{{/str}}</th>
+                        <th rowspan="2">{{#str}}item_quality, local_alertatemprana{{/str}}</th>
+                    </tr>
+                    <tr><th>5</th><th>4</th><th>3</th><th>2</th></tr>
+                </thead>
+                <tbody>
+                    {{#rows}}
+                    <tr class="{{#istotal}}lat-total-row{{/istotal}}">
+                        <td><strong>{{name}}</strong></td>
+                        <td>{{enrolled}}</td>
+                        <td>{{present}}</td>
+                        <td>{{c5}}</td><td>{{c4}}</td><td>{{c3}}</td><td>{{c2}}</td>
+                        <td>{{promo_enrolled_text}}</td>
+                        <td>{{promo_present_text}}</td>
+                        <td>{{quality_text}}</td>
+                    </tr>
+                    {{/rows}}
+                </tbody>
+            </table>
+        </div>
+        <ul class="lat-formulas lat-muted">
+            <li>{{#str}}item_f_promo_enrolled, local_alertatemprana{{/str}}</li>
+            <li>{{#str}}item_f_promo_present, local_alertatemprana{{/str}}</li>
+            <li>{{#str}}item_f_quality, local_alertatemprana{{/str}}</li>
+        </ul>
+    </section>
+
+    {{^empty}}
+    <div class="lat-subhead"><span>{{#str}}h_item_kpis, local_alertatemprana{{/str}}</span> {{{help.item_kpis}}}</div>
+    <div class="lat-kpis lat-kpis-4">
+        {{#kpis}}
+        <div class="lat-kpi {{class}}">
+            <div class="lat-kpi-value">{{value}}</div>
+            <div class="lat-kpi-label">{{label}}</div>
+        </div>
+        {{/kpis}}
+    </div>
+
+    {{#hashighlights}}
+    <section class="lat-panel">
+        <h4>{{#str}}h_item_highlights, local_alertatemprana{{/str}} {{{help.item_highlights}}}</h4>
+        <ul class="lat-highlights">
+            {{#highlights}}<li>{{text}}</li>{{/highlights}}
+        </ul>
+    </section>
+    {{/hashighlights}}
+
+    {{#haschart}}
+    <div class="lat-cols lat-cols-even">
+        <section class="lat-panel">
+            <h4>{{#str}}h_item_chart_cats, local_alertatemprana{{/str}} {{{help.item_chart_cats}}}</h4>
+            {{{chartcats}}}
+        </section>
+        <section class="lat-panel">
+            <h4>{{#str}}h_item_chart_rates, local_alertatemprana{{/str}} {{{help.item_chart_rates}}}</h4>
+            {{{chartrates}}}
+        </section>
+    </div>
+    {{/haschart}}
+
+    {{#charthist}}
+    <section class="lat-panel">
+        <h4>{{#str}}h_item_chart_hist, local_alertatemprana{{/str}} {{{help.item_chart_hist}}}</h4>
+        {{{charthist}}}
+    </section>
+    {{/charthist}}
+
+    {{#hasquestions}}
+    <section class="lat-panel">
+        <h4>{{#str}}h_item_questions, local_alertatemprana{{/str}} {{{help.item_questions}}}</h4>
+        <div class="lat-cols lat-cols-even">
+            <div>
+                <h5 class="lat-qhead">{{#str}}item_hardest, local_alertatemprana{{/str}}</h5>
+                {{#hard}}<div class="lat-qrow"><span class="lat-pill lat-lv3">{{pct}} %</span> {{> local_alertatemprana/item_question }}</div>{{/hard}}
+            </div>
+            <div>
+                <h5 class="lat-qhead">{{#str}}item_easiest, local_alertatemprana{{/str}}</h5>
+                {{#easy}}<div class="lat-qrow"><span class="lat-pill lat-lv1">{{pct}} %</span> {{> local_alertatemprana/item_question }}</div>{{/easy}}
+            </div>
+        </div>
+    </section>
+    {{/hasquestions}}
+    {{/empty}}
+
+    {{#qa.show}}{{#qa}}{{> local_alertatemprana/item_qa }}{{/qa}}{{/qa.show}}
+
+    <section class="lat-panel">
+        <h4>{{#str}}h_item_students, local_alertatemprana{{/str}} {{{help.item_students}}}</h4>
+        <div class="lat-scroll">
+            <table class="lat-table">
+                <thead>
+                    <tr>
+                        <th>{{#str}}student, local_alertatemprana{{/str}}</th>
+                        <th>{{#str}}item_brigade, local_alertatemprana{{/str}}</th>
+                        <th>{{#str}}item_result, local_alertatemprana{{/str}}</th>
+                        <th>%</th>
+                        <th>{{#str}}item_grade, local_alertatemprana{{/str}}</th>
+                        <th>{{#str}}item_risknow, local_alertatemprana{{/str}}</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {{#students}}
+                    <tr>
+                        <td><a href="{{url}}">{{name}}</a></td>
+                        <td>{{groups}}</td>
+                        <td>{{value}}{{#state}} <span class="lat-muted">{{state}}</span>{{/state}}</td>
+                        <td>{{pct}}</td>
+                        <td><span class="lat-pill {{catclass}}">{{cat}}</span></td>
+                        <td><span class="lat-pill {{levelclass}}">{{levelname}}</span></td>
+                    </tr>
+                    {{/students}}
+                </tbody>
+            </table>
+        </div>
+    </section>
+    {{/computed}}
+</div>

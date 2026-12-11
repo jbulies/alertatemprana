@@ -1,0 +1,172 @@
+{{!
+    @template local_alertatemprana/help_guide_pt
+
+    Alerta precoce: ajuda para o professor tutor e o coordenador de ano (português europeu).
+
+    Context variables required for this template:
+    * back, roles, hasroles, grace, gradeslevels, gradesfailed, gradesall, digest, iscoordinator, huburl, prefsurl
+
+    Example context (json):
+    {"grace": 15, "gradesfailed": true, "digest": true, "iscoordinator": true, "huburl": "https://example.com/local/alertatemprana/mybrigades.php", "prefsurl": "https://example.com/message/notificationpreferences.php"}
+}}
+<div class="lat-wrap lat-help" id="lat-help">
+    {{> local_alertatemprana/back_link}}
+    {{> local_alertatemprana/help_roles}}
+    <header class="lat-head">
+        <div>
+            <h3 class="lat-title">Ajuda para o professor tutor e o coordenador de ano</h3>
+            <p class="lat-lead mb-0">O que vê em <em>A minha turma</em> ou <em>O meu ano</em>, como ler cada dado, os avisos e notas, os relatórios e o resumo semanal.</p>
+        </div>
+        <div class="lat-head-actions">
+            <a class="btn btn-outline-secondary btn-sm" href="{{huburl}}">Ir para os meus estudantes</a>
+            <button type="button" class="btn btn-outline-secondary btn-sm" data-lat-help="expand">Expandir tudo</button>
+            <button type="button" class="btn btn-outline-secondary btn-sm" data-lat-help="collapse">Recolher tudo</button>
+        </div>
+    </header>
+
+    <div class="lat-help-search">
+        <label for="lat-help-q" class="visually-hidden">Pesquisar na ajuda</label>
+        <input type="search" id="lat-help-q" class="form-control" placeholder="Pesquisar na ajuda (por exemplo: aviso, relatório, sem acompanhamento, gráfico)…" autocomplete="off">
+        <p class="lat-muted mb-0 mt-1" id="lat-help-noresults" hidden>Nenhuma secção contém esse texto.</p>
+    </div>
+
+    <nav class="lat-chips lat-help-toc" aria-label="Índice da ajuda">
+        <a class="lat-chip" href="#guia-papel">O seu papel</a>
+        <a class="lat-chip" href="#guia-pantalla">A minha turma e O meu ano</a>
+        <a class="lat-chip" href="#guia-riesgo">Como se calcula</a>
+        <a class="lat-chip" href="#guia-estudiante">Um estudante</a>
+        <a class="lat-chip" href="#guia-avisos">Avisos e notas</a>
+        <a class="lat-chip" href="#guia-informes">Relatórios</a>
+        <a class="lat-chip" href="#guia-resumen">Resumo semanal</a>
+        <a class="lat-chip" href="#guia-jefe">Coordenador de ano</a>
+        <a class="lat-chip" href="#guia-periodo">Período e privacidade</a>
+    </nav>
+
+    <details class="lat-help-sec" id="guia-papel" open>
+        <summary><span class="lat-help-num">1</span><span class="lat-help-stitle">O seu papel</span></summary>
+        <div class="lat-help-body">
+            <p>O <strong>professor tutor</strong> acompanha uma turma (um grupo global do seu ano) e o <strong>coordenador de ano</strong> todas as turmas do seu ano. O Alerta precoce mostra-lhes os seus estudantes em <strong>todas as suas disciplinas</strong> com o plugin ativado, mesmo sem estarem inscritos nelas: não é preciso pedir acesso a cada disciplina.</p>
+            <ul>
+                <li>Entra pela barra superior do Moodle: <strong>A minha turma</strong> (tutor) ou <strong>O meu ano</strong> (coordenador de ano). Se tiver vários papéis verá um só acesso com um separador por papel.</li>
+                <li>Os dados são os mesmos que veem os professores de cada disciplina: não calcula nada, reúne o que se passa em todas.</li>
+                <li>O seu trabalho é olhar para o estudante como um todo: se vai mal em várias disciplinas, se alguém o está a acompanhar e se é preciso falar com ele ou com a família.</li>
+            </ul>
+            <div class="lat-help-tip">A ajuda sobre como funciona cada disciplina (cálculo detalhado, lista da disciplina, acompanhamento, processo) está no separador <em>Alerta precoce → Ajuda</em> de qualquer disciplina em que seja professor.</div>
+        </div>
+    </details>
+
+    <details class="lat-help-sec" id="guia-pantalla" open>
+        <summary><span class="lat-help-num">2</span><span class="lat-help-stitle">A minha turma e O meu ano</span></summary>
+        <div class="lat-help-body">
+            <p>Em cima estão os <strong>números</strong> da turma ou do ano; por baixo, o <strong>panorama</strong> e uma linha por estudante, primeiro os de maior risco. <strong>Clique num número</strong> e a lista mostra exatamente esses estudantes: por exemplo, «Com disciplinas reprovadas».</p>
+            <dl class="lat-help-dl">
+                <dt>Risco alto / Risco médio</dt><dd>Estudantes cujo nível mais alto, entre todas as suas disciplinas em curso, é alto ou médio.</dd>
+                <dt>Com processo</dt><dd>Têm um processo de risco aberto nalguma disciplina.</dd>
+                {{^gradeslevels}}<dt>Com disciplinas reprovadas</dt><dd>Nalguma disciplina, o <strong>total da disciplina</strong> na pauta está abaixo da aprovação. É o total que o estudante vê: a nota ponderada do que foi classificado até hoje, por isso é a melhor estimativa da nota final enquanto a disciplina está em curso. Usa-se a «nota de aprovação» do total ou, se não a tiver, a percentagem de aprovação configurada na disciplina. Conta a partir de 2 avaliações classificadas (com uma, o total é essa avaliação) e só se o estudante já puder ver o total tal como está guardado: não conta se tiver notas ocultas nessa disciplina (o panorama diz «sem total») nem se a pauta estiver por recalcular («Pendente»: o Moodle recalcula-a ao abrir a pauta e o Alerta precoce, todas as noites) ou tiver um erro de cálculo («Erro na pauta»: o professor vê-o no diagnóstico da disciplina). Se o professor lançou a nota final à mão, diz «Nota final».</dd>
+                <dt>Com avaliações com reprovação</dt><dd>Têm alguma avaliação com reprovação que já podem ver na sua pauta.</dd>{{/gradeslevels}}
+                <dt>Com medidas vencidas</dt><dd>Alguma medida do plano de um processo passou a sua data sem resultado.</dd>
+                <dt>Com antecedentes</dt><dd>No seu <strong>histórico</strong> há disciplinas reprovadas{{#gradeslevels}} (neste site o tutor não vê notas: só contam os processos){{/gradeslevels}} ou processos de disciplinas já fechadas, deste ano ou de anos anteriores. A marca leva ao histórico na vista do estudante. É apenas informativa: não muda o risco.</dd>
+                <dt>Em risco alto sem acompanhamento</dt><dd>Estão há pelo menos <strong>7 dias seguidos em risco alto</strong> numa disciplina e o seu professor não registou nenhum acompanhamento (nem abriu um processo) desde que esse risco alto começou. A lista indica-o por baixo do nível de risco: «Sem acompanhamento (7+ dias): MET-2026» (ao passar o rato, os dias em risco alto de cada disciplina). É o primeiro a ver. O risco médio não conta, porque significa «convém estar atento», e quem acabou de entrar em risco alto também não: o seu professor ainda não teve tempo. Um acompanhamento anterior a esse risco alto não conta. Se a disciplina não guarda instantâneos diários, conta o risco alto sem nenhum acompanhamento.</dd>
+                <dt>Disciplinas em risco</dt><dd>As disciplinas em risco médio ou alto, com a sua pontuação (0 a 100; mais alta, mais risco).</dd>
+                <dt>Reprovado</dt><dd>{{#gradeslevels}}Neste site não se mostra: só o nível.{{/gradeslevels}}{{^gradeslevels}}O que está reprovado em cada disciplina: junto ao seu nome, num quadrado, o número de avaliações com reprovação, e a vermelho, <span class="lat-gtotal">45 %</span>, o total da disciplina, quando o total da disciplina está abaixo da aprovação. «Ver as avaliações» diz quais. Clique no cabeçalho «Reprovado» para ordenar de mais para menos; outra vez, para voltar à ordem por risco.{{/gradeslevels}}</dd>
+                <dt>Caso</dt><dd>Estado do último acompanhamento dos seus professores (pendente, contactado, em acompanhamento, resolvido), processos, medidas pendentes e vencidas, e avisos recentes que lhe enviaram.</dd>
+            </dl>
+            <p><strong>Pesquisar e filtrar a lista:</strong> por cima da lista há uma pesquisa por nome; não importam as maiúsculas nem os acentos («perez» encontra «Pérez») e podem escrever-se várias palavras por qualquer ordem. Também se pode filtrar por <strong>disciplina</strong> e por <strong>situação</strong> (risco alto ou médio, disciplinas reprovadas, avaliações com reprovação, 3 ou mais, sem acompanhamento, com processo, medidas vencidas) e, em <em>O meu ano</em>, por <strong>turma</strong>, e combinar tudo: por exemplo, a turma 21, Bioestatística e «Com 3 ou mais avaliações com reprovação». Com uma disciplina escolhida, a lista é a dessa disciplina: o risco, as disciplinas em risco, o acompanhamento, o que está reprovado e as situações do filtro referem-se só a ela (se o estudante está pior noutra, indica-se por baixo, por exemplo «Risco alto em PC»). Clicar no nome de uma turma na tabela do panorama mostra na lista só essa turma. Os filtros só mudam a lista: os números de cima, o panorama e os relatórios continuam a ser de todo o ano ou da turma. Os filtros são lembrados ao abrir um estudante e voltar.</p>
+            <p><strong>Imprimir lista</strong> imprime a lista tal como está filtrada, numa folha compacta (estudante, turma, risco e o que está reprovado com as suas avaliações): serve para a levar a uma reunião ou guardá-la em PDF a partir do navegador.</p>
+            <p>A marca <span class="lat-pill lat-lv2">1 aviso recente</span> indica que um professor o avisou sobre esse estudante nas duas últimas semanas: clique nela para o ler.</p>
+            <p>O <strong>panorama</strong> (pode ser recolhido) responde a perguntas que a lista não responde:</p>
+            <ul>
+                <li><strong>Por disciplina:</strong> uma linha por disciplina com a barra da percentagem de estudantes em risco alto e médio (o total, à direita). Se uma disciplina concentra o risco, o problema pode estar mais na disciplina do que nos estudantes: convém falar com o seu professor. As disciplinas com muito poucos estudantes da turma ou do ano (por exemplo, quem repete uma de outro ano) não mostram a percentagem, porque engana; nos relatórios estão todas.{{^gradeslevels}} Na mesma linha, quantos estudantes têm avaliações com reprovação, quantos 3 ou mais e quantos o total da disciplina reprovado, e a avaliação que mais reprova («Aula prática 2: 11 de 32»). Se uma só avaliação reprova muitos, convém falar com o seu professor. Clique num número para ver esses estudantes na lista, de mais para menos reprovações.{{/gradeslevels}}</li>
+                <li><strong>Risco por turma</strong> (só o coordenador de ano): em percentagem, porque as turmas não têm o mesmo tamanho, com o seu tutor, quantos estão em risco alto sem acompanhamento e com processo. Serve para saber onde é precisa mais ajuda, não para avaliar os tutores.</li>
+                <li><strong>Evolução das últimas 12 semanas:</strong> quantos estudantes estavam em risco alto e médio cada semana, segundo os instantâneos diários. Serve para ver se o que se faz dá resultado. Aqui não se descontam os alertas descartados.</li>
+            </ul>
+        </div>
+    </details>
+
+    <details class="lat-help-sec" id="guia-riesgo">
+        <summary><span class="lat-help-num">3</span><span class="lat-help-stitle">Como se calcula o risco (resumo)</span></summary>
+        <div class="lat-help-body">
+            <p>Todas as noites cada disciplina calcula uma <strong>pontuação de risco</strong> de 0 a 100 para cada estudante a partir do que o Moodle regista: acesso e atividade recentes, tendência, notas, avaliações com reprovação ou por fazer, trabalhos e fóruns. Com essa pontuação e algumas regras (por exemplo, muitos dias sem entrar) cada estudante fica em <span class="lat-pill lat-lv1">Baixo</span>, <span class="lat-pill lat-lv2">Médio</span> ou <span class="lat-pill lat-lv3">Alto</span>.</p>
+            <p>Os limiares e pesos são ajustados pelo professor de cada disciplina; por isso a mesma pontuação pode ser média numa e alta noutra. No seu ecrã o nível do estudante é o <strong>mais alto</strong> entre as suas disciplinas em curso. As disciplinas terminadas ou que ainda não começaram não contam.</p>
+            <p>O nível é um <strong>alerta para olhar</strong>, não um diagnóstico: um estudante de baixa médica ou em rotação pode aparecer em risco. Por isso os professores podem <strong>descartar um alerta</strong> com o seu motivo: essa disciplina deixa de contar como risco e como «sem acompanhamento» no seu ecrã, e na coluna <em>Caso</em> aparece «Alerta descartado em …» com o motivo.</p>
+        </div>
+    </details>
+
+    <details class="lat-help-sec" id="guia-estudiante">
+        <summary><span class="lat-help-num">4</span><span class="lat-help-stitle">Um estudante em todas as suas disciplinas</span></summary>
+        <div class="lat-help-body">
+            <p>Ao clicar em <strong>Ver detalhe</strong> abre-se o estudante em todas as suas disciplinas:</p>
+            <ul>
+                <li>o seu nível, pontuação, motivos e acompanhamento <strong>em cada disciplina</strong>, e os fatores que se repetem (por exemplo, a inatividade em todas costuma indicar um problema geral, não de uma disciplina);</li>
+                {{^gradeslevels}}<li>as <strong>avaliações {{#gradesall}}classificadas{{/gradesall}}{{^gradesall}}com reprovação{{/gradesall}}</strong> de cada disciplina: nome, categoria da pauta, nota, nota de aprovação e data. Só aparecem as que o estudante já pode ver na sua pauta: uma avaliação ou nota oculta pelo professor não é mostrada;</li>{{/gradeslevels}}
+                <li>a evolução do risco e as últimas ações dos seus professores (acompanhamentos, processos, medidas e alertas descartados);</li>
+                <li>os <strong>avisos e notas</strong> do professor tutor (secção seguinte).</li>
+            </ul>
+            <p>Não vê os conteúdos das disciplinas nem a pauta completa, e não pode editar acompanhamentos nem processos: isso cabe a cada professor.</p>
+        </div>
+    </details>
+
+    <details class="lat-help-sec" id="guia-avisos">
+        <summary><span class="lat-help-num">5</span><span class="lat-help-stitle">Avisos e notas</span></summary>
+        <div class="lat-help-body">
+            <ul>
+                <li><strong>Avisos dos professores:</strong> a partir da sua disciplina, um professor pode clicar em <em>Avisar o professor tutor</em>. Recebe uma mensagem do Moodle com o texto e a ligação para o estudante, e o aviso fica na história. Se a turma não tem tutor, o aviso chega ao coordenador de ano.</li>
+                <li><strong>Notas:</strong> na secção <em>Avisos e notas de acompanhamento</em> do estudante pode escrever o que fez ou soube (por exemplo: «Falei com ela: tem um familiar doente; vai às sessões de dúvidas de quinta-feira»). Durante as <strong>primeiras 24 horas</strong> pode corrigir ou apagar a sua nota; depois fica fixa. Os avisos não se corrigem, porque já foram enviados.</li>
+                <li><strong>Quem os vê:</strong> o tutor (também quem o substituir, porque a história acompanha o estudante), o coordenador de ano, a direção e a administração. <strong>Não</strong> os veem os restantes professores nem o estudante. Mesmo assim, escreva só o necessário para ajudar.</li>
+                <li><strong>Quem escreve:</strong> o tutor e o coordenador de ano do estudante. A direção lê-as, mas só escreve se a administração lhe der a permissão <em>Escrever notas de acompanhamento sobre qualquer estudante</em>.</li>
+                <li><strong>Não confundir com o acompanhamento:</strong> a nota que um professor escreve ao clicar em <em>Registar acompanhamento</em> é o registo do caso na sua disciplina. Também a vê, em <em>Últimas ações</em> da ficha do estudante.</li>
+            </ul>
+        </div>
+    </details>
+
+    <details class="lat-help-sec" id="guia-informes">
+        <summary><span class="lat-help-num">6</span><span class="lat-help-stitle">Relatórios em Excel e PDF</span></summary>
+        <div class="lat-help-body">
+            <p>Com os botões <strong>Excel</strong> e <strong>PDF</strong> do seu separador descarrega o relatório com os dados desse momento (a data fica impressa):</p>
+            <ul>
+                <li><strong>Relatório da turma</strong> (tutor): números, uma linha por estudante (nível, disciplinas em risco, avaliações e disciplinas reprovadas, caso, sem acompanhamento, processos, medidas e avisos das duas últimas semanas), o risco por disciplina e a evolução semanal e, no Excel, as folhas de avaliações com reprovação e de medidas pendentes.</li>
+                <li><strong>Relatório do ano</strong> (coordenador de ano): uma tabela <strong>por turma</strong> (tutor, % em risco alto e médio, processos, medidas vencidas, sem acompanhamento, avisos; as turmas sem tutor a vermelho) e outra <strong>por disciplina</strong> (estudantes do ano em risco em cada uma e as turmas mais afetadas), a evolução semanal e os estudantes em risco alto. Se uma disciplina tem risco em todas as turmas, o problema está mais na disciplina do que nas turmas.</li>
+                {{^gradeslevels}}<li>Os dois trazem ainda <strong>Reprovado</strong> (folha do Excel e página do PDF): a tabela por disciplina e a lista de estudantes com avaliações ou disciplinas reprovadas, de mais para menos, com o detalhe de cada disciplina.</li>{{/gradeslevels}}
+            </ul>
+            <p>Os dois trazem o mesmo panorama que o ecrã, adaptado ao documento: o Excel com os seus gráficos e o PDF com barras de cor nas tabelas. O PDF é um resumo para imprimir ou levar a uma reunião; o Excel traz tudo. Cada descarga fica registada.</p>
+        </div>
+    </details>
+
+    <details class="lat-help-sec" id="guia-resumen">
+        <summary><span class="lat-help-num">7</span><span class="lat-help-stitle">Resumo semanal</span></summary>
+        <div class="lat-help-body">
+            {{#digest}}
+            <p>Todas as <strong>segundas-feiras de manhã</strong> recebe uma mensagem com: estudantes em risco alto e quantos havia no resumo anterior, quem é novo, quantos saíram do risco alto, quem está sem acompanhamento do professor, com medidas vencidas e os avisos dos professores da última semana, com um botão para o seu separador. O coordenador de ano recebe também o detalhe por turma (risco alto e sem acompanhamento, com o seu tutor), sem nomes de estudantes. Nunca inclui notas, pontuações nem textos de acompanhamento; conforme as definições do site, pode trazer só números. Se não houver nada a contar, recebe uma só linha «sem novidades» com o botão para o seu separador; se ainda não houver avaliações classificadas (início do semestre, cursos terminados), não é enviada.</p>
+            <p>Pode escolher se também a recebe por email, ou desativá-la, nas suas <a href="{{prefsurl}}">preferências de notificação</a> (<em>Resumo semanal da sua turma ou do seu ano</em>).</p>
+            {{/digest}}
+            {{^digest}}<p>O resumo semanal está <strong>desativado</strong> neste site. Consulte o seu separador com regularidade.</p>{{/digest}}
+            <p>Se a administração o ativar, também recebe todas as noites um <strong>aviso</strong> com os estudantes da sua turma que acabam de passar a risco alto nalguma disciplina.</p>
+        </div>
+    </details>
+
+    <details class="lat-help-sec" id="guia-jefe" {{#iscoordinator}}open{{/iscoordinator}}>
+        <summary><span class="lat-help-num">8</span><span class="lat-help-stitle">Para o coordenador de ano: nomear os professores tutores</span></summary>
+        <div class="lat-help-body">
+            <p>Em <em>O meu ano</em>, o botão <strong>Professores tutores</strong> leva aos grupos globais (turmas) do seu ano:</p>
+            <ul>
+                <li><strong>Nomear professor tutor</strong> ou <strong>Mudar de tutor</strong>: procure o professor por nome, email ou número (qualquer utilizador ativo, mesmo sem disciplinas) e indique desde quando e, se se souber, até quando. Ao mudar, marque <em>Substituir</em> para terminar a atribuição do anterior.</li>
+                <li><strong>Terminar</strong>: fecha a atribuição hoje. Nada é apagado: tudo fica no <em>Histórico de atribuições</em> da página.</li>
+                <li>Nessa mesma página descarrega o relatório de cada turma do seu ano.</li>
+            </ul>
+            <p>Ao começar um novo ano letivo, verifique que cada turma tem o seu tutor para o novo período. O coordenador de ano é nomeado pela administração.</p>
+        </div>
+    </details>
+
+    <details class="lat-help-sec" id="guia-periodo">
+        <summary><span class="lat-help-num">9</span><span class="lat-help-stitle">Período, privacidade e registo</span></summary>
+        <div class="lat-help-body">
+            <ul>
+                <li>O seu acesso começa na data da sua nomeação. Quando termina, mantém a consulta durante <strong>{{grace}} dias</strong> para fechar o que estiver pendente, mas já não pode escrever notas.</li>
+                <li>Fica registado no Moodle quem consulta uma turma ou um estudante, descarrega um relatório ou escreve um aviso ou uma nota.</li>
+                <li>Os estudantes não veem nada disto.</li>
+            </ul>
+        </div>
+    </details>
+</div>
+
+{{> local_alertatemprana/help_js}}

@@ -1,0 +1,335 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<XMLDB PATH="local/alertatemprana/db" VERSION="20261123" COMMENT="XMLDB file for Moodle local/alertatemprana"
+    xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+    xsi:noNamespaceSchemaLocation="../../../lib/xmldb/xmldb.xsd"
+>
+  <TABLES>
+    <TABLE NAME="local_alertatemprana_cfg" COMMENT="Configuracion de Alerta temprana por curso">
+      <FIELDS>
+        <FIELD NAME="id" TYPE="int" LENGTH="10" NOTNULL="true" SEQUENCE="true"/>
+        <FIELD NAME="courseid" TYPE="int" LENGTH="10" NOTNULL="true" SEQUENCE="false"/>
+        <FIELD NAME="config" TYPE="text" NOTNULL="true" SEQUENCE="false" COMMENT="Configuracion en JSON"/>
+        <FIELD NAME="timemodified" TYPE="int" LENGTH="10" NOTNULL="true" DEFAULT="0" SEQUENCE="false"/>
+        <FIELD NAME="usermodified" TYPE="int" LENGTH="10" NOTNULL="true" DEFAULT="0" SEQUENCE="false"/>
+      </FIELDS>
+      <KEYS>
+        <KEY NAME="primary" TYPE="primary" FIELDS="id"/>
+        <KEY NAME="courseid" TYPE="foreign-unique" FIELDS="courseid" REFTABLE="course" REFFIELDS="id"/>
+      </KEYS>
+    </TABLE>
+    <TABLE NAME="local_alertatemprana_snap" COMMENT="Instantaneas diarias del riesgo de cada estudiante">
+      <FIELDS>
+        <FIELD NAME="id" TYPE="int" LENGTH="10" NOTNULL="true" SEQUENCE="true"/>
+        <FIELD NAME="courseid" TYPE="int" LENGTH="10" NOTNULL="true" SEQUENCE="false"/>
+        <FIELD NAME="userid" TYPE="int" LENGTH="10" NOTNULL="true" SEQUENCE="false"/>
+        <FIELD NAME="snapdate" TYPE="int" LENGTH="10" NOTNULL="true" SEQUENCE="false" COMMENT="Inicio del dia de la instantanea"/>
+        <FIELD NAME="score" TYPE="number" LENGTH="6" NOTNULL="false" SEQUENCE="false" DECIMALS="2"/>
+        <FIELD NAME="level" TYPE="int" LENGTH="2" NOTNULL="true" DEFAULT="0" SEQUENCE="false"/>
+        <FIELD NAME="components" TYPE="text" NOTNULL="false" SEQUENCE="false" COMMENT="Aporte de cada indicador en JSON"/>
+        <FIELD NAME="failedevals" TYPE="int" LENGTH="4" NOTNULL="false" SEQUENCE="false" COMMENT="Evaluaciones desaprobadas que el estudiante ve (null = sin dato)"/>
+        <FIELD NAME="totalfailing" TYPE="int" LENGTH="1" NOTNULL="false" SEQUENCE="false" COMMENT="Total del curso por debajo del aprobado: 1 si, 0 no, null sin total"/>
+        <FIELD NAME="timecreated" TYPE="int" LENGTH="10" NOTNULL="true" DEFAULT="0" SEQUENCE="false"/>
+      </FIELDS>
+      <KEYS>
+        <KEY NAME="primary" TYPE="primary" FIELDS="id"/>
+        <KEY NAME="courseid" TYPE="foreign" FIELDS="courseid" REFTABLE="course" REFFIELDS="id"/>
+        <KEY NAME="userid" TYPE="foreign" FIELDS="userid" REFTABLE="user" REFFIELDS="id"/>
+        <KEY NAME="course_user_date" TYPE="unique" FIELDS="courseid, userid, snapdate"/>
+      </KEYS>
+      <INDEXES>
+        <INDEX NAME="course_date" UNIQUE="false" FIELDS="courseid, snapdate"/>
+        <INDEX NAME="snapdate" UNIQUE="false" FIELDS="snapdate" COMMENT="Borrado de instantáneas antiguas"/>
+      </INDEXES>
+    </TABLE>
+    <TABLE NAME="local_alertatemprana_fup" COMMENT="Seguimientos realizados a estudiantes en riesgo">
+      <FIELDS>
+        <FIELD NAME="id" TYPE="int" LENGTH="10" NOTNULL="true" SEQUENCE="true"/>
+        <FIELD NAME="courseid" TYPE="int" LENGTH="10" NOTNULL="true" SEQUENCE="false"/>
+        <FIELD NAME="userid" TYPE="int" LENGTH="10" NOTNULL="true" SEQUENCE="false" COMMENT="Estudiante"/>
+        <FIELD NAME="authorid" TYPE="int" LENGTH="10" NOTNULL="true" SEQUENCE="false" COMMENT="Profesor que registra"/>
+        <FIELD NAME="status" TYPE="char" LENGTH="20" NOTNULL="true" SEQUENCE="false"/>
+        <FIELD NAME="note" TYPE="text" NOTNULL="false" SEQUENCE="false"/>
+        <FIELD NAME="messagesent" TYPE="int" LENGTH="1" NOTNULL="true" DEFAULT="0" SEQUENCE="false"/>
+        <FIELD NAME="score" TYPE="number" LENGTH="6" NOTNULL="false" SEQUENCE="false" DECIMALS="2"/>
+        <FIELD NAME="level" TYPE="int" LENGTH="2" NOTNULL="false" SEQUENCE="false"/>
+        <FIELD NAME="timecreated" TYPE="int" LENGTH="10" NOTNULL="true" DEFAULT="0" SEQUENCE="false"/>
+        <FIELD NAME="nextreview" TYPE="int" LENGTH="10" NOTNULL="true" DEFAULT="0" SEQUENCE="false" COMMENT="Fecha de la proxima revision (0 = sin fecha)"/>
+        <FIELD NAME="reviewnotified" TYPE="int" LENGTH="1" NOTNULL="true" DEFAULT="0" SEQUENCE="false" COMMENT="Ya se aviso del vencimiento"/>
+      </FIELDS>
+      <KEYS>
+        <KEY NAME="primary" TYPE="primary" FIELDS="id"/>
+        <KEY NAME="courseid" TYPE="foreign" FIELDS="courseid" REFTABLE="course" REFFIELDS="id"/>
+        <KEY NAME="userid" TYPE="foreign" FIELDS="userid" REFTABLE="user" REFFIELDS="id"/>
+        <KEY NAME="authorid" TYPE="foreign" FIELDS="authorid" REFTABLE="user" REFFIELDS="id"/>
+      </KEYS>
+      <INDEXES>
+        <INDEX NAME="course_user_time" UNIQUE="false" FIELDS="courseid, userid, timecreated"/>
+      </INDEXES>
+    </TABLE>
+    <TABLE NAME="local_alertatemprana_dis" COMMENT="Alertas descartadas o justificadas por el profesor">
+      <FIELDS>
+        <FIELD NAME="id" TYPE="int" LENGTH="10" NOTNULL="true" SEQUENCE="true"/>
+        <FIELD NAME="courseid" TYPE="int" LENGTH="10" NOTNULL="true" SEQUENCE="false"/>
+        <FIELD NAME="userid" TYPE="int" LENGTH="10" NOTNULL="true" SEQUENCE="false" COMMENT="Estudiante"/>
+        <FIELD NAME="reason" TYPE="char" LENGTH="20" NOTNULL="true" DEFAULT="other" SEQUENCE="false" COMMENT="falsealarm, medical, rotation, repeater, leave, other"/>
+        <FIELD NAME="note" TYPE="text" NOTNULL="false" SEQUENCE="false"/>
+        <FIELD NAME="score" TYPE="number" LENGTH="6" NOTNULL="false" SEQUENCE="false" DECIMALS="2" COMMENT="Puntaje al descartar"/>
+        <FIELD NAME="level" TYPE="int" LENGTH="2" NOTNULL="false" SEQUENCE="false" COMMENT="Nivel al descartar"/>
+        <FIELD NAME="timeuntil" TYPE="int" LENGTH="10" NOTNULL="true" DEFAULT="0" SEQUENCE="false" COMMENT="Vigente hasta (0 = hasta que se reactive)"/>
+        <FIELD NAME="active" TYPE="int" LENGTH="1" NOTNULL="true" DEFAULT="1" SEQUENCE="false"/>
+        <FIELD NAME="authorid" TYPE="int" LENGTH="10" NOTNULL="true" DEFAULT="0" SEQUENCE="false"/>
+        <FIELD NAME="revokedby" TYPE="int" LENGTH="10" NOTNULL="true" DEFAULT="0" SEQUENCE="false"/>
+        <FIELD NAME="timecreated" TYPE="int" LENGTH="10" NOTNULL="true" DEFAULT="0" SEQUENCE="false"/>
+        <FIELD NAME="timerevoked" TYPE="int" LENGTH="10" NOTNULL="true" DEFAULT="0" SEQUENCE="false"/>
+      </FIELDS>
+      <KEYS>
+        <KEY NAME="primary" TYPE="primary" FIELDS="id"/>
+        <KEY NAME="courseid" TYPE="foreign" FIELDS="courseid" REFTABLE="course" REFFIELDS="id"/>
+        <KEY NAME="userid" TYPE="foreign" FIELDS="userid" REFTABLE="user" REFFIELDS="id"/>
+      </KEYS>
+      <INDEXES>
+        <INDEX NAME="course_user_active" UNIQUE="false" FIELDS="courseid, userid, active"/>
+      </INDEXES>
+    </TABLE>
+    <TABLE NAME="local_alertatemprana_exp" COMMENT="Expediente de riesgo de un estudiante en un curso">
+      <FIELDS>
+        <FIELD NAME="id" TYPE="int" LENGTH="10" NOTNULL="true" SEQUENCE="true"/>
+        <FIELD NAME="courseid" TYPE="int" LENGTH="10" NOTNULL="true" SEQUENCE="false"/>
+        <FIELD NAME="userid" TYPE="int" LENGTH="10" NOTNULL="true" SEQUENCE="false"/>
+        <FIELD NAME="seq" TYPE="int" LENGTH="10" NOTNULL="true" DEFAULT="0" SEQUENCE="false" COMMENT="Numero consecutivo del expediente en el curso"/>
+        <FIELD NAME="number" TYPE="char" LENGTH="20" NOTNULL="false" SEQUENCE="false" COMMENT="Numero del estudiante en la lista del aula (C1)"/>
+        <FIELD NAME="datemade" TYPE="int" LENGTH="10" NOTNULL="true" DEFAULT="0" SEQUENCE="false" COMMENT="Fecha de confeccion"/>
+        <FIELD NAME="abs_total" TYPE="number" LENGTH="7" NOTNULL="false" SEQUENCE="false" DECIMALS="1" COMMENT="Horas de ausencia"/>
+        <FIELD NAME="abs_unjust" TYPE="number" LENGTH="7" NOTNULL="false" SEQUENCE="false" DECIMALS="1" COMMENT="De ellas injustificadas"/>
+        <FIELD NAME="abs_conf" TYPE="number" LENGTH="7" NOTNULL="false" SEQUENCE="false" DECIMALS="1"/>
+        <FIELD NAME="abs_taller" TYPE="number" LENGTH="7" NOTNULL="false" SEQUENCE="false" DECIMALS="1"/>
+        <FIELD NAME="abs_practice" TYPE="number" LENGTH="7" NOTNULL="false" SEQUENCE="false" DECIMALS="1"/>
+        <FIELD NAME="abs_seminar" TYPE="number" LENGTH="7" NOTNULL="false" SEQUENCE="false" DECIMALS="1"/>
+        <FIELD NAME="abs_et" TYPE="number" LENGTH="7" NOTNULL="false" SEQUENCE="false" DECIMALS="1" COMMENT="Educacion en el trabajo"/>
+        <FIELD NAME="eval_total" TYPE="int" LENGTH="5" NOTNULL="false" SEQUENCE="false"/>
+        <FIELD NAME="eval_fail" TYPE="int" LENGTH="5" NOTNULL="false" SEQUENCE="false"/>
+        <FIELD NAME="freq_total" TYPE="int" LENGTH="5" NOTNULL="false" SEQUENCE="false"/>
+        <FIELD NAME="freq_fail" TYPE="int" LENGTH="5" NOTNULL="false" SEQUENCE="false"/>
+        <FIELD NAME="part_total" TYPE="int" LENGTH="5" NOTNULL="false" SEQUENCE="false"/>
+        <FIELD NAME="part_fail" TYPE="int" LENGTH="5" NOTNULL="false" SEQUENCE="false"/>
+        <FIELD NAME="notes" TYPE="text" NOTNULL="false" SEQUENCE="false" COMMENT="Observaciones generales"/>
+        <FIELD NAME="brigade" TYPE="char" LENGTH="255" NOTNULL="false" SEQUENCE="false" COMMENT="Brigada del estudiante al abrir el expediente"/>
+        <FIELD NAME="guide" TYPE="char" LENGTH="255" NOTNULL="false" SEQUENCE="false" COMMENT="Profesor guía del estudiante al abrir el expediente"/>
+        <FIELD NAME="usermodified" TYPE="int" LENGTH="10" NOTNULL="true" DEFAULT="0" SEQUENCE="false"/>
+        <FIELD NAME="timecreated" TYPE="int" LENGTH="10" NOTNULL="true" DEFAULT="0" SEQUENCE="false"/>
+        <FIELD NAME="timemodified" TYPE="int" LENGTH="10" NOTNULL="true" DEFAULT="0" SEQUENCE="false"/>
+      </FIELDS>
+      <KEYS>
+        <KEY NAME="primary" TYPE="primary" FIELDS="id"/>
+        <KEY NAME="courseid" TYPE="foreign" FIELDS="courseid" REFTABLE="course" REFFIELDS="id"/>
+        <KEY NAME="userid" TYPE="foreign" FIELDS="userid" REFTABLE="user" REFFIELDS="id"/>
+        <KEY NAME="course_user" TYPE="unique" FIELDS="courseid, userid"/>
+      </KEYS>
+    </TABLE>
+    <TABLE NAME="local_alertatemprana_med" COMMENT="Medidas del plan del expediente de riesgo">
+      <FIELDS>
+        <FIELD NAME="id" TYPE="int" LENGTH="10" NOTNULL="true" SEQUENCE="true"/>
+        <FIELD NAME="courseid" TYPE="int" LENGTH="10" NOTNULL="true" SEQUENCE="false"/>
+        <FIELD NAME="userid" TYPE="int" LENGTH="10" NOTNULL="true" SEQUENCE="false"/>
+        <FIELD NAME="mtype" TYPE="char" LENGTH="20" NOTNULL="true" DEFAULT="other" SEQUENCE="false" COMMENT="consult, retest, extra, other"/>
+        <FIELD NAME="measure" TYPE="text" NOTNULL="true" SEQUENCE="false"/>
+        <FIELD NAME="duedate" TYPE="int" LENGTH="10" NOTNULL="true" DEFAULT="0" SEQUENCE="false" COMMENT="Fecha de cumplimiento"/>
+        <FIELD NAME="result" TYPE="char" LENGTH="100" NOTNULL="false" SEQUENCE="false" COMMENT="Resultado (nota u otro)"/>
+        <FIELD NAME="outcome" TYPE="char" LENGTH="12" NOTNULL="true" DEFAULT="pending" SEQUENCE="false" COMMENT="pending, passed, failed"/>
+        <FIELD NAME="progress" TYPE="char" LENGTH="12" NOTNULL="false" SEQUENCE="false" COMMENT="advance, same, setback"/>
+        <FIELD NAME="assessment" TYPE="text" NOTNULL="false" SEQUENCE="false" COMMENT="Valoracion del profesor"/>
+        <FIELD NAME="notified" TYPE="int" LENGTH="1" NOTNULL="true" DEFAULT="0" SEQUENCE="false" COMMENT="Ya se aviso del vencimiento"/>
+        <FIELD NAME="usermodified" TYPE="int" LENGTH="10" NOTNULL="true" DEFAULT="0" SEQUENCE="false"/>
+        <FIELD NAME="timecreated" TYPE="int" LENGTH="10" NOTNULL="true" DEFAULT="0" SEQUENCE="false"/>
+        <FIELD NAME="timemodified" TYPE="int" LENGTH="10" NOTNULL="true" DEFAULT="0" SEQUENCE="false"/>
+      </FIELDS>
+      <KEYS>
+        <KEY NAME="primary" TYPE="primary" FIELDS="id"/>
+        <KEY NAME="courseid" TYPE="foreign" FIELDS="courseid" REFTABLE="course" REFFIELDS="id"/>
+        <KEY NAME="userid" TYPE="foreign" FIELDS="userid" REFTABLE="user" REFFIELDS="id"/>
+      </KEYS>
+      <INDEXES>
+        <INDEX NAME="course_user_due" UNIQUE="false" FIELDS="courseid, userid, duedate"/>
+      </INDEXES>
+    </TABLE>
+    <TABLE NAME="local_alertatemprana_guide" COMMENT="Profesores guia (de una cohorte) y jefes de anio (de una categoria), con su periodo">
+      <FIELDS>
+        <FIELD NAME="id" TYPE="int" LENGTH="10" NOTNULL="true" SEQUENCE="true"/>
+        <FIELD NAME="role" TYPE="char" LENGTH="20" NOTNULL="true" DEFAULT="guide" SEQUENCE="false" COMMENT="guide o coordinator"/>
+        <FIELD NAME="cohortid" TYPE="int" LENGTH="10" NOTNULL="true" DEFAULT="0" SEQUENCE="false" COMMENT="Cohorte del guia"/>
+        <FIELD NAME="categoryid" TYPE="int" LENGTH="10" NOTNULL="true" DEFAULT="0" SEQUENCE="false" COMMENT="Categoria (del jefe de anio o de la cohorte)"/>
+        <FIELD NAME="userid" TYPE="int" LENGTH="10" NOTNULL="true" SEQUENCE="false" COMMENT="Profesor asignado"/>
+        <FIELD NAME="name" TYPE="char" LENGTH="255" NOTNULL="false" SEQUENCE="false" COMMENT="Nombre de la cohorte o categoria al asignar"/>
+        <FIELD NAME="timestart" TYPE="int" LENGTH="10" NOTNULL="true" DEFAULT="0" SEQUENCE="false"/>
+        <FIELD NAME="timeend" TYPE="int" LENGTH="10" NOTNULL="true" DEFAULT="0" SEQUENCE="false" COMMENT="0 = vigente"/>
+        <FIELD NAME="usermodified" TYPE="int" LENGTH="10" NOTNULL="true" DEFAULT="0" SEQUENCE="false"/>
+        <FIELD NAME="timecreated" TYPE="int" LENGTH="10" NOTNULL="true" DEFAULT="0" SEQUENCE="false"/>
+        <FIELD NAME="timemodified" TYPE="int" LENGTH="10" NOTNULL="true" DEFAULT="0" SEQUENCE="false"/>
+      </FIELDS>
+      <KEYS>
+        <KEY NAME="primary" TYPE="primary" FIELDS="id"/>
+      </KEYS>
+      <INDEXES>
+        <INDEX NAME="userid" UNIQUE="false" FIELDS="userid"/>
+        <INDEX NAME="cohortid" UNIQUE="false" FIELDS="cohortid"/>
+        <INDEX NAME="categoryid" UNIQUE="false" FIELDS="categoryid"/>
+      </INDEXES>
+    </TABLE>
+    <TABLE NAME="local_alertatemprana_gnote" COMMENT="Avisos de los profesores al profesor guia y notas del guia sobre un estudiante">
+      <FIELDS>
+        <FIELD NAME="id" TYPE="int" LENGTH="10" NOTNULL="true" SEQUENCE="true"/>
+        <FIELD NAME="userid" TYPE="int" LENGTH="10" NOTNULL="true" SEQUENCE="false" COMMENT="Estudiante"/>
+        <FIELD NAME="authorid" TYPE="int" LENGTH="10" NOTNULL="true" DEFAULT="0" SEQUENCE="false"/>
+        <FIELD NAME="courseid" TYPE="int" LENGTH="10" NOTNULL="true" DEFAULT="0" SEQUENCE="false" COMMENT="Curso desde el que se avisa (0 en las notas)"/>
+        <FIELD NAME="kind" TYPE="char" LENGTH="10" NOTNULL="true" DEFAULT="note" SEQUENCE="false" COMMENT="notice (aviso de un profesor) o note (nota del guia)"/>
+        <FIELD NAME="message" TYPE="text" NOTNULL="true" SEQUENCE="false"/>
+        <FIELD NAME="recipients" TYPE="char" LENGTH="255" NOTNULL="false" SEQUENCE="false" COMMENT="A quien se envio el aviso"/>
+        <FIELD NAME="timecreated" TYPE="int" LENGTH="10" NOTNULL="true" DEFAULT="0" SEQUENCE="false"/>
+        <FIELD NAME="timemodified" TYPE="int" LENGTH="10" NOTNULL="true" DEFAULT="0" SEQUENCE="false" COMMENT="Ultima correccion de la nota (solo en las primeras 24 horas)"/>
+      </FIELDS>
+      <KEYS>
+        <KEY NAME="primary" TYPE="primary" FIELDS="id"/>
+      </KEYS>
+      <INDEXES>
+        <INDEX NAME="userid" UNIQUE="false" FIELDS="userid"/>
+        <INDEX NAME="authorid" UNIQUE="false" FIELDS="authorid"/>
+      </INDEXES>
+    </TABLE>
+    <TABLE NAME="local_alertatemprana_daystat" COMMENT="Resumen diario del riesgo por anio (categoria) y del sitio, calculado tras las instantaneas">
+      <FIELDS>
+        <FIELD NAME="id" TYPE="int" LENGTH="10" NOTNULL="true" SEQUENCE="true"/>
+        <FIELD NAME="snapdate" TYPE="int" LENGTH="10" NOTNULL="true" SEQUENCE="false" COMMENT="Inicio del dia de las instantaneas"/>
+        <FIELD NAME="categoryid" TYPE="int" LENGTH="10" NOTNULL="true" DEFAULT="0" SEQUENCE="false" COMMENT="Anio (categoria con cohortes); 0 = todo el sitio"/>
+        <FIELD NAME="students" TYPE="int" LENGTH="10" NOTNULL="true" DEFAULT="0" SEQUENCE="false"/>
+        <FIELD NAME="high" TYPE="int" LENGTH="10" NOTNULL="true" DEFAULT="0" SEQUENCE="false" COMMENT="Estudiantes en riesgo alto"/>
+        <FIELD NAME="medium" TYPE="int" LENGTH="10" NOTNULL="true" DEFAULT="0" SEQUENCE="false" COMMENT="Estudiantes en riesgo medio"/>
+        <FIELD NAME="unattended" TYPE="int" LENGTH="10" NOTNULL="true" DEFAULT="-1" SEQUENCE="false" COMMENT="En riesgo alto sin seguimiento (-1 = no calculado)"/>
+        <FIELD NAME="failing" TYPE="int" LENGTH="10" NOTNULL="true" DEFAULT="-1" SEQUENCE="false" COMMENT="Con asignaturas desaprobadas (total del curso; -1 = sin dato)"/>
+        <FIELD NAME="failing2" TYPE="int" LENGTH="10" NOTNULL="true" DEFAULT="-1" SEQUENCE="false" COMMENT="Con 2 o mas asignaturas desaprobadas (-1 = sin dato)"/>
+        <FIELD NAME="failed" TYPE="int" LENGTH="10" NOTNULL="true" DEFAULT="-1" SEQUENCE="false" COMMENT="Con evaluaciones desaprobadas (-1 = sin dato)"/>
+        <FIELD NAME="timecreated" TYPE="int" LENGTH="10" NOTNULL="true" DEFAULT="0" SEQUENCE="false"/>
+      </FIELDS>
+      <KEYS>
+        <KEY NAME="primary" TYPE="primary" FIELDS="id"/>
+        <KEY NAME="date_category" TYPE="unique" FIELDS="snapdate, categoryid"/>
+      </KEYS>
+    </TABLE>
+    <TABLE NAME="local_alertatemprana_qexam" COMMENT="Examen con notas por pregunta (un elemento de calificacion que no es cuestionario)">
+      <FIELDS>
+        <FIELD NAME="id" TYPE="int" LENGTH="10" NOTNULL="true" SEQUENCE="true"/>
+        <FIELD NAME="courseid" TYPE="int" LENGTH="10" NOTNULL="true" SEQUENCE="false"/>
+        <FIELD NAME="itemid" TYPE="int" LENGTH="10" NOTNULL="true" SEQUENCE="false" COMMENT="Elemento del libro de calificaciones"/>
+        <FIELD NAME="scale" TYPE="char" LENGTH="10" NOTNULL="true" DEFAULT="points" SEQUENCE="false" COMMENT="grades (calificacion 2 a 5) o points (puntos de 0 al maximo)"/>
+        <FIELD NAME="numq" TYPE="int" LENGTH="4" NOTNULL="true" DEFAULT="0" SEQUENCE="false" COMMENT="Numero de preguntas"/>
+        <FIELD NAME="usermodified" TYPE="int" LENGTH="10" NOTNULL="true" DEFAULT="0" SEQUENCE="false"/>
+        <FIELD NAME="timecreated" TYPE="int" LENGTH="10" NOTNULL="true" DEFAULT="0" SEQUENCE="false"/>
+        <FIELD NAME="timemodified" TYPE="int" LENGTH="10" NOTNULL="true" DEFAULT="0" SEQUENCE="false"/>
+      </FIELDS>
+      <KEYS>
+        <KEY NAME="primary" TYPE="primary" FIELDS="id"/>
+      </KEYS>
+      <INDEXES>
+        <INDEX NAME="itemid" UNIQUE="true" FIELDS="itemid"/>
+        <INDEX NAME="courseid" UNIQUE="false" FIELDS="courseid"/>
+      </INDEXES>
+    </TABLE>
+    <TABLE NAME="local_alertatemprana_qquest" COMMENT="Preguntas de un examen con notas por pregunta">
+      <FIELDS>
+        <FIELD NAME="id" TYPE="int" LENGTH="10" NOTNULL="true" SEQUENCE="true"/>
+        <FIELD NAME="examid" TYPE="int" LENGTH="10" NOTNULL="true" SEQUENCE="false"/>
+        <FIELD NAME="qnum" TYPE="int" LENGTH="4" NOTNULL="true" SEQUENCE="false" COMMENT="Numero de la pregunta (1, 2...)"/>
+        <FIELD NAME="maxscore" TYPE="number" LENGTH="10" NOTNULL="true" DEFAULT="5" SEQUENCE="false" DECIMALS="2" COMMENT="Puntuacion maxima (en la escala de puntos)"/>
+        <FIELD NAME="name" TYPE="char" LENGTH="255" NOTNULL="false" SEQUENCE="false" COMMENT="Nombre o tema opcional"/>
+      </FIELDS>
+      <KEYS>
+        <KEY NAME="primary" TYPE="primary" FIELDS="id"/>
+        <KEY NAME="examid" TYPE="foreign" FIELDS="examid" REFTABLE="local_alertatemprana_qexam" REFFIELDS="id"/>
+      </KEYS>
+      <INDEXES>
+        <INDEX NAME="exam_qnum" UNIQUE="true" FIELDS="examid, qnum"/>
+      </INDEXES>
+    </TABLE>
+    <TABLE NAME="local_alertatemprana_qscore" COMMENT="Nota de un estudiante en una pregunta de un examen">
+      <FIELDS>
+        <FIELD NAME="id" TYPE="int" LENGTH="10" NOTNULL="true" SEQUENCE="true"/>
+        <FIELD NAME="examid" TYPE="int" LENGTH="10" NOTNULL="true" SEQUENCE="false"/>
+        <FIELD NAME="userid" TYPE="int" LENGTH="10" NOTNULL="true" SEQUENCE="false" COMMENT="Estudiante"/>
+        <FIELD NAME="qnum" TYPE="int" LENGTH="4" NOTNULL="true" SEQUENCE="false"/>
+        <FIELD NAME="score" TYPE="number" LENGTH="10" NOTNULL="true" SEQUENCE="false" DECIMALS="2"/>
+        <FIELD NAME="usermodified" TYPE="int" LENGTH="10" NOTNULL="true" DEFAULT="0" SEQUENCE="false" COMMENT="Quien la introdujo o corrigio"/>
+        <FIELD NAME="timemodified" TYPE="int" LENGTH="10" NOTNULL="true" DEFAULT="0" SEQUENCE="false"/>
+      </FIELDS>
+      <KEYS>
+        <KEY NAME="primary" TYPE="primary" FIELDS="id"/>
+        <KEY NAME="examid" TYPE="foreign" FIELDS="examid" REFTABLE="local_alertatemprana_qexam" REFFIELDS="id"/>
+      </KEYS>
+      <INDEXES>
+        <INDEX NAME="exam_user_qnum" UNIQUE="true" FIELDS="examid, userid, qnum"/>
+        <INDEX NAME="userid" UNIQUE="false" FIELDS="userid"/>
+        <INDEX NAME="usermodified" UNIQUE="false" FIELDS="usermodified"/>
+      </INDEXES>
+    </TABLE>
+    <TABLE NAME="local_alertatemprana_hist" COMMENT="Historial del estudiante: cierre de cada asignatura en cada ciclo">
+      <FIELDS>
+        <FIELD NAME="id" TYPE="int" LENGTH="10" NOTNULL="true" SEQUENCE="true"/>
+        <FIELD NAME="userid" TYPE="int" LENGTH="10" NOTNULL="true" SEQUENCE="false" COMMENT="Estudiante"/>
+        <FIELD NAME="courseid" TYPE="int" LENGTH="10" NOTNULL="true" SEQUENCE="false" COMMENT="Curso (puede ya no existir)"/>
+        <FIELD NAME="cyclestart" TYPE="int" LENGTH="10" NOTNULL="true" DEFAULT="0" SEQUENCE="false" COMMENT="Fecha de inicio del curso en ese ciclo"/>
+        <FIELD NAME="cycleend" TYPE="int" LENGTH="10" NOTNULL="true" DEFAULT="0" SEQUENCE="false" COMMENT="Fin del ciclo (fecha de fin del curso o de la captura)"/>
+        <FIELD NAME="shortname" TYPE="char" LENGTH="255" NOTNULL="false" SEQUENCE="false" COMMENT="Nombre corto del curso entonces"/>
+        <FIELD NAME="fullname" TYPE="char" LENGTH="255" NOTNULL="false" SEQUENCE="false" COMMENT="Nombre del curso entonces"/>
+        <FIELD NAME="courseidnumber" TYPE="char" LENGTH="100" NOTNULL="false" SEQUENCE="false" COMMENT="Numero ID del curso (codigo oficial de la asignatura)"/>
+        <FIELD NAME="yearname" TYPE="char" LENGTH="255" NOTNULL="false" SEQUENCE="false" COMMENT="Anio (categoria con brigadas)"/>
+        <FIELD NAME="period" TYPE="char" LENGTH="20" NOTNULL="false" SEQUENCE="false" COMMENT="Curso academico (2026-2027)"/>
+        <FIELD NAME="brigade" TYPE="char" LENGTH="255" NOTNULL="false" SEQUENCE="false"/>
+        <FIELD NAME="guide" TYPE="char" LENGTH="255" NOTNULL="false" SEQUENCE="false" COMMENT="Profesor guia entonces"/>
+        <FIELD NAME="passed" TYPE="int" LENGTH="1" NOTNULL="false" SEQUENCE="false" COMMENT="Total del curso aprobado (1), desaprobado (0) o sin total (null)"/>
+        <FIELD NAME="totaltext" TYPE="char" LENGTH="50" NOTNULL="false" SEQUENCE="false" COMMENT="Total o nota final como se mostraba"/>
+        <FIELD NAME="isfinal" TYPE="int" LENGTH="1" NOTNULL="true" DEFAULT="0" SEQUENCE="false" COMMENT="Nota final puesta por el profesor"/>
+        <FIELD NAME="evalstotal" TYPE="int" LENGTH="5" NOTNULL="true" DEFAULT="0" SEQUENCE="false" COMMENT="Evaluaciones calificadas"/>
+        <FIELD NAME="evalsfailed" TYPE="int" LENGTH="5" NOTNULL="true" DEFAULT="0" SEQUENCE="false" COMMENT="Evaluaciones desaprobadas"/>
+        <FIELD NAME="levelfinal" TYPE="int" LENGTH="2" NOTNULL="false" SEQUENCE="false" COMMENT="Nivel de riesgo al cierre"/>
+        <FIELD NAME="scorefinal" TYPE="number" LENGTH="6" NOTNULL="false" SEQUENCE="false" DECIMALS="2" COMMENT="Puntaje al cierre"/>
+        <FIELD NAME="levelmax" TYPE="int" LENGTH="2" NOTNULL="false" SEQUENCE="false" COMMENT="Nivel mas alto del ciclo"/>
+        <FIELD NAME="highdays" TYPE="int" LENGTH="5" NOTNULL="true" DEFAULT="0" SEQUENCE="false" COMMENT="Dias en riesgo alto"/>
+        <FIELD NAME="followups" TYPE="int" LENGTH="5" NOTNULL="true" DEFAULT="0" SEQUENCE="false" COMMENT="Seguimientos registrados"/>
+        <FIELD NAME="laststatus" TYPE="char" LENGTH="20" NOTNULL="false" SEQUENCE="false" COMMENT="Ultimo estado del caso"/>
+        <FIELD NAME="expcode" TYPE="char" LENGTH="20" NOTNULL="false" SEQUENCE="false" COMMENT="Codigo del expediente"/>
+        <FIELD NAME="expdoc" TYPE="text" NOTNULL="false" SEQUENCE="false" COMMENT="Expediente completo (JSON) para volver a exportarlo"/>
+        <FIELD NAME="measures" TYPE="text" NOTNULL="false" SEQUENCE="false" COMMENT="Medidas por resultado (JSON)"/>
+        <FIELD NAME="dismissed" TYPE="char" LENGTH="20" NOTNULL="false" SEQUENCE="false" COMMENT="Motivo de la alerta descartada al cierre"/>
+        <FIELD NAME="closed" TYPE="int" LENGTH="1" NOTNULL="true" DEFAULT="0" SEQUENCE="false" COMMENT="Cierre definitivo (antes de reiniciar o borrar el curso)"/>
+        <FIELD NAME="timecreated" TYPE="int" LENGTH="10" NOTNULL="true" DEFAULT="0" SEQUENCE="false"/>
+        <FIELD NAME="timemodified" TYPE="int" LENGTH="10" NOTNULL="true" DEFAULT="0" SEQUENCE="false"/>
+      </FIELDS>
+      <KEYS>
+        <KEY NAME="primary" TYPE="primary" FIELDS="id"/>
+        <KEY NAME="userid" TYPE="foreign" FIELDS="userid" REFTABLE="user" REFFIELDS="id"/>
+      </KEYS>
+      <INDEXES>
+        <INDEX NAME="user_course_cycle" UNIQUE="true" FIELDS="userid, courseid, cyclestart"/>
+        <INDEX NAME="course_cycle" UNIQUE="false" FIELDS="courseid, cyclestart"/>
+        <INDEX NAME="cycleend" UNIQUE="false" FIELDS="cycleend" COMMENT="Borrado del historial antiguo"/>
+      </INDEXES>
+    </TABLE>
+    <TABLE NAME="local_alertatemprana_usage" COMMENT="Uso del plugin: visitas de cada persona por pagina, curso y dia (solo con la medicion del uso activada)">
+      <FIELDS>
+        <FIELD NAME="id" TYPE="int" LENGTH="10" NOTNULL="true" SEQUENCE="true"/>
+        <FIELD NAME="userid" TYPE="int" LENGTH="10" NOTNULL="true" SEQUENCE="false"/>
+        <FIELD NAME="courseid" TYPE="int" LENGTH="10" NOTNULL="true" DEFAULT="0" SEQUENCE="false" COMMENT="0 en las paginas del sitio"/>
+        <FIELD NAME="page" TYPE="char" LENGTH="20" NOTNULL="true" SEQUENCE="false" COMMENT="Pagina o exportacion"/>
+        <FIELD NAME="day" TYPE="int" LENGTH="10" NOTNULL="true" SEQUENCE="false" COMMENT="Inicio del dia"/>
+        <FIELD NAME="hits" TYPE="int" LENGTH="10" NOTNULL="true" DEFAULT="0" SEQUENCE="false" COMMENT="Visitas ese dia"/>
+        <FIELD NAME="timemodified" TYPE="int" LENGTH="10" NOTNULL="true" DEFAULT="0" SEQUENCE="false" COMMENT="Ultima visita"/>
+      </FIELDS>
+      <KEYS>
+        <KEY NAME="primary" TYPE="primary" FIELDS="id"/>
+        <KEY NAME="userid" TYPE="foreign" FIELDS="userid" REFTABLE="user" REFFIELDS="id"/>
+      </KEYS>
+      <INDEXES>
+        <INDEX NAME="user_course_page_day" UNIQUE="true" FIELDS="userid, courseid, page, day"/>
+        <INDEX NAME="day" UNIQUE="false" FIELDS="day" COMMENT="Periodo y borrado de lo antiguo"/>
+      </INDEXES>
+    </TABLE>
+  </TABLES>
+</XMLDB>

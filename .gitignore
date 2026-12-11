@@ -1,0 +1,20 @@
+# Visual Studio Code
+.vscode/
+
+# Sistema operativo
+.DS_Store
+Thumbs.db
+desktop.ini
+
+# Paquetes ZIP generados para instalar en Moodle
+*.zip
+
+# Copias y temporales
+*.bak
+*.orig
+*.tmp
+
+# Pruebas de navegador: dependencias, capturas y configuración local (con contraseñas)
+tests/e2e/node_modules/
+tests/e2e/capturas/
+tests/e2e/config.local.js

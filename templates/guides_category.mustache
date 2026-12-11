@@ -1,0 +1,99 @@
+{{!
+    @template local_alertatemprana/guides_category
+
+    Alerta temprana: jefes de año y profesores guía de una categoría, con su historia.
+
+    Context variables required for this template:
+    * category, coordinators, canassigncoordinator, coordinatorurl, cohorts, history, back, cohortsurl, report
+
+    Example context (json):
+    {"title": "Profesores guía", "category": "Pregrado / Primer Año", "back": {"url": "https://example.com/local/alertatemprana/guides.php", "label": "Jefes de año y profesores guía"}, "coordinatorurl": "https://example.com/local/alertatemprana/guides.php?categoryid=2"}
+}}
+<div class="lat-wrap">
+    {{> local_alertatemprana/back_link}}
+    <header class="lat-head">
+        <div>
+            <h3 class="lat-title">{{category}}</h3>
+            <p class="lat-lead mb-0">{{#str}}guides_cat_intro, local_alertatemprana{{/str}}</p>
+        </div>
+        <div class="lat-head-actions">
+            {{#report}}
+            <span class="lat-muted me-1">{{#str}}rep_year, local_alertatemprana{{/str}}:</span>
+            <a class="btn btn-outline-secondary btn-sm" href="{{xlsxurl}}">{{#pix}}f/spreadsheet, core{{/pix}} Excel</a>
+            <a class="btn btn-outline-secondary btn-sm" href="{{pdfurl}}">{{#pix}}f/pdf, core{{/pix}} PDF</a>
+            {{/report}}
+            {{#cohortsurl}}<a class="btn btn-outline-secondary btn-sm" href="{{cohortsurl}}">{{#str}}guides_cohorts, local_alertatemprana{{/str}}</a>{{/cohortsurl}}
+        </div>
+    </header>
+
+    <section class="lat-panel">
+        <h4>{{#str}}guide_role_coordinator, local_alertatemprana{{/str}} {{{help.guides_coordinator}}}
+            {{#canassigncoordinator}}<a class="btn btn-primary btn-sm ms-2" href="{{coordinatorurl}}">{{#str}}guide_coordinator_assign, local_alertatemprana{{/str}}</a>{{/canassigncoordinator}}</h4>
+        {{#hascoordinators}}
+        {{#coordinators}}
+        <div class="lat-guide-line"><strong>{{name}}</strong> <span class="lat-muted">{{#str}}guide_since, local_alertatemprana, {{from}}{{/str}}{{#hasto}} · {{#str}}guide_until, local_alertatemprana, {{to}}{{/str}}{{/hasto}}{{^live}} · {{#str}}guide_future, local_alertatemprana{{/str}}{{/live}}</span>{{#old}} <span class="lat-pill lat-lv2" title="{{#str}}guide_old_help, local_alertatemprana{{/str}}">{{#str}}guide_old, local_alertatemprana{{/str}}</span>{{/old}}
+            {{#canassigncoordinator}}<a class="btn btn-link btn-sm text-danger" href="{{finishurl}}">{{#str}}guide_finish, local_alertatemprana{{/str}}</a>{{/canassigncoordinator}}</div>
+        {{/coordinators}}
+        {{/hascoordinators}}
+        {{^hascoordinators}}<p class="lat-muted mb-0">{{#str}}guide_nocoordinator, local_alertatemprana{{/str}}</p>{{/hascoordinators}}
+    </section>
+
+    <section class="lat-panel">
+        <h4>{{#str}}guides_cohorts_title, local_alertatemprana{{/str}} {{{help.guides_cohorts}}}</h4>
+        {{#hascohorts}}
+        <div class="lat-scroll">
+            <table class="lat-table">
+                <thead><tr>
+                    <th scope="col">{{#str}}guides_col_cohort, local_alertatemprana{{/str}}</th>
+                    <th scope="col">{{#str}}students, local_alertatemprana{{/str}}</th>
+                    <th scope="col">{{#str}}guide_role_guide, local_alertatemprana{{/str}}</th>
+                    <th scope="col">{{#str}}rep_brigade, local_alertatemprana{{/str}}</th>
+                    <th scope="col"><span class="visually-hidden">{{#str}}actions, local_alertatemprana{{/str}}</span></th>
+                </tr></thead>
+                <tbody>
+                {{#cohorts}}
+                <tr>
+                    <td><strong>{{name}}</strong></td>
+                    <td>{{size}}</td>
+                    <td>
+                        {{#guides}}
+                        <div class="lat-guide-line">{{name}} <span class="lat-muted">{{#str}}guide_since, local_alertatemprana, {{from}}{{/str}}{{#hasto}} · {{#str}}guide_until, local_alertatemprana, {{to}}{{/str}}{{/hasto}}{{^live}} · {{#str}}guide_future, local_alertatemprana{{/str}}{{/live}}</span>{{#old}} <span class="lat-pill lat-lv2" title="{{#str}}guide_old_help, local_alertatemprana{{/str}}">{{#str}}guide_old, local_alertatemprana{{/str}}</span>{{/old}}
+                            <a class="btn btn-link btn-sm text-danger p-0 ms-1" href="{{finishurl}}">{{#str}}guide_finish, local_alertatemprana{{/str}}</a></div>
+                        {{/guides}}
+                        {{^hasguides}}<span class="lat-muted">{{#str}}guide_noguide, local_alertatemprana{{/str}}</span>{{/hasguides}}
+                    </td>
+                    <td>{{#report}}<a href="{{xlsxurl}}">Excel</a> · <a href="{{pdfurl}}">PDF</a>{{/report}}</td>
+                    <td class="lat-row-actions"><a class="btn btn-outline-secondary btn-sm" href="{{assignurl}}">{{#hasguides}}{{#str}}guide_change, local_alertatemprana{{/str}}{{/hasguides}}{{^hasguides}}{{#str}}guide_guide_assign, local_alertatemprana{{/str}}{{/hasguides}}</a></td>
+                </tr>
+                {{/cohorts}}
+                </tbody>
+            </table>
+        </div>
+        {{/hascohorts}}
+        {{^hascohorts}}<p class="lat-muted mb-0">{{#str}}guides_nocohorts, local_alertatemprana{{/str}}</p>{{/hascohorts}}
+    </section>
+
+    {{#hashistory}}
+    <section class="lat-panel">
+        <details>
+            <summary><strong>{{#str}}guides_history, local_alertatemprana{{/str}}</strong></summary>
+            <div class="lat-summary-help">{{{help.guides_history}}}</div>
+            <div class="lat-scroll mt-2">
+                <table class="lat-table">
+                    <thead><tr>
+                        <th scope="col">{{#str}}guides_col_role, local_alertatemprana{{/str}}</th>
+                        <th scope="col">{{#str}}guides_col_target, local_alertatemprana{{/str}}</th>
+                        <th scope="col">{{#str}}guide_f_user, local_alertatemprana{{/str}}</th>
+                        <th scope="col">{{#str}}guides_col_period, local_alertatemprana{{/str}}</th>
+                    </tr></thead>
+                    <tbody>
+                    {{#history}}
+                    <tr><td>{{role}}</td><td>{{target}}</td><td>{{name}}</td><td>{{from}} – {{to}}</td></tr>
+                    {{/history}}
+                    </tbody>
+                </table>
+            </div>
+        </details>
+    </section>
+    {{/hashistory}}
+</div>

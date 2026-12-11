@@ -1,0 +1,577 @@
+{{!
+    @template local_alertatemprana/mybrigades
+
+    Alerta temprana: «Mis brigadas» del profesor guía o del jefe de año (y la vista de un año que abre la dirección).
+
+    Context variables required for this template:
+    * title, period, ended, report, reportlabel, kpis, panorama, rows, hasrows, total, showbrigade, showfailed,
+      brigadeoptions, subjectoptions, hassubjects, statusoptions, filtercount, filterkey, printtitle
+
+    Example context (json):
+    {"title": "Profesor guía · Brigada 1.1", "period": "01/09/2026", "reportlabel": "Informe de la brigada", "report": {"xlsxurl": "https://example.com/local/alertatemprana/report.php?a=1&format=xlsx", "pdfurl": "https://example.com/local/alertatemprana/report.php?a=1&format=pdf"} }
+}}
+<div class="lat-wrap">
+    <header class="lat-head">
+        <div>
+            <h3 class="lat-title">{{title}} {{{help.guide_kpis}}}</h3>
+            <p class="lat-lead mb-0">{{#str}}guide_intro, local_alertatemprana{{/str}}</p>
+            {{#period}}<p class="lat-muted mb-0">{{#str}}guide_period, local_alertatemprana, {{period}}{{/str}}{{#ended}} · {{#str}}guide_period_ended, local_alertatemprana{{/str}}{{/ended}}</p>{{/period}}
+        </div>
+        {{#report}}
+        <div class="lat-head-actions" role="group" aria-label="{{reportlabel}}">
+            <span class="lat-muted me-1">{{reportlabel}} {{{help.guide_report}}}</span>
+            <a class="btn btn-outline-secondary btn-sm" href="{{xlsxurl}}">{{#pix}}f/spreadsheet, core{{/pix}} Excel</a>
+            <a class="btn btn-outline-secondary btn-sm" href="{{pdfurl}}">{{#pix}}f/pdf, core{{/pix}} PDF</a>
+        </div>
+        {{/report}}
+    </header>
+
+    {{! Cada cifra es un enlace a la lista: con JavaScript, además, la filtra por esa situación. }}
+    <div class="lat-kpis">
+        {{#kpis}}<a class="lat-kpi lat-kpi-filter {{class}}" href="#lat-gstudents" data-lat-kpi="{{flag}}" title="{{#str}}guide_kpi_filter, local_alertatemprana{{/str}}"><div class="lat-kpi-value">{{value}}</div><div class="lat-kpi-label">{{label}}</div></a>{{/kpis}}
+    </div>
+
+    {{#panorama}}
+    <details class="lat-panel lat-panorama" open>
+        <summary><h4 class="d-inline">{{#str}}pan_title, local_alertatemprana{{/str}}</h4></summary>
+        <div class="lat-summary-help">{{{help.guide_panorama}}}</div>
+        <div class="lat-pan-grid">
+            {{#hassubjectrows}}
+            <div class="lat-pan-cell lat-pan-wide">
+                <div class="lat-pan-headrow">
+                    <div>
+                        <h5>{{#str}}pan_bysubject, local_alertatemprana{{/str}}</h5>
+                        <p class="lat-muted">{{#str}}pan_bysubject_desc, local_alertatemprana{{/str}}{{#failcols}} {{#str}}pan_bysubject_click, local_alertatemprana{{/str}}{{/failcols}}</p>
+                    </div>
+                    {{> local_alertatemprana/risk_legend }}
+                </div>
+                {{#hastotalpending}}<p class="lat-muted"><small>{{#str}}pan_fail_pending_title, local_alertatemprana{{/str}}</small></p>{{/hastotalpending}}
+                {{#hastotalerror}}<p class="lat-muted"><small>{{#str}}pan_fail_error_title, local_alertatemprana{{/str}}</small></p>{{/hastotalerror}}
+                {{#hasnototal}}<p class="lat-muted"><small>{{#str}}pan_fail_nototal_title, local_alertatemprana{{/str}}</small></p>{{/hasnototal}}
+                <div class="lat-scroll">
+                    <table class="lat-table lat-gfail-table">
+                        <thead><tr>
+                            <th scope="col">{{#str}}pan_fail_subject, local_alertatemprana{{/str}}</th>
+                            <th scope="col" class="lat-num">{{#str}}students{{/str}}</th>
+                            <th scope="col" class="lat-bar-col">{{#str}}site_col_risk, local_alertatemprana{{/str}}</th>
+                            {{#failcols}}
+                            <th scope="col" class="lat-num">{{#str}}pan_fail_withfailed, local_alertatemprana{{/str}}</th>
+                            <th scope="col" class="lat-num">{{#str}}pan_fail_three, local_alertatemprana{{/str}}</th>
+                            <th scope="col" class="lat-num">{{#str}}pan_fail_failing, local_alertatemprana{{/str}}</th>
+                            <th scope="col">{{#str}}pan_fail_topcol, local_alertatemprana{{/str}}</th>
+                            {{/failcols}}
+                        </tr></thead>
+                        <tbody>
+                            {{#subjectrows}}
+                            <tr>
+                                <th scope="row"><span title="{{fullname}}">{{short}}</span></th>
+                                <td class="lat-num">{{students}}</td>
+                                <td class="lat-bar-col">{{> local_alertatemprana/risk_bar }}</td>
+                                {{#failcols}}
+                                <td class="lat-num">{{#withfailed}}<a href="#lat-gstudents" data-lat-subject-link="{{id}}" data-lat-status="failed"><strong>{{withfailed}}</strong></a> <span class="lat-muted">({{withfailedpct}} %)</span>{{/withfailed}}{{^withfailed}}<span class="lat-muted">0</span>{{/withfailed}}</td>
+                                <td class="lat-num">{{#failed3}}<a href="#lat-gstudents" data-lat-subject-link="{{id}}" data-lat-status="failed3">{{failed3}}</a>{{/failed3}}{{^failed3}}<span class="lat-muted">0</span>{{/failed3}}</td>
+                                <td class="lat-num">{{#pending}}{{#pendingerror}}<span class="lat-urgent" title="{{#str}}pan_fail_error_title, local_alertatemprana{{/str}}">{{#str}}pan_fail_error, local_alertatemprana{{/str}}</span>{{/pendingerror}}{{^pendingerror}}<span class="lat-muted" title="{{#str}}pan_fail_pending_title, local_alertatemprana{{/str}}">{{#str}}pan_fail_pending, local_alertatemprana{{/str}}</span>{{/pendingerror}}{{/pending}}{{^pending}}{{#failing}}<a class="lat-gfail-red" href="#lat-gstudents" data-lat-subject-link="{{id}}" data-lat-status="failing">{{failing}}</a>{{/failing}}{{^failing}}<span class="lat-muted">0</span>{{/failing}}{{#nototal}}<div class="lat-muted small" title="{{#str}}pan_fail_nototal_title, local_alertatemprana{{/str}}">{{#str}}pan_fail_nototal, local_alertatemprana, {{nototal}}{{/str}}</div>{{/nototal}}{{/pending}}</td>
+                                <td>{{#top}}{{top}}{{/top}}{{^top}}<span class="lat-muted">—</span>{{/top}}</td>
+                                {{/failcols}}
+                            </tr>
+                            {{/subjectrows}}
+                        </tbody>
+                    </table>
+                </div>
+                {{#hidden}}<p class="lat-muted small mt-1 mb-0">{{hidden}}</p>{{/hidden}}
+            </div>
+            {{/hassubjectrows}}
+            {{#hasbrigaderows}}
+            <div class="lat-pan-cell lat-pan-wide">
+                <h5>{{#str}}pan_brigades, local_alertatemprana{{/str}}</h5>
+                <p class="lat-muted">{{#str}}pan_brigades_short, local_alertatemprana{{/str}}</p>
+                <div class="lat-scroll">
+                    <table class="lat-table lat-brigade-table">
+                        <thead><tr>
+                            <th scope="col">{{#str}}csv_groups, local_alertatemprana{{/str}} <span class="lat-muted">· {{#str}}guide_role_guide, local_alertatemprana{{/str}}</span></th>
+                            <th scope="col" class="lat-num">{{#str}}students{{/str}}</th>
+                            <th scope="col" class="lat-bar-col">{{#str}}site_col_risk, local_alertatemprana{{/str}}</th>
+                            <th scope="col" class="lat-num" title="{{#str}}pan_col_unattended_title, local_alertatemprana, {{highdays}}{{/str}}">{{#str}}pan_col_unattended, local_alertatemprana{{/str}}</th>
+                            <th scope="col" class="lat-num">{{#str}}guide_kpi_exp, local_alertatemprana{{/str}}</th>
+                        </tr></thead>
+                        <tbody>
+                            {{#brigaderows}}
+                            <tr>
+                                <th scope="row"><a href="#lat-gstudents" data-lat-brigade-link="{{id}}" title="{{showtitle}}">{{name}}</a><div class="lat-year-coord">{{#noguide}}<span class="lat-urgent">{{#str}}guide_noguide, local_alertatemprana{{/str}}</span>{{/noguide}}{{^noguide}}{{guide}}{{/noguide}}</div></th>
+                                <td class="lat-num">{{students}}</td>
+                                <td class="lat-bar-col">{{> local_alertatemprana/risk_bar }}</td>
+                                <td class="lat-num">{{#unattended}}<span class="lat-gfail-red">{{unattended}}</span>{{/unattended}}{{^unattended}}<span class="lat-muted">0</span>{{/unattended}}</td>
+                                <td class="lat-num">{{#exp}}{{exp}}{{/exp}}{{^exp}}<span class="lat-muted">0</span>{{/exp}}</td>
+                            </tr>
+                            {{/brigaderows}}
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+            {{/hasbrigaderows}}
+            <div class="lat-pan-cell lat-pan-wide">
+                <h5>{{#str}}pan_evolution, local_alertatemprana{{/str}}</h5>
+                <p class="lat-muted">{{#str}}pan_evolution_desc, local_alertatemprana{{/str}}</p>
+                {{{evolution}}}
+                {{#noevolution}}<p class="lat-pan-empty">{{#str}}pan_noevolution, local_alertatemprana{{/str}}</p>{{/noevolution}}
+            </div>
+        </div>
+    </details>
+    {{/panorama}}
+
+    <section class="lat-panel">
+        <h4 id="lat-gstudents" tabindex="-1">{{#str}}guide_students, local_alertatemprana, {{total}}{{/str}} {{{help.guide_students}}}</h4>
+        {{#hasrows}}
+        {{! Filtros en el navegador: la lista ya está completa en la página, así no se vuelve a calcular nada en el servidor.
+            Sin JavaScript la barra queda oculta y se ve la lista entera. }}
+        <div class="lat-toolbar lat-gfilter" id="lat-gfilter" data-key="{{filterkey}}" data-print-title="{{printtitle}}" data-start-status="{{startstatus}}" data-start-subject="{{startsubject}}" hidden>
+            <div class="lat-filter">
+                <label class="visually-hidden" for="lat-gfq">{{#str}}global_search, local_alertatemprana{{/str}}</label>
+                <input id="lat-gfq" type="search" class="form-control form-control-sm" placeholder="{{#str}}global_search, local_alertatemprana{{/str}}" autocomplete="off">
+                {{#showbrigade}}
+                <label class="visually-hidden" for="lat-gfb">{{#str}}csv_groups, local_alertatemprana{{/str}}</label>
+                <select id="lat-gfb" class="form-select form-select-sm">
+                    <option value="">{{#str}}guide_filter_allbrigades, local_alertatemprana{{/str}}</option>
+                    {{#brigadeoptions}}<option value="{{value}}">{{label}}</option>{{/brigadeoptions}}
+                </select>
+                {{/showbrigade}}
+                {{#hassubjects}}
+                <label class="visually-hidden" for="lat-gfc">{{#str}}guide_filter_subject, local_alertatemprana{{/str}}</label>
+                <select id="lat-gfc" class="form-select form-select-sm">
+                    <option value="">{{#str}}guide_filter_allsubjects, local_alertatemprana{{/str}}</option>
+                    {{#subjectoptions}}<option value="{{value}}">{{label}}</option>{{/subjectoptions}}
+                </select>
+                {{/hassubjects}}
+                <label class="visually-hidden" for="lat-gfs">{{#str}}guide_filter_status, local_alertatemprana{{/str}}</label>
+                <select id="lat-gfs" class="form-select form-select-sm">
+                    <option value="">{{#str}}guide_filter_allstatus, local_alertatemprana{{/str}}</option>
+                    {{#statusoptions}}<option value="{{value}}">{{label}}</option>{{/statusoptions}}
+                </select>
+            </div>
+            <div class="lat-gfilter-side">
+                <p class="lat-muted mb-0" aria-live="polite"><span id="lat-gfcount" data-text="{{filtercount}}"></span> <a href="#" id="lat-gfclear" hidden>{{#str}}clearfilter, local_alertatemprana{{/str}}</a></p>
+                <button type="button" class="btn btn-outline-secondary btn-sm" id="lat-gfprint">{{#pix}}t/print, core{{/pix}} {{#str}}guide_print, local_alertatemprana{{/str}}</button>
+            </div>
+        </div>
+        {{#showbrigade}}<p class="lat-muted small lat-gfilter-note" hidden>{{#str}}guide_filter_note, local_alertatemprana{{/str}}</p>{{/showbrigade}}
+        <div class="lat-scroll">
+            <table class="lat-table lat-gtable">
+                <thead><tr>
+                    <th scope="col" data-lat-print>{{#str}}col_student, local_alertatemprana{{/str}}</th>
+                    {{#showbrigade}}<th scope="col" data-lat-print>{{#str}}csv_groups, local_alertatemprana{{/str}}</th>{{/showbrigade}}
+                    <th scope="col" data-lat-print>{{#str}}col_risk, local_alertatemprana{{/str}}</th>
+                    <th scope="col">{{#str}}global_col_risk, local_alertatemprana{{/str}}</th>
+                    {{#showfailed}}<th scope="col" class="lat-gfailhead" data-lat-print><button type="button" class="lat-sortbtn" id="lat-gfsort" title="{{#str}}guide_sort_failed, local_alertatemprana{{/str}}">{{#str}}guide_col_failed, local_alertatemprana{{/str}} <span class="lat-sortmark" aria-hidden="true">↕</span></button><span class="lat-thsub">{{#str}}guide_col_failed_sub, local_alertatemprana{{/str}}</span></th>{{/showfailed}}
+                    <th scope="col">{{#str}}guide_col_case, local_alertatemprana{{/str}}</th>
+                    <th scope="col"><span class="visually-hidden">{{#str}}actions, local_alertatemprana{{/str}}</span></th>
+                </tr></thead>
+                <tbody>
+                {{#rows}}
+                <tr data-lat-name="{{searchtext}}" data-lat-brigade="{{cohortid}}" data-lat-flags="{{flags}}" data-lat-failed="{{failed}}" data-lat-failing="{{failing}}" data-lat-courses="{{courseids}}" data-lat-detail="{{detailjson}}" data-lat-levels="{{levelsjson}}" data-lat-unatt="{{unattcids}}">
+                    <td><div class="lat-person">{{{picture}}}<div><a class="lat-case-name" href="{{url}}">{{name}}</a><div class="lat-muted">{{ncourses}}</div></div></div></td>
+                    {{#showbrigade}}<td class="lat-nowrap lat-gbrigade">{{brigade}}</td>{{/showbrigade}}
+                    <td class="lat-col-risk"><div class="lat-grisk-all"><span class="lat-pill {{levelclass}}">{{levelname}}</span>{{#hasunattended}}<div class="lat-due" title="{{unattendedtitle}}">{{{unattendedhtml}}}<span class="visually-hidden"> ({{unattendedtitle}})</span></div>{{/hasunattended}}</div>{{#subjects}}<div class="lat-grisk-c" data-lat-cid="{{cid}}" hidden><span class="lat-pill {{class}}">{{name}}</span>{{#unattended}}<div class="lat-due">{{{unattended}}}</div>{{/unattended}}{{#other}}<div class="lat-muted small">{{{other}}}</div>{{/other}}</div>{{/subjects}}</td>
+                    <td>
+                        {{#riskcourses}}
+                        <div class="lat-gcourse" data-lat-cid="{{id}}"><span class="lat-pill {{class}}">{{score}}</span> {{#url}}<a href="{{url}}" title="{{fullname}}">{{shortname}}</a>{{/url}}{{^url}}<span title="{{fullname}}">{{shortname}}</span>{{/url}}</div>
+                        {{/riskcourses}}
+                        <span class="lat-muted lat-gnorisk"{{#hasriskcourses}} hidden{{/hasriskcourses}}>—</span>
+                    </td>
+                    {{#showfailed}}
+                    <td class="lat-gfailcell">
+                        {{#detail}}
+                        <div class="lat-gfail" data-lat-cid="{{cid}}">
+                            <span class="lat-gfail-head">{{#url}}<a href="{{url}}" title="{{fullname}}">{{short}}</a>{{/url}}{{^url}}<span title="{{fullname}}">{{short}}</span>{{/url}}</span>
+                            <span class="lat-gfail-vals"><span class="lat-gfail-num">{{#hasfailed}}<span class="lat-gcount" title="{{#str}}guide_failed_title, local_alertatemprana, {{failed}}{{/str}}"><span aria-hidden="true">{{failed}}</span><span class="visually-hidden">{{#str}}guide_failed_title, local_alertatemprana, {{failed}}{{/str}}</span></span>{{/hasfailed}}</span>
+                            {{#failing}}<span class="lat-gtotal{{#final}} lat-gtotal-final{{/final}}" data-lat-text="{{totallabel}}" title="{{totallabel}}: {{#final}}{{#str}}guide_total_final_title, local_alertatemprana, {{passtext}}{{/str}}{{/final}}{{^final}}{{#str}}guide_total_title, local_alertatemprana, {{passtext}}{{/str}}{{/final}}"><span class="lat-gtotal-text" aria-hidden="true">{{total}}</span><span class="visually-hidden">{{totallabel}} ({{#final}}{{#str}}guide_total_final_title, local_alertatemprana, {{passtext}}{{/str}}{{/final}}{{^final}}{{#str}}guide_total_title, local_alertatemprana, {{passtext}}{{/str}}{{/final}})</span></span>{{/failing}}</span>
+                        </div>
+                        {{/detail}}
+                        <span class="lat-muted lat-gzero"{{#hasdetail}} hidden{{/hasdetail}}>—</span>
+                        {{#hasevals}}
+                        <details class="lat-gevals">
+                            <summary>{{#str}}guide_evals_show, local_alertatemprana{{/str}}</summary>
+                            <ul>{{#detail}}{{#evals}}<li data-lat-cid="{{cid}}"><strong>{{short}}</strong>: {{evals}}</li>{{/evals}}{{/detail}}</ul>
+                        </details>
+                        {{/hasevals}}
+                    </td>
+                    {{/showfailed}}
+                    <td>
+                        {{#hasstatus}}<div><span class="lat-status {{statusclass}}">{{status}}</span>{{#statuscourse}} <span class="lat-muted small lat-nowrap">{{statuscourse}}</span>{{/statuscourse}}</div>{{/hasstatus}}
+                        {{#nofollowup}}<div><span class="lat-status lat-st-none">{{#str}}status_none, local_alertatemprana{{/str}}</span></div>{{/nofollowup}}
+                        {{#hasexp}}<div><span class="lat-pill lat-lv1">{{#str}}guide_exp, local_alertatemprana, {{exp}}{{/str}}</span></div>{{/hasexp}}
+                        {{#hashistory}}<div><a class="lat-pill lat-lv2 lat-histpill" href="{{url}}#lat-history" title="{{historytext}}">{{#str}}hist_ante, local_alertatemprana{{/str}}</a><span class="visually-hidden"> {{historytext}}</span></div>{{/hashistory}}
+                        {{#haspending}}<div class="lat-muted">{{#str}}guide_pending, local_alertatemprana, {{pending}}{{/str}}{{#hasoverdue}} · <span class="lat-urgent">{{#str}}guide_overdue, local_alertatemprana, {{overdue}}{{/str}}</span>{{/hasoverdue}}</div>{{/haspending}}
+                        {{#dismissed}}<div class="lat-muted small">{{dismissed}}</div>{{/dismissed}}
+                        {{#hasnotices}}<div><a class="lat-pill lat-lv2" href="{{url}}#lat-notes">{{noticestext}}</a></div>{{/hasnotices}}
+                    </td>
+                    <td class="lat-row-actions"><a class="btn btn-outline-secondary btn-sm" href="{{url}}">{{#str}}detail, local_alertatemprana{{/str}}</a></td>
+                </tr>
+                {{/rows}}
+                </tbody>
+            </table>
+        </div>
+        <div class="lat-empty" id="lat-gfempty" hidden><p class="lat-lead mb-0">{{#str}}guide_filter_none, local_alertatemprana{{/str}}</p></div>
+        {{/hasrows}}
+        {{^hasrows}}<div class="lat-empty"><p class="lat-lead mb-0">{{#str}}guide_nostudents, local_alertatemprana{{/str}}</p></div>{{/hasrows}}
+        <p class="lat-muted mt-2 mb-0">{{#str}}guide_note, local_alertatemprana{{/str}}{{#showfailed}} {{#str}}guide_failed_note, local_alertatemprana{{/str}}{{/showfailed}}</p>
+    </section>
+</div>
+{{#hasrows}}
+{{#js}}
+(function() {
+    var box = document.getElementById('lat-gfilter');
+    if (!box) {
+        return;
+    }
+    var q = document.getElementById('lat-gfq');
+    var brigade = document.getElementById('lat-gfb');
+    var subject = document.getElementById('lat-gfc');
+    var status = document.getElementById('lat-gfs');
+    var count = document.getElementById('lat-gfcount');
+    var clear = document.getElementById('lat-gfclear');
+    var empty = document.getElementById('lat-gfempty');
+    var sortbtn = document.getElementById('lat-gfsort');
+    var table = box.parentNode.querySelector('.lat-scroll');
+    var tbody = table.querySelector('tbody');
+    var sorted = false;
+    // Sin mayúsculas ni acentos: «perez» encuentra a «Pérez».
+    var fold = function(text) {
+        return String(text || '').normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase();
+    };
+    var rows = Array.prototype.slice.call(document.querySelectorAll('tr[data-lat-name]')).map(function(tr, i) {
+        var bycourse = {};
+        JSON.parse(tr.getAttribute('data-lat-detail') || '[]').forEach(function(c) {
+            bycourse[String(c[0])] = {failed: c[1], failing: c[2] === 1};
+        });
+        var levels = JSON.parse(tr.getAttribute('data-lat-levels') || '{}');
+        return {tr: tr, order: i, name: fold(tr.getAttribute('data-lat-name')), brigade: tr.getAttribute('data-lat-brigade'),
+            levels: levels, unatt: ' ' + (tr.getAttribute('data-lat-unatt') || '') + ' ',
+            flags: ' ' + tr.getAttribute('data-lat-flags') + ' ', courses: ' ' + tr.getAttribute('data-lat-courses') + ' ',
+            failed: parseInt(tr.getAttribute('data-lat-failed') || '0', 10),
+            failing: parseInt(tr.getAttribute('data-lat-failing') || '0', 10), bycourse: bycourse};
+    });
+    // Lo desaprobado de un estudiante: en todas sus asignaturas o, con una elegida, solo en esa.
+    var failedOf = function(r, c) {
+        return c ? (r.bycourse[c] ? r.bycourse[c].failed : 0) : r.failed;
+    };
+    var failingOf = function(r, c) {
+        return c ? (r.bycourse[c] ? (r.bycourse[c].failing ? 1 : 0) : 0) : r.failing;
+    };
+    // Nivel y puntaje en una asignatura ([nivel, puntaje]; -1 si no la cursa).
+    var levelOf = function(r, c) {
+        return r.levels[c] ? r.levels[c] : [-1, -1];
+    };
+    var matches = function(r, s, c) {
+        // Con una asignatura elegida, el riesgo y el seguimiento son los de esa asignatura.
+        if (c && s === 'high') {
+            return levelOf(r, c)[0] === 3;
+        }
+        if (c && s === 'medium') {
+            return levelOf(r, c)[0] === 2;
+        }
+        if (c && s === 'unattended') {
+            return r.unatt.indexOf(' ' + c + ' ') !== -1;
+        }
+        if (s === 'failed') {
+            return failedOf(r, c) > 0;
+        }
+        if (s === 'failed3') {
+            return failedOf(r, c) >= 3;
+        }
+        if (s === 'failing') {
+            return failingOf(r, c) > 0;
+        }
+        return !s || r.flags.indexOf(' ' + s + ' ') !== -1;
+    };
+    // Los filtros se recuerdan mientras la pestaña del navegador esté abierta: al volver de un estudiante siguen puestos.
+    // Por pestaña (asignación), no por dirección: «Mi año» se abre con y sin «?a=».
+    var key = 'local_alertatemprana_filter:' + box.getAttribute('data-key');
+    var remember = function(value) {
+        try {
+            window.sessionStorage.setItem(key, JSON.stringify(value));
+        } catch (e) {
+            // Navegación privada o almacenamiento lleno: el filtro simplemente no se recuerda.
+        }
+    };
+    var order = function(c) {
+        var list = rows.slice();
+        if (sorted) {
+            list.sort(function(x, y) {
+                return (failedOf(y, c) - failedOf(x, c)) || (failingOf(y, c) - failingOf(x, c)) || (x.order - y.order);
+            });
+        } else if (c) {
+            // Primero los de mayor riesgo en la asignatura elegida.
+            list.sort(function(x, y) {
+                return (levelOf(y, c)[0] - levelOf(x, c)[0]) || (levelOf(y, c)[1] - levelOf(x, c)[1]) || (x.order - y.order);
+            });
+        } else {
+            list.sort(function(x, y) {
+                return x.order - y.order;
+            });
+        }
+        list.forEach(function(r) {
+            tbody.appendChild(r.tr);
+        });
+        if (sortbtn) {
+            sortbtn.parentNode.setAttribute('aria-sort', sorted ? 'descending' : 'none');
+            sortbtn.querySelector('.lat-sortmark').textContent = sorted ? '▼' : '↕';
+        }
+    };
+    var apply = function() {
+        var words = fold(q.value).split(/\s+/).filter(Boolean);
+        var b = brigade ? brigade.value : '';
+        var c = subject ? subject.value : '';
+        var s = status ? status.value : '';
+        remember({q: q.value, b: b, c: c, s: s, sort: sorted});
+        var shown = 0;
+        rows.forEach(function(r) {
+            var ok = words.every(function(w) {
+                return r.name.indexOf(w) !== -1;
+            }) && (!b || r.brigade === b) && (!c || r.courses.indexOf(' ' + c + ' ') !== -1) && matches(r, s, c);
+            r.tr.hidden = !ok;
+            shown += ok ? 1 : 0;
+            // Con una asignatura elegida, la columna de lo desaprobado solo muestra esa.
+            var lines = 0;
+            r.tr.querySelectorAll('.lat-gfail, .lat-gevals li').forEach(function(el) {
+                el.hidden = c !== '' && el.getAttribute('data-lat-cid') !== c;
+                lines += !el.hidden && el.classList.contains('lat-gfail') ? 1 : 0;
+            });
+            var zero = r.tr.querySelector('.lat-gzero');
+            if (zero) {
+                zero.hidden = lines > 0;
+            }
+            var evals = r.tr.querySelector('.lat-gevals');
+            if (evals) {
+                evals.hidden = !evals.querySelector('li:not([hidden])');
+            }
+            // Riesgo y cursos en riesgo: con una asignatura elegida, solo los de esa.
+            r.tr.querySelector('.lat-grisk-all').hidden = c !== '';
+            r.tr.querySelectorAll('.lat-grisk-c').forEach(function(el) {
+                el.hidden = c === '' || el.getAttribute('data-lat-cid') !== c;
+            });
+            var risky = 0;
+            r.tr.querySelectorAll('.lat-gcourse').forEach(function(el) {
+                el.hidden = c !== '' && el.getAttribute('data-lat-cid') !== c;
+                risky += el.hidden ? 0 : 1;
+            });
+            r.tr.querySelector('.lat-gnorisk').hidden = risky > 0;
+        });
+        order(c);
+        var only = words.length === 0 && b === '' && c === '';
+        document.querySelectorAll('[data-lat-kpi]').forEach(function(a) {
+            var on = only && s !== '' && a.getAttribute('data-lat-kpi') === s;
+            a.classList.toggle('lat-kpi-on', on);
+            if (on) {
+                a.setAttribute('aria-current', 'true');
+            } else {
+                a.removeAttribute('aria-current');
+            }
+        });
+        var active = words.length > 0 || b !== '' || c !== '' || s !== '';
+        count.textContent = active ? count.getAttribute('data-text').replace('{shown}', shown) : '';
+        clear.hidden = !active;
+        empty.hidden = shown > 0;
+        table.hidden = shown === 0;
+    };
+    var setValue = function(select, value) {
+        if (select) {
+            select.value = select.querySelector('option[value="' + value + '"]') ? value : '';
+        }
+    };
+    var showList = function() {
+        var head = document.getElementById('lat-gstudents');
+        head.scrollIntoView({behavior: 'smooth', block: 'start'});
+        head.focus({preventScroll: true});
+    };
+    box.hidden = false;
+    document.querySelectorAll('.lat-gfilter-note').forEach(function(n) {
+        n.hidden = false;
+    });
+    q.addEventListener('input', apply);
+    [brigade, subject, status].forEach(function(el) {
+        if (el) {
+            el.addEventListener('change', apply);
+        }
+    });
+    clear.addEventListener('click', function(e) {
+        e.preventDefault();
+        q.value = '';
+        [brigade, subject, status].forEach(function(el) {
+            setValue(el, '');
+        });
+        apply();
+        q.focus();
+    });
+    if (sortbtn) {
+        sortbtn.addEventListener('click', function() {
+            sorted = !sorted;
+            apply();
+        });
+    }
+    // Las cifras de arriba son de todo el año (o la brigada): al pulsar una, la lista muestra exactamente esos.
+    document.querySelectorAll('[data-lat-kpi]').forEach(function(a) {
+        a.addEventListener('click', function(e) {
+            e.preventDefault();
+            q.value = '';
+            setValue(brigade, '');
+            setValue(subject, '');
+            setValue(status, a.getAttribute('data-lat-kpi'));
+            sorted = ['failed', 'failing'].indexOf(a.getAttribute('data-lat-kpi')) !== -1;
+            apply();
+            showList();
+        });
+    });
+    // Pulsar una brigada en el panorama filtra la lista por ella.
+    document.querySelectorAll('[data-lat-brigade-link]').forEach(function(a) {
+        a.addEventListener('click', function(e) {
+            if (!brigade) {
+                return;
+            }
+            e.preventDefault();
+            q.value = '';
+            setValue(brigade, a.getAttribute('data-lat-brigade-link'));
+            setValue(subject, '');
+            setValue(status, '');
+            sorted = false;
+            apply();
+            showList();
+        });
+    });
+    // Pulsar una cifra de «Desaprobado por asignatura» muestra a esos estudiantes, de más a menos desaprobadas.
+    document.querySelectorAll('[data-lat-subject-link]').forEach(function(a) {
+        a.addEventListener('click', function(e) {
+            e.preventDefault();
+            q.value = '';
+            setValue(brigade, '');
+            setValue(subject, a.getAttribute('data-lat-subject-link'));
+            setValue(status, a.getAttribute('data-lat-status'));
+            sorted = true;
+            apply();
+            showList();
+        });
+    });
+    // Imprimir la lista tal como está filtrada, en una hoja aparte y compacta (sin depender del tema).
+    document.getElementById('lat-gfprint').addEventListener('click', function() {
+        var esc = function(text) {
+            var d = document.createElement('div');
+            d.textContent = text;
+            return d.innerHTML;
+        };
+        // Columnas marcadas para imprimir: estudiante, brigada, riesgo y lo desaprobado.
+        var cols = [];
+        table.querySelectorAll('thead th').forEach(function(th, i) {
+            if (th.hasAttribute('data-lat-print')) {
+                cols.push({i: i, label: (th.querySelector('.lat-sortbtn') || th).textContent.replace(/[↕▼]/g, '').trim()});
+            }
+        });
+        var body = '';
+        rows.forEach(function(r) {
+            if (r.tr.hidden) {
+                return;
+            }
+            var cells = r.tr.children;
+            body += '<tr>' + cols.map(function(col) {
+                var td = cells[col.i];
+                if (col.i === 0) {
+                    return '<td>' + esc(td.querySelector('.lat-case-name').textContent.trim()) + '</td>';
+                }
+                if (td.classList.contains('lat-gfailcell')) {
+                    var out = [];
+                    td.querySelectorAll('.lat-gfail:not([hidden])').forEach(function(el) {
+                        var cid = el.getAttribute('data-lat-cid');
+                        var li = td.querySelector('.lat-gevals li[data-lat-cid="' + cid + '"]');
+                        // «BIO-2026 — Evaluaciones desaprobadas: 11 · Total 45 %».
+                        var parts = [];
+                        var num = el.querySelector('.lat-gcount');
+                        var total = el.querySelector('.lat-gtotal');
+                        if (num) {
+                            parts.push(num.getAttribute('title'));
+                        }
+                        if (total) {
+                            parts.push(total.getAttribute('data-lat-text'));
+                        }
+                        var line = '<strong>' + esc(el.querySelector('.lat-gfail-head').firstElementChild.textContent.trim()) + '</strong> — ' +
+                            esc(parts.join(' · '));
+                        if (li) {
+                            line += '<br><span class="ev">' + esc(li.textContent.replace(/^[^:]*:\s*/, '')) + '</span>';
+                        }
+                        out.push(line);
+                    });
+                    return '<td>' + (out.length ? out.join('<br>') : '—') + '</td>';
+                }
+                var pill = td.querySelector('div:not([hidden]) > .lat-pill') || td.querySelector('.lat-pill');
+                return '<td>' + esc((pill || td).textContent.replace(/\s+/g, ' ').trim()) + '</td>';
+            }).join('') + '</tr>';
+        });
+        var filters = [brigade, subject, status].filter(function(el) {
+            return el && el.value !== '';
+        }).map(function(el) {
+            return el.options[el.selectedIndex].text;
+        });
+        if (q.value.trim() !== '') {
+            filters.push('«' + q.value.trim() + '»');
+        }
+        var title = box.getAttribute('data-print-title');
+        var sub = filters.join(' · ') + (count.textContent ? ' — ' + count.textContent : '');
+        var old = document.getElementById('lat-gprintframe');
+        if (old) {
+            old.parentNode.removeChild(old);
+        }
+        var frame = document.createElement('iframe');
+        frame.id = 'lat-gprintframe';
+        frame.setAttribute('aria-hidden', 'true');
+        frame.setAttribute('tabindex', '-1');
+        frame.style.cssText = 'position:fixed;right:0;bottom:0;width:0;height:0;border:0';
+        document.body.appendChild(frame);
+        var w = frame.contentWindow;
+        w.document.open();
+        w.document.write('<!DOCTYPE html><html lang="' + document.documentElement.lang + '"><head><meta charset="utf-8">' +
+            '<title>' + esc(title) + '</title><style>' +
+            'body{font:12px/1.35 Arial,sans-serif;color:#000;margin:16px}h1{font-size:16px;margin:0 0 4px}' +
+            'p{margin:0 0 10px;color:#333}table{border-collapse:collapse;width:100%}' +
+            'th,td{border:1px solid #999;padding:4px 6px;text-align:left;vertical-align:top}th{background:#eee}' +
+            '.ev{color:#333;font-size:11px}tr{page-break-inside:avoid}</style></head><body>' +
+            '<h1>' + esc(title) + '</h1><p>' + esc(sub) + '</p><table><thead><tr>' +
+            cols.map(function(col) {
+                return '<th>' + esc(col.label) + '</th>';
+            }).join('') + '</tr></thead><tbody>' + body + '</tbody></table></body></html>');
+        w.document.close();
+        w.focus();
+        w.print();
+    });
+    // Filtros recordados (o lo que el navegador conservó al volver con «Atrás»).
+    try {
+        var saved = JSON.parse(window.sessionStorage.getItem(key) || 'null');
+        if (saved) {
+            q.value = q.value || saved.q || '';
+            [[brigade, saved.b], [subject, saved.c], [status, saved.s]].forEach(function(pair) {
+                if (pair[0] && pair[1]) {
+                    setValue(pair[0], pair[1]);
+                }
+            });
+            sorted = !!saved.sort;
+        }
+    } catch (e) {
+        // Sin almacenamiento disponible: se empieza sin filtros.
+    }
+    // Abierta desde la dirección con una situación (?s=) o una asignatura (?c=): se empieza con ese filtro. Se quitan de la
+    // dirección para que, al volver de un estudiante, sigan los filtros que se pusieron después.
+    var startStatus = box.getAttribute('data-start-status');
+    var startSubject = box.getAttribute('data-start-subject');
+    if (startStatus || startSubject) {
+        q.value = '';
+        setValue(brigade, '');
+        setValue(subject, startSubject || '');
+        setValue(status, startStatus || '');
+        sorted = ['failed', 'failed3', 'failing'].indexOf(startStatus) !== -1;
+        if (window.history && window.history.replaceState) {
+            var url = new URL(window.location.href);
+            url.searchParams.delete('s');
+            url.searchParams.delete('c');
+            window.history.replaceState(window.history.state, '', url.toString());
+        }
+    }
+    apply();
+})();
+{{/js}}
+{{/hasrows}}

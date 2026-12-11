@@ -1,0 +1,80 @@
+{{!
+    @template local_alertatemprana/diagnostics
+
+    Alerta temprana: diagnóstico del curso.
+
+    Context variables required for this template:
+    * kpis, sections [{status, title, checks, collapsed}], allok, disabled, canconfigure, action, sesskey, settingsurl
+
+    Example context (json):
+    {}
+}}
+<div class="lat-wrap lat-diag">
+    <header class="lat-head">
+        <div>
+            <h3 class="lat-title">{{#str}}view_diagnostics, local_alertatemprana{{/str}} {{{help.diag}}}</h3>
+            <p class="lat-lead mb-0">{{#str}}diag_intro, local_alertatemprana{{/str}}</p>
+        </div>
+    </header>
+
+    <div class="lat-kpis">
+        {{#kpis}}
+        <div class="lat-kpi {{class}}"><div class="lat-kpi-value">{{value}}</div><div class="lat-kpi-label">{{label}}</div></div>
+        {{/kpis}}
+    </div>
+
+    {{#allok}}<div class="alert alert-success">{{#str}}diag_allok, local_alertatemprana{{/str}}</div>{{/allok}}
+
+    {{#sections}}
+    <div class="lat-subhead"><span>{{title}}</span></div>
+    {{#checks}}
+    <details class="lat-help-sec lat-diag-check {{statusclass}}" {{^collapsed}}{{^isok}}open{{/isok}}{{/collapsed}}>
+        <summary>
+            <span class="lat-pill {{statusclass}}">{{statusname}}</span>
+            <span class="lat-help-stitle">{{title}}{{#hasitems}} <span class="lat-muted">({{nitems}})</span>{{/hasitems}}</span>
+        </summary>
+        <div class="lat-help-body">
+            <p>{{text}}</p>
+            {{#hasitems}}
+            <ul class="lat-diag-items">{{#items}}<li>{{text}}</li>{{/items}}</ul>
+            {{#hasmore}}<p class="lat-muted">{{#str}}diag_more, local_alertatemprana, {{moreitems}}{{/str}}</p>{{/hasmore}}
+            {{/hasitems}}
+            {{#why}}<div class="lat-help-tip"><strong>{{#str}}diag_why, local_alertatemprana{{/str}}</strong> {{why}}</div>{{/why}}
+            <div class="lat-diag-actions">
+                {{#hasfix}}<a class="btn btn-outline-primary btn-sm" href="{{fixurl}}">{{#str}}diag_fix, local_alertatemprana{{/str}}</a>{{/hasfix}}
+                {{#canconfigure}}
+                <form method="post" action="{{action}}" class="d-inline">
+                    <input type="hidden" name="sesskey" value="{{sesskey}}">
+                    <input type="hidden" name="action" value="diagoff">
+                    <input type="hidden" name="key" value="{{key}}">
+                    <button type="submit" class="btn btn-link btn-sm">{{#str}}diag_disable, local_alertatemprana{{/str}}</button>
+                </form>
+                {{/canconfigure}}
+            </div>
+        </div>
+    </details>
+    {{/checks}}
+    {{/sections}}
+
+    {{#hasdisabled}}
+    <section class="lat-panel">
+        <h4>{{#str}}diag_disabled_title, local_alertatemprana{{/str}}</h4>
+        <p class="lat-muted">{{#str}}diag_disabled_desc, local_alertatemprana{{/str}}</p>
+        <ul class="lat-diag-disabled">
+            {{#disabled}}
+            <li>
+                <span>{{title}}</span>
+                {{#canconfigure}}
+                <form method="post" action="{{action}}" class="d-inline">
+                    <input type="hidden" name="sesskey" value="{{sesskey}}">
+                    <input type="hidden" name="action" value="diagon">
+                    <input type="hidden" name="key" value="{{key}}">
+                    <button type="submit" class="btn btn-link btn-sm">{{#str}}diag_enable, local_alertatemprana{{/str}}</button>
+                </form>
+                {{/canconfigure}}
+            </li>
+            {{/disabled}}
+        </ul>
+    </section>
+    {{/hasdisabled}}
+</div>

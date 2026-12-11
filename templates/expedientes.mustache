@@ -1,0 +1,117 @@
+{{!
+    @template local_alertatemprana/expedientes
+
+    Alerta temprana: lista de expedientes de riesgo.
+
+    Context variables required for this template:
+    * rows, hasrows, options, action, courseid, canedit
+
+    Example context (json):
+    {"action": "https://example.com/local/alertatemprana/index.php"}
+}}
+<div class="lat-wrap">
+    <header class="lat-head">
+        <div>
+            <h3 class="lat-title">{{#str}}view_expedientes, local_alertatemprana{{/str}}</h3>
+            <p class="lat-lead mb-0">{{#str}}exp_list_intro, local_alertatemprana{{/str}}</p>
+        </div>
+        <div class="lat-head-actions">
+            <a class="btn btn-outline-secondary btn-sm" href="{{xlsxurl}}">{{#str}}export_xlsx, local_alertatemprana{{/str}}</a>
+        </div>
+    </header>
+
+    {{#banner.has}}
+    <div class="alert {{banner.class}}">{{banner.text}}</div>
+    {{/banner.has}}
+
+    <section class="lat-panel">
+        <h4>{{#str}}exp_open, local_alertatemprana{{/str}} {{{help.exp_open}}}</h4>
+        <form method="get" action="{{action}}" class="lat-valform lat-itemform">
+            <input type="hidden" name="id" value="{{courseid}}">
+            <div>
+                <label for="lat-expsel" class="visually-hidden">{{#str}}exp_open, local_alertatemprana{{/str}}</label>
+                <select id="lat-expsel" name="userid" class="form-select">
+                    {{#options}}<option value="{{value}}">{{name}}</option>{{/options}}
+                </select>
+            </div>
+            <div class="lat-valform-go">
+                <button type="submit" class="btn btn-primary">{{#str}}exp_open_btn, local_alertatemprana{{/str}}</button>
+            </div>
+        </form>
+    </section>
+
+    <section class="lat-panel">
+        <h4>{{#str}}exp_list, local_alertatemprana{{/str}} {{{help.exp_list}}}</h4>
+        {{^hasrows}}<p class="lat-muted mb-0">{{#str}}exp_list_empty, local_alertatemprana{{/str}}</p>{{/hasrows}}
+        {{#hasrows}}
+        <div class="lat-scroll">
+            <table class="lat-table">
+                <thead>
+                    <tr>
+                        <th>{{#str}}student, local_alertatemprana{{/str}}</th>
+                        <th>{{#str}}item_brigade, local_alertatemprana{{/str}}</th>
+                        <th>{{#str}}exp_col_risk, local_alertatemprana{{/str}}</th>
+                        <th>{{#str}}exp_col_abs, local_alertatemprana{{/str}}</th>
+                        <th>{{#str}}exp_col_fail, local_alertatemprana{{/str}}</th>
+                        <th>{{#str}}exp_col_measures, local_alertatemprana{{/str}}</th>
+                        <th>{{#str}}exp_col_pending, local_alertatemprana{{/str}}</th>
+                        <th>{{#str}}exp_col_last, local_alertatemprana{{/str}}</th>
+                        <th>{{#str}}exp_col_followup, local_alertatemprana{{/str}}</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {{#rows}}
+                    <tr>
+                        <td><a href="{{url}}">{{name}}</a></td>
+                        <td>{{groups}}</td>
+                        <td><span class="lat-pill {{levelclass}}">{{levelname}}</span>{{#levelnote}}<div class="lat-levelnote">{{levelnote}}</div>{{/levelnote}}</td>
+                        <td>{{abs}} {{#over20}}<span class="lat-pill lat-lv3">&gt;20%</span>{{/over20}}</td>
+                        <td>{{fail}}</td>
+                        <td>{{measures}}</td>
+                        <td>{{pending}}</td>
+                        <td>{{last}}</td>
+                        <td>{{#hasfup}}<a href="{{fupurl}}"><span class="lat-status {{fupclass}}">{{fupstatus}}</span></a><div class="lat-muted">{{fupdate}}</div>{{/hasfup}}
+                            {{^hasfup}}<a href="{{fupurl}}">{{#str}}exp_nofollowup, local_alertatemprana{{/str}}</a>{{/hasfup}}</td>
+                    </tr>
+                    {{/rows}}
+                </tbody>
+            </table>
+        </div>
+        {{/hasrows}}
+    </section>
+
+    <section class="lat-panel">
+        <h4>{{#str}}exp_candidates, local_alertatemprana{{/str}} {{{help.exp_candidates}}}</h4>
+        {{#hascandidates}}
+        <p class="lat-muted">{{#str}}exp_candidates_desc, local_alertatemprana{{/str}}</p>
+        <div class="lat-scroll">
+            <table class="lat-table">
+                <thead>
+                    <tr>
+                        <th>{{#str}}student, local_alertatemprana{{/str}}</th>
+                        <th>{{#str}}item_brigade, local_alertatemprana{{/str}}</th>
+                        <th>{{#str}}exp_col_risk, local_alertatemprana{{/str}}</th>
+                        <th>{{#str}}exp_col_followup, local_alertatemprana{{/str}}</th>
+                        <th><span class="visually-hidden">{{#str}}tracked_actions, local_alertatemprana{{/str}}</span></th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {{#candidates}}
+                    <tr>
+                        <td><a href="{{studenturl}}">{{name}}</a></td>
+                        <td>{{groups}}</td>
+                        <td><span class="lat-pill {{levelclass}}">{{levelname}}</span>{{#levelnote}}<div class="lat-levelnote">{{levelnote}}</div>{{/levelnote}}</td>
+                        <td>{{#hasfup}}<a href="{{fupurl}}"><span class="lat-status {{fupclass}}">{{fupstatus}}</span></a> <span class="lat-muted">{{fupdate}}</span>{{/hasfup}}
+                            {{^hasfup}}<span class="lat-muted">{{#str}}exp_nofollowup, local_alertatemprana{{/str}}</span>{{/hasfup}}</td>
+                        <td class="lat-actions">{{#canedit}}<a class="btn btn-primary btn-sm" href="{{createurl}}">{{#str}}exp_create, local_alertatemprana{{/str}}</a>{{/canedit}}
+                            {{^canedit}}<a class="btn btn-outline-secondary btn-sm" href="{{openurl}}">{{#str}}exp_open_btn, local_alertatemprana{{/str}}</a>{{/canedit}}</td>
+                    </tr>
+                    {{/candidates}}
+                </tbody>
+            </table>
+        </div>
+        {{#hascandmore}}<p class="lat-muted">{{#str}}pending_more, local_alertatemprana, {{candmore}}{{/str}}</p>{{/hascandmore}}
+        {{/hascandidates}}
+        {{^hascandidates}}<p class="lat-muted mb-0">{{#str}}exp_candidates_none, local_alertatemprana{{/str}}</p>{{/hascandidates}}
+    </section>
+</div>

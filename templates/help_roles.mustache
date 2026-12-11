@@ -1,0 +1,18 @@
+{{!
+    @template local_alertatemprana/help_roles
+
+    Alerta temprana: botones para cambiar de bloque de ayuda (profesor, profesor guía y jefe de año, administración).
+    Solo aparecen los papeles que tiene el usuario.
+
+    Context variables required for this template:
+    * hasroles, roles [{label, url, active}]
+
+    Example context (json):
+    {"hasroles": true, "roles": [{"label": "Profesor", "url": "https://example.com/help", "active": true}, {"label": "Administración", "url": "https://example.com/help2", "active": false}]}
+}}
+{{#hasroles}}
+<nav class="lat-help-roles" aria-label="{{#str}}help_for, local_alertatemprana{{/str}}">
+    <span class="lat-muted">{{#str}}help_for, local_alertatemprana{{/str}}</span>
+    {{#roles}}<a class="lat-chip lat-chip-all{{#active}} is-active{{/active}}" href="{{url}}"{{#active}} aria-current="page"{{/active}}>{{label}}</a>{{/roles}}
+</nav>
+{{/hasroles}}

@@ -1,0 +1,179 @@
+{{!
+    @template local_alertatemprana/overview
+
+    Alerta temprana: resumen del curso.
+
+    Context variables required for this template:
+    * kpis, segments, groupchart, timeline, heatmap, factors, attention, filter, computed
+
+    Example context (json):
+    {}
+}}
+<div class="lat-wrap">
+    <header class="lat-head">
+        <div>
+            <h3 class="lat-title">{{#str}}view_overview, local_alertatemprana{{/str}}</h3>
+            <p class="lat-muted mb-0">{{#str}}updated, local_alertatemprana, {{computed}}{{/str}}</p>
+        </div>
+        <a class="btn btn-outline-secondary btn-sm" href="{{xlsxurl}}">{{#str}}export_xlsx, local_alertatemprana{{/str}}</a>
+        {{#filter}}{{#hasgroups}}
+        <form method="get" action="{{action}}" class="lat-filter">
+            {{#hidden}}<input type="hidden" name="{{name}}" value="{{value}}">{{/hidden}}
+            <label class="visually-hidden" for="lat-group">{{#str}}group{{/str}}</label>
+            <select id="lat-group" name="group" class="form-select form-select-sm">
+                {{#groups}}<option value="{{value}}" {{#selected}}selected{{/selected}}>{{name}}</option>{{/groups}}
+            </select>
+            <button type="submit" class="btn btn-secondary btn-sm">{{#str}}apply, local_alertatemprana{{/str}}</button>
+        </form>
+        {{/hasgroups}}{{/filter}}
+    </header>
+
+    {{#logwarning}}
+    <div class="alert alert-warning">{{#str}}warn_nologs, local_alertatemprana{{/str}}</div>
+    {{/logwarning}}
+    {{#fallback}}
+    <div class="alert alert-info">{{#str}}warn_fallback, local_alertatemprana{{/str}}</div>
+    {{/fallback}}
+
+    {{#banner.has}}
+    <div class="alert {{banner.class}}">{{banner.text}}</div>
+    {{/banner.has}}
+
+    {{#hasdiag}}
+    <div class="alert alert-warning d-flex flex-wrap align-items-center justify-content-between gap-2">
+        <span>{{#str}}diag_banner, local_alertatemprana, {{diagproblems}}{{/str}}</span>
+        <a class="btn btn-outline-secondary btn-sm" href="{{diagurl}}">{{#str}}diag_banner_open, local_alertatemprana{{/str}}</a>
+    </div>
+    {{/hasdiag}}
+
+    {{#empty}}
+    <div class="lat-empty">
+        <h4>{{#str}}empty_title, local_alertatemprana{{/str}}</h4>
+        <p class="lat-lead mb-0">{{#str}}empty_text, local_alertatemprana{{/str}}</p>
+    </div>
+    {{/empty}}
+
+    {{^empty}}
+    {{#course.has}}
+    <section class="lat-panel lat-course">
+        <div class="lat-course-top">
+            <h4>{{#str}}h_course, local_alertatemprana{{/str}} {{{help.course}}}</h4>
+            <strong class="lat-course-week">{{course.weektext}}</strong>
+        </div>
+        {{#course.hasend}}<div class="lat-timebar" role="img" aria-label="{{course.weektext}}"><span class="lat-timebar-fill" style="width: {{course.progress}}%;"></span></div>{{/course.hasend}}
+        <div class="lat-course-dates"><span>{{course.start}}</span>{{#course.hasremaining}}<span class="lat-course-left">{{course.remaining}}</span>{{/course.hasremaining}}<span>{{course.end}}</span></div>
+        {{#course.noend}}<p class="lat-muted mb-0">{{#str}}tl_nodates, local_alertatemprana{{/str}}</p>{{/course.noend}}
+    </section>
+    {{/course.has}}
+
+    <div class="lat-subhead"><span>{{#str}}h_triage, local_alertatemprana{{/str}}</span> {{{help.triage}}}</div>
+    <div class="lat-triage" role="img" aria-label="{{#str}}triage_aria, local_alertatemprana{{/str}}">
+        {{#segments}}
+        <div class="lat-seg {{class}}" style="width: {{pct}}%;" title="{{n}} {{label}}">{{#show}}<span>{{n}} {{label}}</span>{{/show}}</div>
+        {{/segments}}
+    </div>
+
+    <div class="lat-subhead"><span>{{#str}}h_kpis, local_alertatemprana{{/str}}</span> {{{help.kpis}}}</div>
+    <div class="lat-kpis">
+        {{#kpis}}
+        <div class="lat-kpi {{class}}">
+            <div class="lat-kpi-value">{{value}}</div>
+            <div class="lat-kpi-label">{{label}}</div>
+            {{#url}}<a class="lat-kpi-link" href="{{url}}"><span class="visually-hidden">{{label}}</span></a>{{/url}}
+        </div>
+        {{/kpis}}
+    </div>
+
+    <div class="lat-cols">
+        <section class="lat-panel lat-attention">
+            <div class="lat-panel-head">
+                <h4>{{#str}}attention_title, local_alertatemprana{{/str}} {{{help.attention}}}</h4>
+                <a href="{{studentsurl}}">{{#str}}attention_all, local_alertatemprana{{/str}}</a>
+            </div>
+            {{#hasattention}}
+            {{#attention}}
+            <div class="lat-case">
+                <div>{{{picture}}}</div>
+                <div class="lat-case-main">
+                    <a class="lat-case-name" href="{{url}}">{{name}}</a>{{#urgent}} <span class="lat-urgent">{{#str}}urgent, local_alertatemprana{{/str}} · {{urgenttext}}</span>{{/urgent}}
+                    {{#hasfactors}}<ul class="lat-factors">{{#factors}}<li>{{text}}</li>{{/factors}}</ul>{{/hasfactors}}
+                </div>
+                <div class="lat-case-side">
+                    <span class="lat-pill {{levelclass}}">{{levelname}}</span>
+                    <span class="lat-status {{statusclass}}">{{status}}</span>
+                </div>
+            </div>
+            {{/attention}}
+            {{/hasattention}}
+            {{^hasattention}}
+            <p class="lat-muted">{{#str}}attention_none, local_alertatemprana{{/str}}</p>
+            {{/hasattention}}
+        </section>
+
+        <div class="lat-stack">
+        <section class="lat-panel">
+            <h4>{{#str}}factors_title, local_alertatemprana{{/str}} {{{help.factors}}}</h4>
+            <p class="lat-muted">{{#str}}factors_desc, local_alertatemprana{{/str}}</p>
+            {{#hasfactors}}
+            {{#factors}}
+            <div class="lat-factor {{class}}">
+                <div class="lat-factor-top"><span>{{name}}</span><strong>{{n}}/{{applicable}}</strong></div>
+                <div class="lat-bar"><span style="width: {{pct}}%;"></span></div>
+            </div>
+            {{/factors}}
+            {{/hasfactors}}
+        </section>
+
+        <section class="lat-panel">
+            <h4>{{#str}}heat_title, local_alertatemprana{{/str}} {{{help.heat}}}</h4>
+            <p class="lat-muted">{{#str}}heat_desc, local_alertatemprana, {{weeks}}{{/str}}</p>
+            {{#heatmap}}
+            {{#has}}
+            <div class="lat-heat" role="img" aria-label="{{#str}}heat_title, local_alertatemprana{{/str}}">
+                {{#rows}}
+                <div class="lat-heat-row">
+                    <span class="lat-heat-label">{{label}}</span>
+                    {{#cells}}<span class="lat-cell {{#future}}lat-future{{/future}}{{^future}}lat-h{{level}}{{/future}}" {{^future}}title="{{title}}"{{/future}}></span>{{/cells}}
+                </div>
+                {{/rows}}
+                {{#hasweeklabels}}<div class="lat-heat-row lat-heat-weeks" title="{{#str}}heat_weeknum, local_alertatemprana{{/str}}"><span class="lat-heat-label"></span>{{#weeklabels}}<span class="lat-weeknum">{{text}}</span>{{/weeklabels}}</div>{{/hasweeklabels}}
+                <div class="lat-heat-legend"><span>{{#str}}heat_less, local_alertatemprana{{/str}}</span>
+                    <span class="lat-cell lat-h0"></span><span class="lat-cell lat-h1"></span><span class="lat-cell lat-h2"></span><span class="lat-cell lat-h3"></span><span class="lat-cell lat-h4"></span>
+                    <span>{{#str}}heat_more, local_alertatemprana{{/str}}</span></div>
+            </div>
+            {{/has}}
+            {{^has}}<p class="lat-muted">{{#str}}heat_none, local_alertatemprana{{/str}}</p>{{/has}}
+            {{/heatmap}}
+        </section>
+        </div>
+    </div>
+
+    <div class="lat-cols lat-cols-even">
+        {{#hastimeline}}
+        <section class="lat-panel">
+            <h4>{{#str}}chart_timeline, local_alertatemprana{{/str}} {{{help.timeline}}}</h4>
+            {{{timeline}}}
+        </section>
+        {{/hastimeline}}
+        {{^hastimeline}}
+        <section class="lat-panel">
+            <h4>{{#str}}chart_timeline, local_alertatemprana{{/str}} {{{help.timeline}}}</h4>
+            <p class="lat-muted">{{#str}}timeline_empty, local_alertatemprana{{/str}}</p>
+            {{#cansnapshot}}
+            <form method="post" action="{{snapshoturl}}">
+                <input type="hidden" name="sesskey" value="{{sesskey}}">
+                <input type="hidden" name="action" value="snapshot">
+                <button type="submit" class="btn btn-primary btn-sm">{{#str}}snapshot_now, local_alertatemprana{{/str}}</button>
+            </form>
+            {{/cansnapshot}}
+        </section>
+        {{/hastimeline}}
+        {{#groupchart}}
+        <section class="lat-panel">
+            <h4>{{#str}}chart_groups, local_alertatemprana{{/str}} {{{help.groups}}}</h4>
+            {{{groupchart}}}
+        </section>
+        {{/groupchart}}
+    </div>
+    {{/empty}}
+</div>

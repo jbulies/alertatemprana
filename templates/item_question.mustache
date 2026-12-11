@@ -1,0 +1,12 @@
+{{!
+    @template local_alertatemprana/item_question
+
+    Alerta temprana: número, nombre en el banco de preguntas y enunciado de una pregunta de cuestionario.
+
+    Context variables required for this template:
+    * slot (0 si salió al azar), name (nombre en el banco), text (principio del enunciado), random (salió al azar del banco)
+
+    Example context (json):
+    {"slot": 3, "text": "¿Cuál es la función principal del riñón?", "name": "Riñón 01", "random": false}
+}}
+{{#slot}}<strong>{{#str}}item_question_n, local_alertatemprana, {{slot}}{{/str}}</strong>{{#name}} · <span class="lat-qname">{{name}}</span>{{/name}}{{/slot}}{{^slot}}<strong>{{name}}</strong>{{/slot}} — {{text}}{{#random}} <span class="lat-muted">({{#str}}item_question_random, local_alertatemprana{{/str}})</span>{{/random}}

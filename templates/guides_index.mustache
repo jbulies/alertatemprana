@@ -1,0 +1,47 @@
+{{!
+    @template local_alertatemprana/guides_index
+
+    Alerta temprana: categorías con cohortes donde se nombran jefes de año y profesores guía.
+
+    Context variables required for this template:
+    * categories, hascategories, back
+
+    Example context (json):
+    {"title": "Jefes de año y profesores guía", "categories": [{"name": "Pregrado / Primer Año", "url": "https://example.com/local/alertatemprana/guides.php?categoryid=2", "ncohorts": 2, "guided": 1, "report": {"xlsxurl": "https://example.com/local/alertatemprana/report.php?categoryid=2&format=xlsx", "pdfurl": "https://example.com/local/alertatemprana/report.php?categoryid=2&format=pdf"} }], "hascategories": true}
+}}
+<div class="lat-wrap">
+    {{> local_alertatemprana/back_link}}
+    <header class="lat-head">
+        <div>
+            <h3 class="lat-title">{{title}} {{{help.guides_index}}}</h3>
+            <p class="lat-lead mb-0">{{#str}}guides_intro, local_alertatemprana{{/str}}</p>
+        </div>
+    </header>
+    {{#hascategories}}
+    <section class="lat-panel">
+        <div class="lat-scroll">
+            <table class="lat-table">
+                <thead><tr>
+                    <th scope="col">{{#str}}guides_col_category, local_alertatemprana{{/str}}</th>
+                    <th scope="col">{{#str}}guide_role_coordinator, local_alertatemprana{{/str}}</th>
+                    <th scope="col">{{#str}}guides_col_guided, local_alertatemprana{{/str}}</th>
+                    <th scope="col">{{#str}}rep_year, local_alertatemprana{{/str}}</th>
+                    <th scope="col"><span class="visually-hidden">{{#str}}actions, local_alertatemprana{{/str}}</span></th>
+                </tr></thead>
+                <tbody>
+                {{#categories}}
+                <tr>
+                    <td><a href="{{url}}">{{name}}</a></td>
+                    <td>{{#hascoordinators}}{{coordinators}}{{/hascoordinators}}{{^hascoordinators}}<span class="lat-muted">—</span>{{/hascoordinators}}</td>
+                    <td><span class="lat-pill {{#complete}}lat-lv1{{/complete}}{{^complete}}lat-lv2{{/complete}}">{{guided}} / {{ncohorts}}</span></td>
+                    <td>{{#report}}<a href="{{xlsxurl}}">Excel</a> · <a href="{{pdfurl}}">PDF</a>{{/report}}</td>
+                    <td class="lat-row-actions"><a class="btn btn-outline-secondary btn-sm" href="{{url}}">{{#str}}guides_manage, local_alertatemprana{{/str}}</a></td>
+                </tr>
+                {{/categories}}
+                </tbody>
+            </table>
+        </div>
+    </section>
+    {{/hascategories}}
+    {{^hascategories}}<div class="lat-empty"><p class="lat-lead mb-0">{{#str}}guides_nocategories, local_alertatemprana{{/str}}</p></div>{{/hascategories}}
+</div>

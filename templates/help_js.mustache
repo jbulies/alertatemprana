@@ -1,0 +1,76 @@
+{{!
+    @template local_alertatemprana/help_js
+
+    Alerta temprana: buscador, expandir o contraer y apertura por enlace de las secciones de una página de ayuda
+    (las tres ayudas lo comparten). Necesita #lat-help, #lat-help-q, #lat-help-noresults, .lat-help-toc y
+    details.lat-help-sec.
+
+    Example context (json):
+    {}
+}}
+{{#js}}
+(function() {
+    var root = document.getElementById('lat-help');
+    if (!root) {
+        return;
+    }
+    var secs = Array.prototype.slice.call(root.querySelectorAll('details.lat-help-sec'));
+    var heads = Array.prototype.slice.call(root.querySelectorAll('.lat-subhead'));
+    var initial = secs.map(function(d) {
+        return d.open;
+    });
+    var norm = function(s) {
+        return s.toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g, '');
+    };
+
+    root.querySelectorAll('[data-lat-help]').forEach(function(btn) {
+        btn.addEventListener('click', function() {
+            var open = btn.getAttribute('data-lat-help') === 'expand';
+            secs.forEach(function(d) {
+                d.open = open;
+            });
+        });
+    });
+
+    var openTarget = function() {
+        if (!location.hash) {
+            return;
+        }
+        var el = document.getElementById(location.hash.substring(1));
+        if (!el) {
+            return;
+        }
+        var target = el.tagName === 'DETAILS' ? el : el.nextElementSibling;
+        if (target && target.tagName === 'DETAILS') {
+            target.open = true;
+        }
+        el.scrollIntoView({block: 'start'});
+    };
+    window.addEventListener('hashchange', openTarget);
+    openTarget();
+
+    var input = document.getElementById('lat-help-q');
+    var none = document.getElementById('lat-help-noresults');
+    var toc = root.querySelector('.lat-help-toc');
+    input.addEventListener('input', function() {
+        var q = norm(input.value.trim());
+        var found = 0;
+        secs.forEach(function(d, i) {
+            if (q === '') {
+                d.hidden = false;
+                d.open = initial[i];
+                return;
+            }
+            var hit = norm(d.textContent).indexOf(q) !== -1;
+            d.hidden = !hit;
+            d.open = hit;
+            found += hit ? 1 : 0;
+        });
+        heads.forEach(function(h) {
+            h.hidden = q !== '';
+        });
+        toc.hidden = q !== '';
+        none.hidden = q === '' || found > 0;
+    });
+})();
+{{/js}}

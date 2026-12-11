@@ -1,0 +1,218 @@
+{{!
+    @template local_alertatemprana/help_admin_en
+
+    Early warning: help for the site administration (English).
+
+    Context variables required for this template:
+    * back, roles, hasroles, grace, digest, sitedigest, sourceauto, sourcecohorts, sourcegroups, gradeslevels, gradesfailed, gradesall,
+      canconfig, settingsurl, guidesurl, globalurl, cohortsurl, tasksurl, permissionsurl, usage, usageurl
+
+    Example context (json):
+    {"grace": 15, "digest": true, "sitedigest": true, "sourceauto": true, "gradesfailed": true, "canconfig": true, "settingsurl": "https://example.com/admin/settings.php", "guidesurl": "https://example.com/local/alertatemprana/guides.php"}
+}}
+<div class="lat-wrap lat-help" id="lat-help">
+    {{> local_alertatemprana/back_link}}
+    {{> local_alertatemprana/help_roles}}
+    <header class="lat-head">
+        <div>
+            <h3 class="lat-title">Help for the administration</h3>
+            <p class="lat-lead mb-0">How to organise brigades, enable the plugin, appoint year coordinators and class tutors, prepare each academic year, permissions, tasks and privacy.</p>
+        </div>
+        <div class="lat-head-actions">
+            {{#canconfig}}<a class="btn btn-outline-secondary btn-sm" href="{{settingsurl}}">Plugin settings</a>{{/canconfig}}
+            <button type="button" class="btn btn-outline-secondary btn-sm" data-lat-help="expand">Expand all</button>
+            <button type="button" class="btn btn-outline-secondary btn-sm" data-lat-help="collapse">Collapse all</button>
+        </div>
+    </header>
+
+    <div class="lat-help-search">
+        <label for="lat-help-q" class="visually-hidden">Search the help</label>
+        <input type="search" id="lat-help-q" class="form-control" placeholder="Search the help (for example: cohort, permission, year coordinator, task)…" autocomplete="off">
+        <p class="lat-muted mb-0 mt-1" id="lat-help-noresults" hidden>No section contains that text.</p>
+    </div>
+
+    <nav class="lat-chips lat-help-toc" aria-label="Help contents">
+        <a class="lat-chip" href="#admin-brigadas">Brigades and cohorts</a>
+        <a class="lat-chip" href="#admin-activar">Enabling the plugin</a>
+        <a class="lat-chip" href="#admin-ajustes">Site settings</a>
+        <a class="lat-chip" href="#admin-guias">Year coordinators and tutors</a>
+        <a class="lat-chip" href="#admin-global">All courses</a>
+        <a class="lat-chip" href="#admin-curso">New academic year</a>
+        <a class="lat-chip" href="#admin-permisos">Permissions</a>
+        <a class="lat-chip" href="#admin-tareas">Tasks and messages</a>
+        <a class="lat-chip" href="#admin-privacidad">Privacy and logging</a>
+        <a class="lat-chip" href="#admin-uso">Plugin usage</a>
+    </nav>
+
+    <details class="lat-help-sec" id="admin-brigadas" open>
+        <summary><span class="lat-help-num">1</span><span class="lat-help-stitle">Brigades and cohorts</span></summary>
+        <div class="lat-help-body">
+            <p>Each student's brigade is used in the list, the filters, the item analysis, the risk file, the exports and to know who their class tutor is. It comes from the <strong>cohorts of the course category</strong>:</p>
+            <ul>
+                <li>Define the brigade cohorts (for example, <em>Brigade 1.1</em>, <em>Brigade 1.2</em>) in the year category (<em>First Year</em>), not at site level. Courses in its subcategories (<em>First semester</em>) use them: the plugin goes up the categories until it finds one with cohorts.</li>
+                <li>Site cohorts do not count. If a student is in several cohorts of the category, their brigade is the smallest one (so a cohort with the whole year does not get in the way).</li>
+                <li>There is no need to create groups in the courses. If the category has no cohorts, the course groups are used (but then there is no class tutor).</li>
+                <li><em>Source of brigades</em> setting: {{#sourceauto}}<strong>automatic</strong> (cohorts if there are any; otherwise, groups){{/sourceauto}}{{#sourcecohorts}}<strong>cohorts only</strong>{{/sourcecohorts}}{{#sourcegroups}}<strong>groups only</strong>{{/sourcegroups}} on this site.</li>
+                <li>Names are read live; the risk file keeps the brigade and the class tutor the student had when it was opened.</li>
+            </ul>
+            <p>Each course's <em>Diagnostics</em> warns about students without a brigade or in two, and about brigades without a class tutor (only if someone has already been appointed in that category).</p>
+            <a class="btn btn-outline-secondary btn-sm" href="{{cohortsurl}}">View the cohorts</a>
+        </div>
+    </details>
+
+    <details class="lat-help-sec" id="admin-activar">
+        <summary><span class="lat-help-num">2</span><span class="lat-help-stitle">Enabling the plugin in courses</span></summary>
+        <div class="lat-help-body">
+            <p>With <em>Monitor courses by default</em> on (as it comes after installation), every course is monitored. If you turn it off, choose in <em>Monitor courses in these categories by default</em> the categories whose courses (and those of their subcategories) are monitored. In any course, the teacher with editing rights can turn it on or off, and their decision takes precedence.</p>
+            <p>The class tutor and the year coordinator only see subjects with the plugin <strong>enabled</strong> and running (between the start and end dates).</p>
+        </div>
+    </details>
+
+    <details class="lat-help-sec" id="admin-ajustes">
+        <summary><span class="lat-help-num">3</span><span class="lat-help-stitle">Site settings</span></summary>
+        <div class="lat-help-body">
+            <div class="lat-scroll">
+                <table class="lat-table">
+                    <thead><tr><th>Setting</th><th>What it is for</th></tr></thead>
+                    <tbody>
+                        <tr><td>Monitor by default (site or categories)</td><td>Which courses have the plugin enabled without the teacher doing it.</td></tr>
+                        <tr><td>Tab position in the course</td><td>Where the <em>Early warning</em> tab appears in the course.</td></tr>
+                        <tr><td>Source of brigades</td><td>Category cohorts, course groups or automatic.</td></tr>
+                        <tr><td>Grades the class tutor sees</td><td>Level only; level and failed assessments; or every graded assessment. Currently: {{#gradeslevels}}<strong>level only</strong>{{/gradeslevels}}{{#gradesfailed}}<strong>failed assessments</strong>{{/gradesfailed}}{{#gradesall}}<strong>every assessment</strong>{{/gradesall}}. Always only those the student can already see.</td></tr>
+                        <tr><td>Days of read access after a tutor assignment ends</td><td>How many days a tutor keeps seeing their brigade after their period ends (now {{grace}}).</td></tr>
+                        <tr><td>Daily notice to the tutor</td><td>If turned on, every night the tutor receives the students of their brigade who moved to high risk in some subject (unless they already receive it as a teacher of that course). Off by default: the tutor already has the weekly summary.</td></tr>
+                        <tr><td>Weekly summary</td><td>Monday message to tutors and year coordinators ({{#digest}}on{{/digest}}{{^digest}}off{{/digest}}).</td></tr>
+                        <tr><td>Weekly site summary</td><td>Monday message to whoever sees the overview of the whole site through their role (by default, the manager): high risk compared with the previous week, what needs attention and the table by year, with no student names ({{#sitedigest}}on{{/sitedigest}}{{^sitedigest}}off{{/sitedigest}}). A year «gets worse» if it rises by at least 3 students at high risk and 2 percentage points; the site, at least 5 students and 1 point.</td></tr>
+                        <tr><td>Student names in the weekly summary</td><td>Whether the tutor's summary names the students who are new at high risk and those with no follow-up (on by default). It never includes grades, scores or follow-up texts; year coordinators never receive names, only the breakdown by brigade.</td></tr>
+                        <tr><td>Track plugin usage</td><td>Counts each person's visits to the plugin pages for the <em>Early warning usage</em> page ({{#usage}}on{{/usage}}{{^usage}}off{{/usage}}; off by default). Turning it off deletes what was tracked.</td></tr>
+                        <tr><td>Keep snapshots (days)</td><td>Days the daily risk snapshots are kept (400 by default; with semester subjects 365 is enough). What is needed from previous years stays in the history. Lowering the value deletes the oldest snapshots that same night.</td></tr>
+                        <tr><td>Inactivity alone reaches at most medium risk</td><td>Value for courses that do not change it (on by default). When on, days without logging in give medium risk, and high risk also requires an academic signal or twice the days without logging in: where Moodle supports face-to-face teaching, not logging in is not dropping out if grades are fine. Turn it off if the platform is the classroom (online courses).</td></tr>
+                        <tr><td>Keep history (years)</td><td>Each student's history is kept as long as the user exists (0). If the institution sets a limit, the oldest is deleted; deleting a user deletes their history.</td></tr>
+                        <tr><td>Teachers see the student history</td><td>Off by default: the history is seen by the management, the year coordinator and the class tutor. When on, also by the teacher of each subject, only for their students.</td></tr>
+                        <tr><td>Faculty name</td><td>Header of the risk file.</td></tr>
+                        <tr><td>Decision tables</td><td>The exam grade (5, 4, 3 or 2) from the grades of its questions, for the question analysis with the 2 to 5 scale. Those of the Cuban Ministry of Public Health's Instruction No. 3 (3, 5 and 7 questions) and a 10-question one used in faculties are included; they can be edited. Combinations not in the table, or that the table leaves to the teaching team, are flagged for the teaching team to decide.</td></tr>
+                    </tbody>
+                </table>
+            </div>
+            {{#canconfig}}<a class="btn btn-outline-secondary btn-sm" href="{{settingsurl}}">Go to the plugin settings</a>{{/canconfig}}
+        </div>
+    </details>
+
+    <details class="lat-help-sec" id="admin-guias" open>
+        <summary><span class="lat-help-num">4</span><span class="lat-help-stitle">Year coordinators and class tutors</span></summary>
+        <div class="lat-help-body">
+            <p>They are managed in <strong>Early warning → Year coordinators and class tutors</strong> (top bar) or in <em>Site administration → Reports</em>. The list shows the categories with cohorts, their year coordinator and how many cohorts have a tutor.</p>
+            <ul>
+                <li><strong>Who appoints:</strong> the administration appoints the year coordinators (and can also appoint tutors); the year coordinator appoints the tutors of the cohorts in their category.</li>
+                <li><strong>Whom:</strong> the search finds any active user of the site by name, email or ID number, even if they do not teach any course. Whoever lacks permission to see identity data only sees the name.</li>
+                <li><strong>Dates and history:</strong> each appointment has a start date and, if known, an end date (it is worth setting it: the end of the academic year). <em>Replace</em> ends the previous one; <em>End</em> closes it today. Nothing is deleted. An appointment without an end date from more than 10 months ago is marked <em>Review</em>: if the cohort is reused with new students, that tutor would see them.</li>
+                <li><strong>Cohorts that are not brigades:</strong> a cohort whose members are all in another smaller one of the category (for example, one with the whole year) is not listed for appointing tutors or in the reports.</li>
+                <li><strong>No roles or enrolments:</strong> access comes from the appointment; there is no need to enrol the tutor in the courses or assign them roles.</li>
+                <li>From the same screen you download the <strong>year report</strong> of each category and that of each brigade.</li>
+            </ul>
+            <a class="btn btn-outline-secondary btn-sm" href="{{guidesurl}}">Go to year coordinators and class tutors</a>
+        </div>
+    </details>
+
+    <details class="lat-help-sec" id="admin-global">
+        <summary><span class="lat-help-num">5</span><span class="lat-help-stitle">All courses</span></summary>
+        <div class="lat-help-body">
+            <p>The <strong>All courses</strong> tab of <em>Early warning</em> (and <em>Site administration → Reports</em>) lists the students at risk in any subject, with filters (at risk, high risk, in several subjects, <strong>with failed subjects</strong> and <strong>with 2 or more failed</strong>), a filter by <strong>year or brigade</strong> (the cohorts of each category), a search by name (ignoring capitals and accents) and export to Excel (with each student's class tutor; it respects the chosen year or brigade). It is seen by those with the <em>View students across all their courses (global report)</em> permission (manager, by default).</p>
+            <p>Above the list is the <strong>site overview</strong> (it can be collapsed), to see the whole institution:</p>
+            <ul>
+                <li><strong>Figure cards:</strong> the whole site at a glance: high risk, medium risk, at high risk without follow-up, failing a subject (and how many with 2 or more), with failed assessments and brigades without a class tutor. They are coloured only when there is something to deal with.</li>
+                <li><strong>Subjects without assessments in Moodle:</strong> running subjects with an empty gradebook and no assignments with a due date. Their risk is not calculated and does not count in the overview, My year or My brigade (only activity would be left, which is not enough). It is the list of those to complete; it only appears if there is any.</li>
+                <li><strong>Risk by year:</strong> as a percentage, with its year coordinator («No year coordinator» in red), the students at high risk without follow-up and the brigades without a class tutor. Clicking a year (or the › arrow at the end of its row) opens that year's view, the same one its year coordinator sees (with what is failed by subject, the filters and its report). Clicking the share at risk filters the list below by that year, and the <strong>No follow-up</strong> figure opens the year view with those students. The figures come from the nightly snapshot (with its date and time above the table): when the year opens there may be fewer if someone's follow-up has been recorded since. Two columns say how many students of each year have <strong>failed subjects</strong> (the course total below the pass mark; underneath, how many with 2 or more) and how many have <strong>failed assessments</strong>: click the figure and the year view opens with those students already filtered.</li>
+                <li><strong>Subjects with the most risk:</strong> the 10 with the highest percentage of students at risk (only those with at least 10 students, because with fewer the percentage is misleading). If a subject concentrates the risk in several years, it is worth talking to its teacher.</li>
+                <li><strong>Subjects with the most fails:</strong> the 10 with the highest percentage of students with a failed course total, with how many have failed assessments and how many 3 or more. If a subject fails many students, it is worth reviewing it with its department; which assessment fails most is shown in the year view. Below, the link to the <strong>students with 2 or more failed subjects</strong>, those most at risk of losing the year.</li>
+                <li><strong>Trend:</strong> students across the site at high and medium risk over the last 12 weeks.</li>
+                <li><strong>Trend of fails:</strong> the percentage of students of each year with failed subjects, week by week, to see whether the measures work. It starts filling up from the installation of the plugin: fails from earlier weeks cannot be reconstructed.</li>
+            </ul>
+            <p>Fails follow the same rules as <em>My year</em>: assessments the student can already see in their gradebook and the course total from 2 graded assessments. They are taken from each night's snapshot (the year view is calculated live, so it may differ in what was graded during the day). The same nightly task recalculates the gradebooks Moodle left pending in running courses.</p>
+            <p>The overview is calculated <strong>every night</strong>, in the snapshot task, and stored in summary form: opening it only reads a few rows, even if many people look at it. That is why its figures are those of that night's snapshot (the date says so). After installing or upgrading the plugin it appears after the first night, with the previous 12 weeks already filled in from the stored snapshots. The <strong>Overview PDF</strong> button downloads it on two pages for a meeting, and the list's Excel file includes it in the <em>By year</em>, <em>Failed</em> (subjects with the most fails and students with 2 or more failed subjects), <em>Subjects with the most risk</em> and <em>Trend</em> sheets. The students sheet also includes their failed subjects.</p>
+            <p>When you open a student, <strong>Back to the list</strong> returns exactly to where you were: the same tab, filters, search and page.</p>
+            <p><strong>Student history.</strong> Each subject with Early warning is saved in its students' history when the course ends (the nightly task updates it for {{historydays}} days, in case the final grade arrives late) and, permanently, just before the course is reset or deleted. It keeps the result (passed or failed, according to the course total or the final grade), the failed assessments (including those graded after the course end), the highest risk and the weeks at high risk, the follow-up and the <strong>complete risk file</strong>, which can be downloaded again as PDF or Word even if the course has already been reset. It is shown in the student's view across all their courses, grouped by academic year. The <strong>With a history</strong> mark and filter (in this list, in <em>My year</em> and in <em>My brigade</em>) flag students who had failed subjects or risk files; they are for information only and do not change the risk. The first night after installing the plugin, it is filled with the courses already finished that still keep their data; what had already been deleted cannot be recovered.</p>
+            <a class="btn btn-outline-secondary btn-sm" href="{{globalurl}}">Go to all courses</a>
+        </div>
+    </details>
+
+    <details class="lat-help-sec" id="admin-curso">
+        <summary><span class="lat-help-num">6</span><span class="lat-help-stitle">When an academic year starts</span></summary>
+        <div class="lat-help-body">
+            <ol>
+                <li>Update the <strong>cohorts</strong> of each year: members and, if they change, names (earlier risk files keep the name they had).</li>
+                <li>Review the <strong>year coordinators</strong>: end those who do not continue and appoint the new ones with their start date.</li>
+                <li>Ask each year coordinator to appoint the <strong>class tutors</strong> of their brigades for the new period (or do it yourself).</li>
+                <li>Check that courses have an <strong>end date</strong>: without one they are always considered running.</li>
+                <li>In reused courses, the teacher starts a <strong>new cycle</strong> (or it happens by itself when the course is reset). The previous course's grades per question are deleted too; each exam's set-up is kept so it can be used again.</li>
+                <li>Review the <strong>Diagnostics</strong> of a few courses: brigades, tutors, dates and gradebook.</li>
+            </ol>
+        </div>
+    </details>
+
+    <details class="lat-help-sec" id="admin-permisos">
+        <summary><span class="lat-help-num">7</span><span class="lat-help-stitle">Permissions</span></summary>
+        <div class="lat-help-body">
+            <div class="lat-scroll">
+                <table class="lat-table">
+                    <thead><tr><th>Permission</th><th>What it allows</th><th>By default</th></tr></thead>
+                    <tbody>
+                        <tr><td>View Early warning</td><td>The course tab and its screens.</td><td>Teacher, non-editing teacher, manager</td></tr>
+                        <tr><td>Record follow-ups and message students</td><td>Follow-ups, risk files, measures, dismissals and notifying the class tutor.</td><td>Teacher, non-editing teacher, manager</td></tr>
+                        <tr><td>Configure Early warning in the course</td><td>The plugin's settings in the course.</td><td>Teacher, manager</td></tr>
+                        <tr><td>Receive alerts about students who turn red</td><td>The daily notice of students moving to high risk.</td><td>Teacher, non-editing teacher</td></tr>
+                        <tr><td>View students across all their courses (global report)</td><td>All courses and the global view of any student.</td><td>Manager</td></tr>
+                        <tr><td>Write support notes on any student</td><td>Writing in any student's «Support notices and notes». Without this permission, whoever sees all courses (for example, the management) reads them but does not write; the tutor and the year coordinator write on their own students by virtue of their appointment.</td><td>Manager</td></tr>
+                        <tr><td>Appoint year coordinators and class tutors</td><td>Appointing year coordinators and tutors across the site.</td><td>Manager</td></tr>
+                        <tr><td>View plugin usage by person</td><td>The <em>Early warning usage</em> page.</td><td>Manager</td></tr>
+                    </tbody>
+                </table>
+            </div>
+            <p>The class tutor and the year coordinator need no permission: their access comes from the appointment and is limited to their students.</p>
+            <p>The <strong>grades per question</strong> of the item analysis are entered by whoever can edit the course gradebook (Moodle's <em>Edit grades</em> permission: by default, the teacher and the manager). Whoever sees the item analysis sees them.</p>
+            <a class="btn btn-outline-secondary btn-sm" href="{{permissionsurl}}">Go to the roles</a>
+        </div>
+    </details>
+
+    <details class="lat-help-sec" id="admin-tareas">
+        <summary><span class="lat-help-num">8</span><span class="lat-help-stitle">Scheduled tasks and messages</span></summary>
+        <div class="lat-help-body">
+            <ul>
+                <li><strong>Daily snapshot</strong> (02:30): saves each student's risk, notifies teachers of who moves to high risk and of overdue reviews and measures, and (if enabled) the class tutor about those in their brigade.</li>
+                <li><strong>Weekly summary</strong> (Monday, 07:00): to current tutors and year coordinators, only if there is something to report. It gives high risk and how it changed since the previous summary, who is new, how many left, who has no follow-up, overdue measures and notices; year coordinators also get the breakdown by brigade. The nightly task also deletes the old usage log (or all of it, with tracking off).</li>
+                <li>Plugin messages: high-risk notices, overdue reviews, supportive message to the student, a teacher's notice to the tutor, weekly summary for tutors and year coordinators, and weekly site summary. Each user decides in their notification preferences whether they also get them by email.</li>
+            </ul>
+            <p>If Moodle's cron does not run, none of this happens (each course's Diagnostics warns about it).</p>
+            <a class="btn btn-outline-secondary btn-sm" href="{{tasksurl}}">View the scheduled tasks</a>
+        </div>
+    </details>
+
+    <details class="lat-help-sec" id="admin-privacidad">
+        <summary><span class="lat-help-num">9</span><span class="lat-help-stitle">Privacy and logging</span></summary>
+        <div class="lat-help-body">
+            <ul>
+                <li>The plugin complies with the Moodle privacy API: a user's data (follow-ups, risk files, appointments, notices and notes) can be exported or deleted on request.</li>
+                <li>Deleting a user deletes their plugin data and their appointments; what they wrote about others remains without an author.</li>
+                <li>The tutor's notices and notes are only seen by the tutor, the year coordinator and the administration; students see nothing of the plugin.</li>
+                <li>Moodle's log records who views a student's page or risk file, who views them across all their courses, who views a brigade, downloads a report, appoints a tutor or writes, corrects or deletes a notice or a note.</li>
+                <li>With usage tracking on, the plugin stores, per person, which plugin pages they visit and how many times a day (not which student they viewed). It is included in privacy data export and deletion.</li>
+            </ul>
+        </div>
+    </details>
+
+    <details class="lat-help-sec" id="admin-uso">
+        <summary><span class="lat-help-num">10</span><span class="lat-help-stitle">Plugin usage</span></summary>
+        <div class="lat-help-body">
+            <p>The <em>Early warning usage</em> page (Site administration › Reports) shows who uses the plugin and with what effect. It is available to people with the permission <em>View plugin usage by person</em> (the manager, by default).</p>
+            <ul>
+                <li><strong>People</strong>: teachers, tutors and year coordinators with the days they visited, their visits, what they use most and what they recorded (follow-ups, risk files and measures, notes and notices, justified risks).</li>
+                <li><strong>Courses</strong>: visits by their teachers, actions, high risk and cases with no follow-up today.</li>
+                <li><strong>Effect</strong>: how many new high-risk cases were attended within 7 days, the median days to the first action and how many left high risk. They tell what was done and what happened next, not that the plugin was the cause.</li>
+            </ul>
+            <p>Visits are only counted with the <em>Track plugin usage</em> setting on, and from that day; actions and effect come from what the plugin already records and are complete. It is advisable to tell teachers that usage is tracked: the aim is to see where support is needed, not to watch people.</p>
+            <a class="btn btn-outline-secondary btn-sm" href="{{usageurl}}">Open Early warning usage</a>
+        </div>
+    </details>
+</div>
+
+{{> local_alertatemprana/help_js}}

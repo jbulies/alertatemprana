@@ -1,0 +1,218 @@
+{{!
+    @template local_alertatemprana/help_admin_es
+
+    Alerta temprana: ayuda para la administración del sitio (español).
+
+    Context variables required for this template:
+    * back, roles, hasroles, grace, digest, sitedigest, sourceauto, sourcecohorts, sourcegroups, gradeslevels, gradesfailed, gradesall,
+      canconfig, settingsurl, guidesurl, globalurl, cohortsurl, tasksurl, permissionsurl, usage, usageurl
+
+    Example context (json):
+    {"grace": 15, "digest": true, "sitedigest": true, "sourceauto": true, "gradesfailed": true, "canconfig": true, "settingsurl": "https://example.com/admin/settings.php", "guidesurl": "https://example.com/local/alertatemprana/guides.php"}
+}}
+<div class="lat-wrap lat-help" id="lat-help">
+    {{> local_alertatemprana/back_link}}
+    {{> local_alertatemprana/help_roles}}
+    <header class="lat-head">
+        <div>
+            <h3 class="lat-title">Ayuda para la administración</h3>
+            <p class="lat-lead mb-0">Cómo organizar las brigadas, activar el plugin, nombrar jefes de año y profesores guía, preparar cada curso académico, permisos, tareas y privacidad.</p>
+        </div>
+        <div class="lat-head-actions">
+            {{#canconfig}}<a class="btn btn-outline-secondary btn-sm" href="{{settingsurl}}">Ajustes del plugin</a>{{/canconfig}}
+            <button type="button" class="btn btn-outline-secondary btn-sm" data-lat-help="expand">Expandir todo</button>
+            <button type="button" class="btn btn-outline-secondary btn-sm" data-lat-help="collapse">Contraer todo</button>
+        </div>
+    </header>
+
+    <div class="lat-help-search">
+        <label for="lat-help-q" class="visually-hidden">Buscar en la ayuda</label>
+        <input type="search" id="lat-help-q" class="form-control" placeholder="Buscar en la ayuda (por ejemplo: cohorte, permiso, jefe de año, tarea)…" autocomplete="off">
+        <p class="lat-muted mb-0 mt-1" id="lat-help-noresults" hidden>No hay ninguna sección que contenga ese texto.</p>
+    </div>
+
+    <nav class="lat-chips lat-help-toc" aria-label="Índice de la ayuda">
+        <a class="lat-chip" href="#admin-brigadas">Brigadas y cohortes</a>
+        <a class="lat-chip" href="#admin-activar">Activar el plugin</a>
+        <a class="lat-chip" href="#admin-ajustes">Ajustes del sitio</a>
+        <a class="lat-chip" href="#admin-guias">Jefes de año y guías</a>
+        <a class="lat-chip" href="#admin-global">Todos los cursos</a>
+        <a class="lat-chip" href="#admin-curso">Nuevo curso académico</a>
+        <a class="lat-chip" href="#admin-permisos">Permisos</a>
+        <a class="lat-chip" href="#admin-tareas">Tareas y mensajes</a>
+        <a class="lat-chip" href="#admin-privacidad">Privacidad y registro</a>
+        <a class="lat-chip" href="#admin-uso">Uso del plugin</a>
+    </nav>
+
+    <details class="lat-help-sec" id="admin-brigadas" open>
+        <summary><span class="lat-help-num">1</span><span class="lat-help-stitle">Brigadas y cohortes</span></summary>
+        <div class="lat-help-body">
+            <p>La brigada de cada estudiante se usa en la lista, los filtros, el análisis por ítem, el expediente, las exportaciones y para saber quién es su profesor guía. Sale de las <strong>cohortes de la categoría</strong> del curso:</p>
+            <ul>
+                <li>Defina las cohortes de brigada (por ejemplo, <em>Brigada 1.1</em>, <em>Brigada 1.2</em>) en la categoría del año (<em>Primer Año</em>), no en el sitio. Los cursos de sus subcategorías (<em>Primer semestre</em>) las usan: el plugin sube por las categorías hasta encontrar una con cohortes.</li>
+                <li>Las cohortes del sitio no cuentan. Si un estudiante está en varias cohortes de la categoría, su brigada es la más pequeña (así una cohorte de todo el año no estorba).</li>
+                <li>No hace falta crear grupos en los cursos. Si la categoría no tiene cohortes, se usan los grupos del curso (pero entonces no hay profesor guía).</li>
+                <li>Ajuste <em>Origen de las brigadas</em>: {{#sourceauto}}<strong>automático</strong> (cohortes si las hay; si no, grupos){{/sourceauto}}{{#sourcecohorts}}<strong>solo cohortes</strong>{{/sourcecohorts}}{{#sourcegroups}}<strong>solo grupos</strong>{{/sourcegroups}} en este sitio.</li>
+                <li>Los nombres se leen al momento; el expediente guarda la brigada y el profesor guía que tenía el estudiante al abrirse.</li>
+            </ul>
+            <p>El <em>Diagnóstico</em> de cada curso avisa de estudiantes sin brigada o en dos, y de brigadas sin profesor guía (solo si en esa categoría ya se nombró a alguien).</p>
+            <a class="btn btn-outline-secondary btn-sm" href="{{cohortsurl}}">Ver las cohortes</a>
+        </div>
+    </details>
+
+    <details class="lat-help-sec" id="admin-activar">
+        <summary><span class="lat-help-num">2</span><span class="lat-help-stitle">Activar el plugin en los cursos</span></summary>
+        <div class="lat-help-body">
+            <p>Con <em>Monitorear los cursos por defecto</em> activado (así viene al instalar), todos los cursos se monitorean. Si lo desactiva, elija en <em>Monitorear por defecto los cursos de estas categorías</em> las categorías cuyos cursos (y los de sus subcategorías) se monitorean. En cualquier curso, el profesor con permiso de edición puede activarlo o desactivarlo, y lo que decida tiene prioridad.</p>
+            <p>El profesor guía y el jefe de año solo ven las asignaturas con el plugin <strong>activado</strong>, en marcha (entre la fecha de inicio y la de fin).</p>
+        </div>
+    </details>
+
+    <details class="lat-help-sec" id="admin-ajustes">
+        <summary><span class="lat-help-num">3</span><span class="lat-help-stitle">Ajustes del sitio</span></summary>
+        <div class="lat-help-body">
+            <div class="lat-scroll">
+                <table class="lat-table">
+                    <thead><tr><th>Ajuste</th><th>Para qué sirve</th></tr></thead>
+                    <tbody>
+                        <tr><td>Monitorear por defecto (sitio o categorías)</td><td>En qué cursos se activa el plugin sin que el profesor lo haga.</td></tr>
+                        <tr><td>Posición de la pestaña</td><td>Dónde aparece la pestaña <em>Alerta temprana</em> en el curso.</td></tr>
+                        <tr><td>Origen de las brigadas</td><td>Cohortes de la categoría, grupos del curso o automático.</td></tr>
+                        <tr><td>Notas que ve el profesor guía</td><td>Solo el nivel; el nivel y las evaluaciones desaprobadas; o todas las evaluaciones calificadas. Actualmente: {{#gradeslevels}}<strong>solo nivel</strong>{{/gradeslevels}}{{#gradesfailed}}<strong>evaluaciones desaprobadas</strong>{{/gradesfailed}}{{#gradesall}}<strong>todas las evaluaciones</strong>{{/gradesall}}. Siempre solo las que el estudiante ya puede ver.</td></tr>
+                        <tr><td>Días de consulta tras terminar como guía</td><td>Cuántos días sigue viendo su brigada un guía al terminar su período (ahora {{grace}}).</td></tr>
+                        <tr><td>Aviso diario al profesor guía</td><td>Si se activa, el guía recibe cada noche los estudiantes de su brigada que pasaron a riesgo alto en alguna asignatura (salvo si ya lo recibe como profesor de ese curso). Desactivado por defecto: el guía ya tiene el resumen semanal.</td></tr>
+                        <tr><td>Resumen semanal</td><td>Mensaje de los lunes a guías y jefes de año ({{#digest}}activado{{/digest}}{{^digest}}desactivado{{/digest}}).</td></tr>
+                        <tr><td>Resumen semanal del sitio</td><td>Mensaje de los lunes a quien ve el panorama de todo el sitio por su papel (por defecto, el gestor): riesgo alto frente a la semana anterior, lo que requiere atención y la tabla por año, sin nombres de estudiantes ({{#sitedigest}}activado{{/sitedigest}}{{^sitedigest}}desactivado{{/sitedigest}}). Un año «empeora» si sube al menos 3 estudiantes en riesgo alto y 2 puntos de porcentaje; el sitio, al menos 5 estudiantes y 1 punto.</td></tr>
+                        <tr><td>Nombres de estudiantes en el resumen semanal</td><td>Si el resumen del guía nombra a los estudiantes nuevos en riesgo alto y a los que están sin seguimiento (activado por defecto). Nunca lleva notas, puntajes ni textos de seguimiento; al jefe de año nunca se le envían nombres, sino el desglose por brigada.</td></tr>
+                        <tr><td>Medir el uso del plugin</td><td>Cuenta las visitas de cada persona a las páginas del plugin para la página <em>Uso de Alerta temprana</em> ({{#usage}}activado{{/usage}}{{^usage}}desactivado{{/usage}}; desactivado por defecto). Al desactivarlo se borra lo medido.</td></tr>
+                        <tr><td>Conservar instantáneas</td><td>Días que se guardan las instantáneas diarias de riesgo (400 por defecto; con asignaturas semestrales basta con 365). Lo que hace falta de los años anteriores queda en el historial. Bajar el valor borra esa misma noche las instantáneas más antiguas.</td></tr>
+                        <tr><td>La inactividad sola llega como máximo a riesgo medio</td><td>Valor para los cursos que no lo cambian (activado por defecto). Activado, los días sin entrar dan riesgo medio, y el alto exige además una señal académica o el doble de días sin entrar: donde Moodle acompaña a las clases presenciales, no entrar no es abandono si las notas van bien. Desactívelo si la plataforma es la clase (cursos en línea).</td></tr>
+                        <tr><td>Conservar historial (años)</td><td>El historial de cada estudiante se conserva mientras exista el usuario (0). Si la institución fija un plazo, se borra lo más antiguo; al borrar un usuario se borra su historial.</td></tr>
+                        <tr><td>El profesor ve el historial del estudiante</td><td>Desactivado por defecto: el historial lo ven la dirección, el jefe de año y el profesor guía. Activado, también el profesor de cada asignatura, solo de sus estudiantes.</td></tr>
+                        <tr><td>Nombre de la facultad</td><td>Encabezado del expediente de riesgo.</td></tr>
+                        <tr><td>Tablas de decisiones</td><td>La nota del examen (5, 4, 3 o 2) según las calificaciones de sus preguntas, para el análisis por pregunta con la escala de 2 a 5. Vienen las de la Instrucción No. 3 del MINSAP (3, 5 y 7 preguntas) y una de 10 preguntas usada en facultades; se pueden editar. Las combinaciones que no están en la tabla, o que la tabla deja al colectivo, se marcan para que las decida el colectivo de profesores.</td></tr>
+                    </tbody>
+                </table>
+            </div>
+            {{#canconfig}}<a class="btn btn-outline-secondary btn-sm" href="{{settingsurl}}">Ir a los ajustes del plugin</a>{{/canconfig}}
+        </div>
+    </details>
+
+    <details class="lat-help-sec" id="admin-guias" open>
+        <summary><span class="lat-help-num">4</span><span class="lat-help-stitle">Jefes de año y profesores guía</span></summary>
+        <div class="lat-help-body">
+            <p>Se gestionan en <strong>Alerta temprana → Jefes de año y profesores guía</strong> (barra superior) o en <em>Administración del sitio → Informes</em>. La lista muestra las categorías con cohortes, su jefe de año y cuántas cohortes tienen guía.</p>
+            <ul>
+                <li><strong>Quién nombra:</strong> la administración nombra a los jefes de año (y también puede nombrar guías); el jefe de año nombra a los guías de las cohortes de su categoría.</li>
+                <li><strong>A quién:</strong> el buscador encuentra a cualquier usuario activo del sitio por nombre, correo o número de identificación, aunque no sea profesor de ningún curso. Quien no tiene permiso para ver datos de identidad solo ve el nombre.</li>
+                <li><strong>Fechas e historia:</strong> cada nombramiento tiene fecha de inicio y, si se sabe, de fin (conviene ponerla: el fin del curso académico). <em>Sustituir</em> termina el del anterior; <em>Terminar</em> lo cierra hoy. Nada se borra. Un nombramiento sin fecha de fin de hace más de 10 meses se marca <em>Revisar</em>: si la cohorte se reutiliza con estudiantes nuevos, ese guía los vería.</li>
+                <li><strong>Cohortes que no son brigadas:</strong> una cohorte cuyos miembros están todos en otra más pequeña de la categoría (por ejemplo, una con todo el año) no se lista para nombrar guías ni en los informes.</li>
+                <li><strong>Sin roles ni matrículas:</strong> el acceso nace del nombramiento; no hay que matricular al guía en los cursos ni asignarle roles.</li>
+                <li>Desde la misma pantalla se descargan el <strong>informe del año</strong> de cada categoría y el de cada brigada.</li>
+            </ul>
+            <a class="btn btn-outline-secondary btn-sm" href="{{guidesurl}}">Ir a jefes de año y profesores guía</a>
+        </div>
+    </details>
+
+    <details class="lat-help-sec" id="admin-global">
+        <summary><span class="lat-help-num">5</span><span class="lat-help-stitle">Todos los cursos</span></summary>
+        <div class="lat-help-body">
+            <p>La pestaña <strong>Todos los cursos</strong> de <em>Alerta temprana</em> (y <em>Administración del sitio → Informes</em>) lista a los estudiantes en riesgo en cualquier asignatura, con filtros (en riesgo, riesgo alto, en varias asignaturas, <strong>con asignaturas desaprobadas</strong> y <strong>con 2 o más desaprobadas</strong>), un filtro por <strong>año o brigada</strong> (las cohortes de cada categoría), búsqueda por nombre (sin importar mayúsculas ni acentos) y exportación a Excel (con el profesor guía de cada estudiante; respeta el año o la brigada elegidos). La ven quienes tienen el permiso <em>Ver a los estudiantes en todos sus cursos</em> (gestor, por defecto).</p>
+            <p>Encima de la lista está el <strong>panorama del sitio</strong> (se puede plegar), para ver la institución completa:</p>
+            <ul>
+                <li><strong>Tarjetas de cifras:</strong> todo el sitio de un vistazo: riesgo alto, riesgo medio, en riesgo alto sin seguimiento, con asignaturas desaprobadas (y cuántos con 2 o más), con evaluaciones desaprobadas y brigadas sin profesor guía. Tienen color solo cuando hay algo que atender.</li>
+                <li><strong>Asignaturas sin evaluaciones en Moodle:</strong> las asignaturas en marcha con el libro de calificaciones vacío y sin tareas con fecha límite. Su riesgo no se calcula ni cuenta en el panorama, Mi año ni Mi brigada (solo quedaría la actividad, que no basta). Es la lista de las que hay que completar; solo aparece si hay alguna.</li>
+                <li><strong>Riesgo por año:</strong> en porcentaje, con su jefe de año («Sin jefe de año» en rojo), los estudiantes en riesgo alto sin seguimiento y las brigadas sin profesor guía. Pulsar un año (o la flecha › al final de su fila) abre la vista de ese año, la misma que ve su jefe de año (con lo desaprobado por asignatura, los filtros y su informe). Pulsar el porcentaje en riesgo filtra por ese año la lista de abajo, y la cifra de <strong>Sin seguimiento</strong> abre la vista del año con esos estudiantes. Las cifras son de la instantánea de la noche (con su fecha y hora encima de la tabla): al abrir el año pueden ser menos si ya se registró el seguimiento de alguno. Dos columnas dicen cuántos estudiantes de cada año tienen <strong>asignaturas desaprobadas</strong> (el total del curso por debajo del aprobado; debajo, cuántos con 2 o más) y cuántos <strong>evaluaciones desaprobadas</strong>: pulse la cifra y se abre la vista del año con esos estudiantes ya filtrados.</li>
+                <li><strong>Asignaturas con más riesgo:</strong> las 10 con mayor porcentaje de estudiantes en riesgo (solo las de al menos 10 estudiantes, porque con menos el porcentaje engaña). Si una asignatura concentra el riesgo en varios años, conviene hablar con su profesor.</li>
+                <li><strong>Asignaturas con más desaprobados:</strong> las 10 con mayor porcentaje de estudiantes con el total del curso desaprobado, con cuántos tienen evaluaciones desaprobadas y cuántos 3 o más. Si una asignatura desaprueba a muchos, conviene revisarla con su departamento; qué evaluación desaprueba más se ve en la vista del año. Debajo, el enlace a los <strong>estudiantes con 2 o más asignaturas desaprobadas</strong>, los que más riesgo tienen de perder el año.</li>
+                <li><strong>Evolución:</strong> estudiantes de todo el sitio en riesgo alto y medio en las últimas 12 semanas.</li>
+                <li><strong>Evolución de lo desaprobado:</strong> el porcentaje de estudiantes de cada año con asignaturas desaprobadas, semana a semana, para ver si las medidas funcionan. Empieza a llenarse desde la instalación del plugin: lo desaprobado de semanas anteriores no se puede reconstruir.</li>
+            </ul>
+            <p>Lo desaprobado sigue las mismas reglas que <em>Mi año</em>: evaluaciones que el estudiante ya ve en su libro de calificaciones y el total del curso a partir de 2 evaluaciones calificadas. Se toma de la instantánea de cada noche (la vista de un año se calcula en el momento, así que puede diferir en lo calificado durante el día). La misma tarea nocturna recalcula los libros de calificaciones que Moodle dejó pendientes en los cursos en marcha.</p>
+            <p>El panorama se calcula <strong>cada noche</strong>, en la tarea de las instantáneas, y se guarda resumido: abrirlo solo lee unas pocas filas, aunque lo consulten muchas personas. Por eso sus cifras son las de la instantánea de esa noche (lo indica la fecha). Tras instalar o actualizar el plugin aparece después de la primera noche, con las 12 semanas anteriores ya rellenas a partir de las instantáneas guardadas. El botón <strong>PDF del panorama</strong> lo descarga en dos páginas para una reunión, y el Excel de la lista lo trae en las hojas <em>Por año</em>, <em>Desaprobado</em> (asignaturas con más desaprobados y estudiantes con 2 o más asignaturas desaprobadas), <em>Asignaturas con más riesgo</em> y <em>Evolución</em>. La hoja de estudiantes trae también sus asignaturas desaprobadas.</p>
+            <p>Al abrir a un estudiante, <strong>Volver a la lista</strong> regresa exactamente a donde estaba: la misma pestaña, filtros, búsqueda y página.</p>
+            <p><strong>Historial del estudiante.</strong> Cada asignatura con Alerta temprana se guarda en el historial de sus estudiantes al terminar el curso (la tarea nocturna la actualiza durante {{historydays}} días, por si la nota final llega tarde) y, de forma definitiva, justo antes de reiniciar o borrar el curso. Guarda el resultado (aprobada o desaprobada, según el total del curso o la nota final), las evaluaciones desaprobadas (también las calificadas después del fin del curso), el riesgo más alto y las semanas en riesgo alto, el seguimiento y el <strong>expediente completo</strong>, que se puede volver a descargar en PDF o Word aunque el curso ya se haya reiniciado. Se ve en la vista del estudiante en todos sus cursos, agrupado por curso académico. La marca y el filtro <strong>Con antecedentes</strong> (en esta lista, en <em>Mi año</em> y en <em>Mi brigada</em>) señalan a quien tuvo asignaturas desaprobadas o expedientes; son solo informativos y no cambian el riesgo. La primera noche tras instalar el plugin se rellena con los cursos ya terminados que aún conservan sus datos; lo que ya se había borrado no se puede recuperar.</p>
+            <a class="btn btn-outline-secondary btn-sm" href="{{globalurl}}">Ir a todos los cursos</a>
+        </div>
+    </details>
+
+    <details class="lat-help-sec" id="admin-curso">
+        <summary><span class="lat-help-num">6</span><span class="lat-help-stitle">Al empezar un curso académico</span></summary>
+        <div class="lat-help-body">
+            <ol>
+                <li>Actualice las <strong>cohortes</strong> de cada año: miembros y, si cambian, nombres (los expedientes anteriores conservan el nombre que tenían).</li>
+                <li>Revise los <strong>jefes de año</strong>: termine los que no siguen y nombre a los nuevos con su fecha de inicio.</li>
+                <li>Pida a cada jefe de año que nombre a los <strong>profesores guía</strong> de sus brigadas para el nuevo período (o hágalo usted).</li>
+                <li>Compruebe que los cursos tienen <strong>fecha de fin</strong>: sin ella se consideran siempre en marcha.</li>
+                <li>En los cursos que se reutilizan, el profesor empieza un <strong>nuevo ciclo</strong> (o se hace solo al reiniciar el curso). Se borran también las notas por pregunta del curso anterior; la configuración de cada examen se conserva para volver a usarla.</li>
+                <li>Revise el <strong>Diagnóstico</strong> de algunos cursos: brigadas, guías, fechas y libro de calificaciones.</li>
+            </ol>
+        </div>
+    </details>
+
+    <details class="lat-help-sec" id="admin-permisos">
+        <summary><span class="lat-help-num">7</span><span class="lat-help-stitle">Permisos</span></summary>
+        <div class="lat-help-body">
+            <div class="lat-scroll">
+                <table class="lat-table">
+                    <thead><tr><th>Permiso</th><th>Qué permite</th><th>Por defecto</th></tr></thead>
+                    <tbody>
+                        <tr><td>Ver Alerta temprana</td><td>La pestaña del curso y sus pantallas.</td><td>Profesor, profesor sin edición, gestor</td></tr>
+                        <tr><td>Registrar seguimiento</td><td>Seguimientos, expedientes, medidas, descartes y avisar al profesor guía.</td><td>Profesor, profesor sin edición, gestor</td></tr>
+                        <tr><td>Configurar</td><td>La configuración del plugin en el curso.</td><td>Profesor, gestor</td></tr>
+                        <tr><td>Recibir avisos</td><td>El aviso diario de estudiantes que pasan a riesgo alto.</td><td>Profesor, profesor sin edición</td></tr>
+                        <tr><td>Ver a los estudiantes en todos sus cursos</td><td>Todos los cursos y la vista global de cualquier estudiante.</td><td>Gestor</td></tr>
+                        <tr><td>Escribir notas de acompañamiento en cualquier estudiante</td><td>Escribir en «Avisos y notas de acompañamiento» de cualquier estudiante. Sin este permiso, quien ve todos los cursos (por ejemplo, la dirección) las lee pero no escribe; el guía y el jefe de año escriben en los suyos por su nombramiento.</td><td>Gestor</td></tr>
+                        <tr><td>Gestionar profesores guía</td><td>Nombrar jefes de año y guías en todo el sitio.</td><td>Gestor</td></tr>
+                        <tr><td>Ver el uso del plugin por persona</td><td>La página <em>Uso de Alerta temprana</em>.</td><td>Gestor</td></tr>
+                    </tbody>
+                </table>
+            </div>
+            <p>El profesor guía y el jefe de año no necesitan ningún permiso: su acceso sale del nombramiento y se limita a sus estudiantes.</p>
+            <p>Las <strong>notas por pregunta</strong> del análisis por ítem las introduce quien puede editar el libro de calificaciones del curso (permiso de Moodle <em>Editar calificaciones</em>: por defecto, el profesor y el gestor). Las ve quien ve el análisis por ítem.</p>
+            <a class="btn btn-outline-secondary btn-sm" href="{{permissionsurl}}">Ir a los roles</a>
+        </div>
+    </details>
+
+    <details class="lat-help-sec" id="admin-tareas">
+        <summary><span class="lat-help-num">8</span><span class="lat-help-stitle">Tareas programadas y mensajes</span></summary>
+        <div class="lat-help-body">
+            <ul>
+                <li><strong>Instantánea diaria</strong> (02:30): guarda el riesgo de cada estudiante, avisa a los profesores de quién pasa a riesgo alto y de revisiones y medidas vencidas, y (si se activa) al profesor guía de los de su brigada.</li>
+                <li><strong>Resumen semanal</strong> (lunes, 07:00): a guías y jefes de año vigentes, solo si hay algo que contar. Da el riesgo alto y su evolución desde el resumen anterior, quién es nuevo, cuántos salieron, quién está sin seguimiento, las medidas vencidas y los avisos; al jefe de año, además, el desglose por brigada. La tarea nocturna también borra el registro de uso antiguo (o todo, con la medición desactivada).</li>
+                <li>Mensajes del plugin: avisos de riesgo alto, revisiones vencidas, mensaje de apoyo al estudiante, aviso de un profesor al guía, resumen semanal del guía y del jefe de año, y resumen semanal del sitio. Cada usuario decide en sus preferencias de notificación si le llegan también por correo.</li>
+            </ul>
+            <p>Si el cron de Moodle no se ejecuta, nada de esto ocurre (el Diagnóstico de cada curso lo avisa).</p>
+            <a class="btn btn-outline-secondary btn-sm" href="{{tasksurl}}">Ver las tareas programadas</a>
+        </div>
+    </details>
+
+    <details class="lat-help-sec" id="admin-privacidad">
+        <summary><span class="lat-help-num">9</span><span class="lat-help-stitle">Privacidad y registro</span></summary>
+        <div class="lat-help-body">
+            <ul>
+                <li>El plugin cumple la API de privacidad de Moodle: los datos de un usuario (seguimientos, expedientes, nombramientos, avisos y notas) se pueden exportar o borrar a petición.</li>
+                <li>Al borrar un usuario se borran sus datos del plugin y sus nombramientos; lo que escribió sobre otros queda sin autor.</li>
+                <li>Los avisos y notas del guía los ven solo el guía, el jefe de año y la administración; los estudiantes no ven nada del plugin.</li>
+                <li>Queda en el registro de Moodle quién consulta la ficha o el expediente de un estudiante, quién lo ve en todos sus cursos, quién consulta una brigada, descarga un informe, nombra a un guía o escribe, corrige o borra un aviso o una nota.</li>
+                <li>Con la medición del uso activada se guarda, por persona, qué páginas del plugin visita y cuántas veces al día (no qué estudiante miró). Entra en la exportación y el borrado de datos de privacidad.</li>
+            </ul>
+        </div>
+    </details>
+
+    <details class="lat-help-sec" id="admin-uso">
+        <summary><span class="lat-help-num">10</span><span class="lat-help-stitle">Uso del plugin</span></summary>
+        <div class="lat-help-body">
+            <p>La página <em>Uso de Alerta temprana</em> (Administración del sitio › Informes) muestra quién usa el plugin y con qué efecto. La ve quien tiene el permiso <em>Ver el uso del plugin por persona</em> (por defecto, el gestor).</p>
+            <ul>
+                <li><strong>Personas</strong>: profesores, guías y jefes de año con los días que entraron, sus visitas, lo que más usan y lo que registraron (seguimientos, expedientes y medidas, notas y avisos, riesgos justificados).</li>
+                <li><strong>Asignaturas</strong>: visitas de sus profesores, acciones, riesgo alto y casos sin seguimiento hoy.</li>
+                <li><strong>Efecto</strong>: cuántos casos nuevos de riesgo alto se atendieron en 7 días, la mediana de días hasta la primera acción y cuántos salieron del riesgo alto. Dicen lo que se hizo y lo que pasó después, no que el plugin haya sido la causa.</li>
+            </ul>
+            <p>Las visitas se cuentan solo con el ajuste <em>Medir el uso del plugin</em> activado y desde ese día; las acciones y el efecto salen de lo que el plugin ya registra y están completos. Conviene informar a los profesores de que se mide: el objetivo es ver dónde hace falta apoyo, no vigilar.</p>
+            <a class="btn btn-outline-secondary btn-sm" href="{{usageurl}}">Abrir Uso de Alerta temprana</a>
+        </div>
+    </details>
+</div>
+
+{{> local_alertatemprana/help_js}}

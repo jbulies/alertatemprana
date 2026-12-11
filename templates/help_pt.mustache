@@ -1,0 +1,620 @@
+{{!
+    @template local_alertatemprana/help_pt
+
+    Alerta precoce: manual de ajuda para os professores (português europeu).
+
+    Context variables required for this template:
+    * urls (overview, students, item, followup, expedientes, validation, settings, help)
+    * canconfigure, enabled, notifyteachers, notifystudents, coursename, roles, hasroles
+    * cfg (amber, red, greenlast, amberlast, window, activedays, inactive_amber, inactive_red, passpercent,
+      perf_red, fail_amber, fail_red, fail_min, grace_weeks, appliedpct, forumposts, exp_hours)
+    * weights [{name, weight, share, unused}], rules {inactivity, performance, failures, useweights}
+
+    Example context (json):
+    {"cfg": {"amber": 40, "amberwidth": 30, "redwidth": 30} }
+}}
+<div class="lat-wrap lat-help" id="lat-help">
+    {{> local_alertatemprana/help_roles}}
+    <header class="lat-head">
+        <div>
+            <h3 class="lat-title">Ajuda</h3>
+            <p class="lat-lead mb-0">Manual breve para os professores: o que faz o Alerta precoce, como calcula o risco e como usar cada ecrã. Os valores assinalados como <span class="lat-help-val">esta disciplina</span> são os da configuração atual de <strong>{{coursename}}</strong>.</p>
+        </div>
+        <div class="lat-head-actions">
+            <button type="button" class="btn btn-outline-secondary btn-sm" data-lat-help="expand">Expandir tudo</button>
+            <button type="button" class="btn btn-outline-secondary btn-sm" data-lat-help="collapse">Recolher tudo</button>
+        </div>
+    </header>
+
+    {{^enabled}}
+    <div class="alert alert-warning">O Alerta precoce está <strong>desativado</strong> nesta disciplina: nada é calculado nem guardado. {{#canconfigure}}Pode ativá-lo na <a href="{{urls.settings}}">Configuração</a>.{{/canconfigure}}{{^canconfigure}}Peça a um professor com permissão de edição que o ative.{{/canconfigure}}</div>
+    {{/enabled}}
+
+    <div class="lat-help-search">
+        <label for="lat-help-q" class="visually-hidden">Pesquisar na ajuda</label>
+        <input type="search" id="lat-help-q" class="form-control" placeholder="Pesquisar na ajuda (por exemplo: limiar, processo, Excel, inatividade)…" autocomplete="off">
+        <p class="lat-muted mb-0 mt-1" id="lat-help-noresults" hidden>Nenhuma secção contém esse texto.</p>
+    </div>
+
+    <nav class="lat-chips lat-help-toc" aria-label="Índice da ajuda">
+        <a class="lat-chip" href="#ayuda-que-es">O que é</a>
+        <a class="lat-chip" href="#ayuda-pasos">Primeiros passos</a>
+        <a class="lat-chip" href="#ayuda-calculo">Como se calcula</a>
+        <a class="lat-chip" href="#ayuda-reglas">Regras</a>
+        <a class="lat-chip" href="#ayuda-fechas">Datas da disciplina</a>
+        <a class="lat-chip" href="#ayuda-pantallas">Ecrãs</a>
+        <a class="lat-chip" href="#ayuda-descartar">Descartar alertas</a>
+        <a class="lat-chip" href="#ayuda-diagnostico">Diagnóstico</a>
+        <a class="lat-chip" href="#ayuda-global">Todas as disciplinas</a>
+        <a class="lat-chip" href="#ayuda-avisos">Avisos</a>
+        <a class="lat-chip" href="#ayuda-exportar">Exportar</a>
+        <a class="lat-chip" href="#ayuda-ciclo">Novo ciclo</a>
+        <a class="lat-chip" href="#ayuda-permisos">Permissões e privacidade</a>
+        <a class="lat-chip" href="#ayuda-limites">Limites</a>
+        <a class="lat-chip" href="#ayuda-faq">Perguntas frequentes</a>
+        <a class="lat-chip" href="#ayuda-glosario">Glossário</a>
+    </nav>
+
+    {{! ===================== O que é ===================== }}
+    <details class="lat-help-sec" id="ayuda-que-es" open>
+        <summary><span class="lat-help-num">1</span><span class="lat-help-stitle">O que é o Alerta precoce?</span></summary>
+        <div class="lat-help-body">
+            <p>Todos os dias, o Alerta precoce calcula uma <strong>pontuação de risco académico de 0 a 100</strong> para cada estudante da disciplina, a partir da sua atividade no Moodle e dos seus resultados nas avaliações. Com essa pontuação classifica-o num nível:</p>
+            <div class="lat-help-levels">
+                <div class="lat-kpi lat-lv1"><div class="lat-kpi-value">0–{{cfg.greenlast}}</div><div class="lat-kpi-label"><span class="lat-pill lat-lv1">Baixo</span> Sem sinais de alarme.</div></div>
+                <div class="lat-kpi lat-lv2"><div class="lat-kpi-value">{{cfg.amber}}–{{cfg.amberlast}}</div><div class="lat-kpi-label"><span class="lat-pill lat-lv2">Médio</span> Convém estar atento.</div></div>
+                <div class="lat-kpi lat-lv3"><div class="lat-kpi-value">{{cfg.red}}–100</div><div class="lat-kpi-label"><span class="lat-pill lat-lv3">Alto</span> Precisa de intervenção.</div></div>
+                <div class="lat-kpi lat-lv0"><div class="lat-kpi-value">—</div><div class="lat-kpi-label"><span class="lat-pill lat-lv0">Sem dados</span> Ainda não há informação suficiente.</div></div>
+            </div>
+            <p class="lat-muted">Cortes de <span class="lat-help-val">esta disciplina</span>: médio a partir de {{cfg.amber}}, alto a partir de {{cfg.red}}.</p>
+            <p>Além da pontuação, o plugin:</p>
+            <ul>
+                <li><strong>explica</strong> o risco indicador a indicador e regra a regra, para que saiba <em>porque</em> um estudante está em risco;</li>
+                <li>permite registar o <strong>acompanhamento</strong> de cada caso e enviar uma mensagem de apoio ao estudante;</li>
+                <li>gera o <strong>processo de risco</strong> oficial da faculdade (Word ou PDF);</li>
+                <li>analisa cada avaliação <strong>por turma</strong> com o modelo de tabela da faculdade;</li>
+                <li><strong>valida estatisticamente</strong> se o alerta antecipou quem reprovou;</li>
+                <li>exporta tudo para <strong>Excel</strong> com gráficos.</li>
+            </ul>
+            <div class="lat-help-tip">
+                <strong>Importante:</strong> o alerta é uma ajuda para decidir, não um veredicto. Uma pontuação alta indica que <em>vale a pena olhar</em> para esse estudante; a apreciação final é sempre do professor. Os estudantes não veem nada disto.
+            </div>
+        </div>
+    </details>
+
+    {{! ===================== Primeiros passos ===================== }}
+    <details class="lat-help-sec" id="ayuda-pasos" open>
+        <summary><span class="lat-help-num">2</span><span class="lat-help-stitle">Primeiros passos</span></summary>
+        <div class="lat-help-body">
+            <ol class="lat-help-steps">
+                <li>
+                    <strong>Verifique as datas da disciplina.</strong>
+                    <span>Nas <em>definições da disciplina</em>, confirme a data de início e a data de fim. O plugin só lê dados a partir do início e usa a data de fim para saber quantas semanas faltam.</span>
+                </li>
+                <li>
+                    <strong>Ajuste a configuração.</strong>
+                    <span>Indique a nota mínima de aprovação, os limiares e as avaliações que não devem contar.{{#canconfigure}} <a href="{{urls.settings}}">Ir para a Configuração</a>.{{/canconfigure}}</span>
+                </li>
+                <li>
+                    <strong>Veja o Resumo.</strong>
+                    <span>Num relance: quantos estudantes há em cada nível e quem precisa de atenção. <a href="{{urls.overview}}">Ir para o Resumo</a>.</span>
+                </li>
+                <li>
+                    <strong>Abra a ficha de cada caso.</strong>
+                    <span>Na lista de <a href="{{urls.students}}">Estudantes</a>, clique em <em>Ver detalhe</em> para ver porque está em risco.</span>
+                </li>
+                <li>
+                    <strong>Registe o acompanhamento.</strong>
+                    <span>Anote o que fez (contacto, entrevista…) e, se for preciso, crie o processo de risco. <a href="{{urls.followup}}">Ir para o Acompanhamento</a>.</span>
+                </li>
+            </ol>
+            <div class="lat-help-tip">O cálculo atualiza-se sozinho: as notas, as submissões, as tentativas de teste, as mensagens nos fóruns e as inscrições refletem-se de imediato. Só o último acesso dos estudantes pode demorar até 30 minutos; se o quiser de imediato, clique em <strong>Atualizar</strong> na barra superior.</div>
+        </div>
+    </details>
+
+    {{! ===================== Cálculo ===================== }}
+    <details class="lat-help-sec" id="ayuda-calculo">
+        <summary><span class="lat-help-num">3</span><span class="lat-help-stitle">Como se calcula o risco</span></summary>
+        <div class="lat-help-body">
+            <p>A pontuação é uma <strong>média ponderada de oito indicadores</strong>. Cada indicador vai de 0 (sem risco) a 1 (risco máximo). Se um indicador não tem dados (por exemplo, ainda não há notas), é omitido e os pesos dos restantes voltam a ser repartidos.</p>
+            <div class="lat-scroll">
+                <table class="lat-table">
+                    <thead><tr><th>Indicador</th><th>Peso em <span class="lat-help-val">esta disciplina</span> (e a sua parte do total)</th></tr></thead>
+                    <tbody>
+                        {{#weights}}
+                        <tr>
+                            <td><strong>{{name}}</strong></td>
+                            <td>
+                                {{#unused}}<span class="lat-muted">0 · não conta</span>{{/unused}}
+                                {{^unused}}
+                                <div class="lat-meter"><div class="lat-bar"><span style="width: {{share}}%;"></span></div><span>{{weight}} <span class="lat-muted">({{share}} %)</span></span></div>
+                                {{/unused}}
+                            </td>
+                        </tr>
+                        {{/weights}}
+                    </tbody>
+                </table>
+            </div>
+            <dl class="lat-help-dl" id="lat-help-dl">
+                <dt>Inatividade</dt><dd>Dias desde o último acesso à disciplina. Vale 0 com um dia ou menos e chega a 1 ao atingir os dias de risco alto ({{cfg.inactive_red}} em <span class="lat-help-val">esta disciplina</span>).</dd>
+                <dt>Frequência de acesso</dt><dd>Dias diferentes com atividade na janela recente ({{cfg.window}} dias) face aos esperados ({{cfg.activedays}}).</dd>
+                <dt>Tendência de atividade</dt><dd>Se os dias ativos diminuíram em relação ao período anterior com a mesma duração.</dd>
+                <dt>Desempenho nas avaliações</dt><dd>Média ponderada (em %) face à nota mínima de aprovação ({{cfg.passpercent}} %).</dd>
+                <dt>Avaliações com reprovação</dt><dd>Parte, segundo o seu peso, das avaliações já classificadas que estão abaixo da aprovação.</dd>
+                <dt>Avaliações sem resultado</dt><dd>Parte das avaliações já realizadas em que o estudante não tem nota. Uma avaliação da pauta considera-se «realizada» para um estudante quando pelo menos {{cfg.appliedpct}} % da <strong>sua turma</strong> (se não tiver turma, de toda a disciplina) já tem nota: assim, classificar primeiro uma turma não deixa as outras «sem resultado». Um teste conta quando passou a data de fecho sem tentativa; um teste sem data de fecho nunca conta. Os trabalhos com submissão online vão para o indicador de trabalhos. Não contam as notas marcadas como <em>excluídas</em> na pauta nem as avaliações classificadas pela primeira vez antes de o estudante se inscrever. Na ficha, cada avaliação aparece como «Sem resultado» ou «Pendente».</dd>
+                <dt>Trabalhos por entregar</dt><dd>Trabalhos com o prazo ultrapassado e sem submissão. Os entregues com atraso contam metade.</dd>
+                <dt>Participação nos fóruns</dt><dd>Mensagens na janela recente face às esperadas ({{cfg.forumposts}}). Se ninguém na disciplina participa nos fóruns, não é tido em conta.</dd>
+            </dl>
+
+            <h5 class="lat-help-h">Que avaliações contam</h5>
+            <ul>
+                <li><strong>Testes</strong> (conta a melhor tentativa), <strong>itens manuais</strong> da pauta (exames, seminários, avaliações presenciais) e qualquer outra <strong>atividade avaliada</strong>.</li>
+                <li>Os <strong>trabalhos</strong> são vistos à parte, pela sua submissão.</li>
+                <li>Cada avaliação é comparada com <strong>a sua própria nota de aprovação</strong> (a definida na pauta ou, se não houver, {{cfg.passpercent}} %). Numa escala de 0 a 5, aprovar com 3 equivale a 60 %.</li>
+                <li>{{#rules.useweights}}Em <span class="lat-help-val">esta disciplina</span> <strong>respeitam-se os pesos da pauta</strong>{{/rules.useweights}}{{^rules.useweights}}Em <span class="lat-help-val">esta disciplina</span> todas as avaliações pesam <strong>o mesmo</strong> (não se usam os pesos da pauta){{/rules.useweights}}: categorias encadeadas, média ponderada, natural, etc. As de peso 0 e o crédito extra não contam.</li>
+                <li>Na Configuração pode <strong>excluir</strong> atividades ou avaliações que não devam influenciar (por exemplo, um diagnóstico inicial).</li>
+            </ul>
+
+            <h5 class="lat-help-h">Exemplo de leitura</h5>
+            <div class="lat-help-example">
+                <div class="lat-thermo-wrap">
+                    <div class="lat-thermo">
+                        <span class="lat-zone lat-lv1" style="width: {{cfg.amber}}%;"></span>
+                        <span class="lat-zone lat-lv2" style="width: {{cfg.amberwidth}}%;"></span>
+                        <span class="lat-zone lat-lv3" style="width: {{cfg.redwidth}}%;"></span>
+                    </div>
+                    <div class="lat-marker" style="left: 68%;"><span>68</span></div>
+                </div>
+                <p class="mb-0">Um estudante com <strong>68 pontos</strong> está na zona vermelha. Na sua ficha, a secção <em>Porque tem esta pontuação</em> mostra quantos pontos dá cada indicador; por exemplo: 22 por inatividade, 18 por desempenho, 12 por trabalhos por entregar… A soma das contribuições dá a pontuação.</p>
+            </div>
+        </div>
+    </details>
+
+    {{! ===================== Regras ===================== }}
+    <details class="lat-help-sec" id="ayuda-reglas">
+        <summary><span class="lat-help-num">4</span><span class="lat-help-stitle">Regras de nível mínimo</span></summary>
+        <div class="lat-help-body">
+            <p>Há situações que, por si só, justificam um alerta mesmo que a pontuação global seja baixa. Para isso existem três regras que fixam um <strong>nível mínimo</strong>. São avaliadas <strong>em separado</strong> e todas as que se cumprem aparecem como motivos na ficha do estudante.</p>
+            <div class="lat-scroll">
+                <table class="lat-table">
+                    <thead><tr><th>Regra</th><th><span class="lat-pill lat-lv2">Médio</span> quando…</th><th><span class="lat-pill lat-lv3">Alto</span> quando…</th><th>Em <span class="lat-help-val">esta disciplina</span></th></tr></thead>
+                    <tbody>
+                        <tr>
+                            <td><strong>Inatividade</strong></td>
+                            <td>{{cfg.inactive_amber}} dias sem entrar{{#rules.inactivecap}}, ou {{cfg.inactive_red}} se as notas vão bem{{/rules.inactivecap}}</td>
+                            <td>{{#rules.inactivecap}}{{cfg.inactive_red}} dias sem entrar e um sinal académico (desempenho ou reprovações), ou {{cfg.inactive_long}} dias sem entrar{{/rules.inactivecap}}{{^rules.inactivecap}}{{cfg.inactive_red}} dias sem entrar{{/rules.inactivecap}}</td>
+                            <td>{{#rules.inactivity}}<span class="lat-status lat-st-resolved">Ativa</span>{{/rules.inactivity}}{{^rules.inactivity}}<span class="lat-status lat-st-none">Desativada</span>{{/rules.inactivity}}</td>
+                        </tr>
+                        <tr>
+                            <td><strong>Desempenho</strong></td>
+                            <td>Média ponderada abaixo de {{cfg.passpercent}} % (com pelo menos 2 notas)</td>
+                            <td>Média igual ou inferior a {{cfg.perf_red}} %</td>
+                            <td>{{#rules.performance}}<span class="lat-status lat-st-resolved">Ativa</span>{{/rules.performance}}{{^rules.performance}}<span class="lat-status lat-st-none">Desativada</span>{{/rules.performance}}</td>
+                        </tr>
+                        <tr>
+                            <td><strong>Avaliações com reprovação</strong></td>
+                            <td>{{cfg.fail_amber}} % ou mais (segundo o peso) das avaliações classificadas</td>
+                            <td>{{cfg.fail_red}} % ou mais e pelo menos 2 reprovações</td>
+                            <td>{{#rules.failures}}<span class="lat-status lat-st-resolved">Ativa</span>{{/rules.failures}}{{^rules.failures}}<span class="lat-status lat-st-none">Desativada</span>{{/rules.failures}}</td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+            <ul>
+                <li>A regra das avaliações com reprovação precisa de pelo menos {{cfg.fail_min}} avaliações com nota.</li>
+                {{#rules.inactivecap}}<li><strong>A inatividade sozinha não chega a alto</strong> até aos {{cfg.inactive_long}} dias: onde o Moodle acompanha as aulas presenciais, não entrar não é abandono se as notas vão bem. Assim, o vermelho fica para quem, além de não entrar, vai mal nas avaliações, ou para quem desapareceu por completo. Muda-se na Configuração (<em>A inatividade sozinha chega no máximo a risco médio</em>); numa disciplina online, onde a plataforma é a aula, convém desativá-lo. A pontuação também não chega a alto só pela atividade: se o estudante ainda não tem notas nem trabalhos vencidos na disciplina, fica limitada a risco médio (nota «só por atividade»).</li>{{/rules.inactivecap}}
+                <li><strong>Sem avaliações no Moodle não se calcula o risco.</strong> Se a disciplina não tem nada na pauta nem trabalhos com data limite, só ficaria a atividade, que não chega para dizer quem está em risco: os seus estudantes aparecem «Sem dados» («sem avaliações no Moodle»), um aviso explica-o e a disciplina não conta em O meu ano, A minha turma nem na vista da direção. Basta criar as avaliações, também as presenciais como itens manuais.</li>
+                <li><strong>Os sinais somam-se</strong>: se ao mesmo tempo se cumpre a regra de inatividade e uma das académicas (desempenho ou reprovações), o nível sobe para <span class="lat-pill lat-lv3">Alto</span>. Desempenho e reprovações juntos não se somam: ambos vêm das notas.</li>
+                <li>Nas tabelas, por baixo da etiqueta do nível aparece a pontuação («pontuação 42») ou, se o nível é fixado por uma regra, o motivo («por reprovações»): nesse caso o número seria apenas o limiar da regra. Nas listas de casos o motivo já está nos marcadores.</li>
+                <li>O <strong>nível final</strong> é o mais alto entre o nível da pontuação e os mínimos das regras. Se uma regra eleva o nível, a ficha indica-o com uma nota de «nível forçado».</li>
+                <li>Como as regras atuam sobre a própria pontuação, o alerta que vê é exatamente o mesmo que se valida estatisticamente no separador Validação.</li>
+            </ul>
+        </div>
+    </details>
+
+    {{! ===================== Datas ===================== }}
+    <details class="lat-help-sec" id="ayuda-fechas">
+        <summary><span class="lat-help-num">5</span><span class="lat-help-stitle">Datas da disciplina, semanas iniciais e disciplinas curtas</span></summary>
+        <div class="lat-help-body">
+            <ul>
+                <li><strong>Nada anterior à data de início conta</strong>: nem acessos, nem testes, nem trabalhos, nem notas, nem fóruns. Assim, uma disciplina reutilizada não arrasta dados do ano anterior.</li>
+                <li><strong>Semanas iniciais preliminares</strong> ({{cfg.grace_weeks}} em <span class="lat-help-val">esta disciplina</span>): no início os estudantes ainda se estão a integrar, por isso não atua a regra de inatividade nem se enviam avisos. As regras das notas aplicam-se.</li>
+                <li><strong>Disciplinas e rotações curtas</strong>: se a disciplina tem data de fim, as semanas preliminares encurtam sozinhas (uma por cada cinco semanas de duração: 3–4 semanas, nenhuma; 5–9, uma) e a janela de atividade reduz-se a um terço da duração, com um mínimo de 7 dias.</li>
+                <li><strong>Casos urgentes</strong>: quando faltam 4 semanas ou menos, os estudantes em risco alto são marcados como <span class="lat-urgent">Urgente</span>.</li>
+                <li><strong>Quando a disciplina termina</strong>, o cálculo congela na data de fim, não se enviam mais avisos e os instantâneos diários param ao fim de 14 dias. Se as aulas terminaram antes (por exemplo, na última semana só houve uma apresentação presencial e a nota), congela quando terminou a atividade: o dia em que metade dos estudantes já tinha entrado pela última vez, se ficar pelo menos uma semana antes do fim. Assim, essas semanas sem aulas não contam como «sem acesso»; quem deixou de entrar muito antes dos colegas continua assinalado. O aviso da disciplina indica-o.</li>
+            </ul>
+            <div class="lat-help-tip lat-help-warn">Se a disciplina não tem data de fim, o plugin funciona igual, mas não consegue mostrar as semanas que faltam nem marcar urgentes. O Resumo avisa.</div>
+        </div>
+    </details>
+
+    {{! ===================== Ecrãs ===================== }}
+    <div class="lat-subhead" id="ayuda-pantallas"><span>Os ecrãs, um a um</span></div>
+
+    <details class="lat-help-sec">
+        <summary><span class="lat-help-num">6</span><span class="lat-help-stitle">Resumo</span></summary>
+        <div class="lat-help-body">
+            <p>A fotografia do grupo num relance. Com o seletor de <strong>turma</strong> pode ver só uma turma.</p>
+            <div class="lat-help-tip"><strong>De onde vem a turma.</strong> Se a categoria da disciplina (ou uma superior, por exemplo o ano) tem <strong>grupos globais</strong>, a turma de cada estudante é o seu grupo global dessa categoria: não é preciso criar grupos na disciplina. Se não houver grupos globais, usam-se os <strong>grupos da disciplina</strong>. O processo guarda a turma que o estudante tinha quando foi aberto, mesmo que depois o grupo global mude de nome.</div>
+            <div class="lat-triage lat-help-mini" role="img" aria-label="Exemplo de barra de triagem">
+                <div class="lat-seg lat-lv1" style="width: 60%;">18 Baixo</div>
+                <div class="lat-seg lat-lv2" style="width: 25%;">7 Médio</div>
+                <div class="lat-seg lat-lv3" style="width: 15%;">5 Alto</div>
+            </div>
+            <ul>
+                <li><strong>Calendário da disciplina</strong>: semana atual, progresso e semanas que faltam.</li>
+                <li><strong>Distribuição por nível</strong> (a barra de cores) e <strong>números-chave</strong>. Clique num número para ir para a lista filtrada. A <strong>pontuação média</strong> é a média da pontuação de risco (0 a 100) de todo o grupo; não a confunda com o nível <span class="lat-pill lat-lv2">Risco médio</span>.</li>
+                <li><strong>Precisam de atenção</strong>: estudantes em risco médio e alto com os seus fatores principais e o estado do acompanhamento.</li>
+                <li><strong>Atividade do grupo</strong>: mapa de calor por dia e semana da disciplina. Os espaços claros indicam dias com pouca atividade.</li>
+                <li><strong>Fatores de risco mais frequentes</strong>: que problema se repete mais no grupo.</li>
+                <li>Gráficos de <strong>evolução do risco</strong> (a partir dos instantâneos diários) e <strong>pontuação média por turma</strong>.</li>
+            </ul>
+            <a class="btn btn-outline-secondary btn-sm" href="{{urls.overview}}">Ir para o Resumo</a>
+        </div>
+    </details>
+
+    <details class="lat-help-sec">
+        <summary><span class="lat-help-num">7</span><span class="lat-help-stitle">Estudantes</span></summary>
+        <div class="lat-help-body">
+            <p>A lista completa, com filtros por <strong>nível</strong>, <strong>turma</strong> e <strong>nome</strong>. Clique no título de uma coluna para ordenar.</p>
+            <ul>
+                <li><strong>Fatores</strong>: o fator de acesso e o fator académico mais importantes de cada estudante.</li>
+                <li><strong>Trabalhos</strong> e <strong>último acesso</strong>.</li>
+                <li><strong>Ações</strong>: <em>Ver detalhe</em> abre a ficha; <em>Registar acompanhamento</em> abre o formulário de acompanhamento.</li>
+                <li>A etiqueta <span class="lat-dis">Alerta descartado</span> indica que um professor descartou o alerta; o filtro <em>Alertas descartados</em> mostra-os todos.</li>
+            </ul>
+            <h5 class="lat-help-h">Ações em bloco</h5>
+            <p>Marque as caixas de vários estudantes (ou a do cabeçalho para toda a página), escolha uma ação e clique em <strong>Aplicar aos selecionados</strong>:</p>
+            <ul>
+                <li><strong>Registar acompanhamento</strong> para todos de uma vez (estado, nota, próxima revisão e, se quiser, mensagem).</li>
+                <li><strong>Enviar mensagem</strong>: a mensagem de apoio da disciplina no idioma de cada estudante, ou um texto próprio com <code>{name}</code> e <code>{course}</code>.</li>
+                <li><strong>Criar processos</strong> para quem ainda não o tem, com as avaliações sugeridas a partir da pauta.</li>
+                <li><strong>Descartar alerta</strong>, por exemplo para todo um grupo em rotação.</li>
+            </ul>
+            <p>Antes de aplicar a ação verá a lista de estudantes e um formulário para completar os dados.</p>
+            <a class="btn btn-outline-secondary btn-sm" href="{{urls.students}}">Ir para Estudantes</a>
+        </div>
+    </details>
+
+    <details class="lat-help-sec">
+        <summary><span class="lat-help-num">8</span><span class="lat-help-stitle">Ficha do estudante</span></summary>
+        <div class="lat-help-body">
+            <p>Abre-se com <em>Ver detalhe</em> a partir da lista. É o ecrã que melhor explica cada caso:</p>
+            <ol>
+                <li><strong>Cabeçalho</strong>: fotografia, turma, último acesso, semana da disciplina e a pontuação grande com o seu nível.</li>
+                <li><strong>Porque está em risco</strong>: as regras cumpridas, cada uma com o seu nível.</li>
+                <li><strong>Termómetro</strong>: onde cai a pontuação entre as zonas verde, amarela e vermelha.</li>
+                <li><strong>Porque tem esta pontuação</strong>: cada indicador com os pontos que dá, o seu peso e uma frase que o explica. Os de peso 0 aparecem como «não conta».</li>
+                <li><strong>Evolução semanal</strong> do risco e da contribuição de cada indicador. Os pontos de <em>Intervenções</em> marcam as semanas em que se atuou (acompanhamento, processo ou medida), para ver como mudou o risco depois.</li>
+                <li><strong>Mapa de calor</strong> da sua atividade.</li>
+                <li><strong>Histórico do caso</strong>: numa só linha temporal, os acompanhamentos, a abertura do processo, as medidas com o seu resultado e apreciação, e os alertas descartados ou reativados.</li>
+                <li><strong>Avaliações</strong> (o seu resultado face à média do grupo, peso e estado) e <strong>trabalhos</strong> (prazo e estado).</li>
+            </ol>
+            <p>Na ficha também pode <strong>Descartar alerta</strong> (ver a secção seguinte) e abrir <strong>Ver em todas as disciplinas</strong>.</p>
+            <div class="lat-help-tip">Antes de falar com o estudante, veja <em>Porque tem esta pontuação</em>: dir-lhe-á se o problema é de presença na plataforma, de notas ou de entregas.</div>
+        </div>
+    </details>
+
+    <details class="lat-help-sec" id="ayuda-descartar">
+        <summary><span class="lat-help-num">9</span><span class="lat-help-stitle">Descartar um alerta (falso alarme ou risco justificado)</span></summary>
+        <div class="lat-help-body">
+            <p>Quando sabe que um estudante não precisa de intervenção, clique em <strong>Descartar alerta</strong> na sua ficha (ou use a ação em bloco) e escolha o motivo:</p>
+            <ul>
+                <li><strong>Falso alarme</strong>: o alerta está errado.</li>
+                <li><strong>Baixa médica, rotação, repetente, licença ou outro</strong>: o risco é real, mas tem uma explicação.</li>
+            </ul>
+            <p>Pode indicar uma data <strong>Válido até</strong> (por exemplo, o fim da baixa): depois o alerta volta sozinho. Caso contrário, continua descartado até alguém clicar em <strong>Reativar alerta</strong>.</p>
+            <p>Enquanto está descartado, a pontuação continua a ser calculada e mostrada, mas o estudante <strong>sai</strong> de <em>Precisam de atenção</em>, dos casos sem acompanhamento, dos candidatos a processo, dos avisos de novos vermelhos e dos avisos de revisão.</p>
+            <div class="lat-help-tip">O motivo também <strong>alimenta a validação</strong>: os riscos justificados podem ser excluídos da análise e os falsos alarmes são comparados com o resultado real do estudante.</div>
+        </div>
+    </details>
+
+    <details class="lat-help-sec">
+        <summary><span class="lat-help-num">10</span><span class="lat-help-stitle">Acompanhamento</span></summary>
+        <div class="lat-help-body">
+            <p>Para não perder de vista nenhum caso. Cada registo guarda a data, o autor, uma nota e a pontuação e o nível que o estudante tinha nesse momento.</p>
+            <p class="lat-help-statuses">
+                <span class="lat-status lat-st-none">Sem acompanhamento</span>
+                <span class="lat-status lat-st-pending">Pendente</span>
+                <span class="lat-status lat-st-contacted">Contactado</span>
+                <span class="lat-status lat-st-monitoring">Em acompanhamento</span>
+                <span class="lat-status lat-st-resolved">Resolvido</span>
+            </p>
+            <ul>
+                <li><strong>Estado do acompanhamento</strong>: quantos casos há em cada estado e que parte dos estudantes em risco está coberta.</li>
+                <li><strong>Estudantes em acompanhamento</strong>: último registo, se têm processo (e as suas medidas pendentes) e atalhos. Um estudante com processo aberto conta como atendido mesmo sem acompanhamentos próprios (aparece «Em acompanhamento», pelo processo de risco). Quando o plano de medidas termina com progresso, sugere-se <em>Fechar o caso</em>.</li>
+                <li><strong>Em risco sem nenhum acompanhamento</strong>: a lista de casos que ninguém atendeu ainda. Comece por aqui.</li>
+                <li><strong>Histórico dos casos</strong> da disciplina: acompanhamentos, processos, medidas e alertas descartados, do mais recente para o mais antigo.</li>
+            </ul>
+            <p><strong>Próxima revisão</strong>: ao registar um acompanhamento pode indicar quando quer voltar a rever o caso. O painel <strong>Revisões e medidas pendentes</strong> mostra as revisões dos próximos 7 dias e as medidas do processo que continuam pendentes depois da sua data; as vencidas aparecem a vermelho e, no dia em que vencem, recebe um aviso.</p>
+            <p><strong>Mensagem ao estudante</strong>: ao registar um acompanhamento pode marcar <em>Enviar uma mensagem ao estudante</em>. É enviada pelas mensagens do Moodle, no idioma do estudante (português, espanhol ou inglês), com um modelo que se edita na Configuração. No texto pode usar <code>{name}</code> (nome) e <code>{course}</code> (disciplina).</p>
+            <div class="lat-help-tip"><strong>Acompanhamento e processo andam juntos.</strong> O acompanhamento é o apoio do dia a dia (contactos, acordos, revisões); o processo é o documento formal da faculdade, com o seu plano de medidas. Não é preciso registar o mesmo duas vezes: as medidas do processo aparecem no histórico do caso. Se marcar um caso como <em>Resolvido</em> com medidas ainda pendentes, o plugin avisa.</div>
+            <a class="btn btn-outline-secondary btn-sm" href="{{urls.followup}}">Ir para o Acompanhamento</a>
+        </div>
+    </details>
+
+    <details class="lat-help-sec">
+        <summary><span class="lat-help-num">11</span><span class="lat-help-stitle">Análise por item</span></summary>
+        <div class="lat-help-body">
+            <p>Escolha <strong>qualquer avaliação da pauta</strong> e obterá a tabela por turma com o modelo da faculdade: <em>Inscritos, Presentes, 5, 4, 3, 2, Aprovação e Qualidade</em>.</p>
+            <div class="lat-kpis lat-help-formulas">
+                <div class="lat-kpi"><div class="lat-kpi-label">Qualidade</div><div class="lat-help-formula">(5 + 4) ÷ presentes × 100</div></div>
+                <div class="lat-kpi"><div class="lat-kpi-label">Aprovação / Inscritos</div><div class="lat-help-formula">(5 + 4 + 3) ÷ inscritos × 100</div></div>
+                <div class="lat-kpi"><div class="lat-kpi-label">Aprovação / Presentes</div><div class="lat-help-formula">(5 + 4 + 3) ÷ presentes × 100</div></div>
+            </div>
+            <ul>
+                <li>A nota 3 é a aprovação; os cortes de 4 e 5 (por omissão 75 % e 90 %) mudam-se na Configuração.</li>
+                <li><strong>Números do item</strong>, <strong>destaques</strong> e gráficos de notas por turma, aprovação e qualidade, e distribuição dos resultados.</li>
+                <li>Nos testes: <strong>perguntas mais difíceis e mais fáceis</strong>, com o seu nome no banco de perguntas e o início do enunciado para as encontrar lá. Nos trabalhos: estatísticas de submissão.</li>
+                <li><strong>Lista de estudantes</strong> com o seu resultado, a sua nota e o seu risco atual.</li>
+            </ul>
+            <h5 class="lat-help-h">Análise por pergunta</h5>
+            <p>Por baixo aparece como funcionou <strong>cada pergunta</strong> do exame. Num teste calcula-se sozinho, com as respostas do Moodle (uma tentativa por estudante, segundo o método de avaliação do teste). Nos restantes itens o Moodle só guarda a nota final: clique em <strong>Introduzir notas por pergunta</strong> (pode fazê-lo quem edita a pauta).</p>
+            <ol>
+                <li><strong>Configure o exame</strong>: como se classifica cada pergunta (<em>de 2 a 5</em>, como na Instrução n.º 3, ou <em>com pontos</em>), quantas perguntas tem (3, 5, 7, 10 ou outro número) e, se quiser, o nome ou tema de cada uma.</li>
+                <li><strong>Escolha a turma e ordene</strong> por apelidos ou por nome, como a sua lista em papel: o número da esquerda coincide com o da lista.</li>
+                <li><strong>Preencha a linha de cada estudante</strong>: com a escala de 2 a 5, cada dígito é guardado e o cursor passa sozinho para a pergunta seguinte; ao terminar a linha, para o estudante seguinte. Com pontos, Enter faz o mesmo. As setas para cima e para baixo percorrem a coluna, para corrigir. Também pode colar um bloco copiado de uma folha de cálculo.</li>
+                <li><strong>Não há botão de guardar</strong>: cada nota guarda-se sozinha. Primeiro é copiada no computador; se a página for recarregada, fechada por engano ou a ligação cair, o que estiver pendente é enviado quando voltar. O indicador da direita diz «Tudo guardado».</li>
+            </ol>
+            <p>À direita de cada estudante veem-se a nota da pauta e, com a escala de 2 a 5, a que dá a <strong>tabela de decisões</strong>. Se não coincidirem, a linha fica amarela: quase sempre é um erro de digitação. As combinações que a tabela deixa ao coletivo de professores levam *: o coletivo decide entre essa nota e 2, e qualquer das duas na pauta coincide. Na análise, esses estudantes contam com a nota da pauta.</p>
+            <div class="lat-scroll">
+                <table class="lat-table">
+                    <thead><tr><th>Medida</th><th>O que diz</th><th>Como se lê</th></tr></thead>
+                    <tbody>
+                        <tr><td><strong>Dificuldade (p)</strong></td><td>A média da pergunta sobre o seu intervalo (a nota mais baixa conta como 0 e a mais alta como 1). Mais alta, mais fácil. Não é a % de aprovados.</td><td>Menos de 0,32 muito difícil · 0,32–0,52 algo difícil (é normal haver algumas) · 0,53–0,73 adequada · 0,74–0,86 fácil · acima, muito fácil.</td></tr>
+                        <tr><td><strong>Discriminação (D)</strong></td><td>Quanto melhor responde os 27 % com melhor nota total do que os 27 % com pior nota.</td><td>0,40 ou mais excelente · 0,30–0,39 boa · 0,20–0,29 razoável · 0–0,19 fraca · negativa: respondem melhor os que vão pior.</td></tr>
+                        <tr><td><strong>Correlação (r)</strong></td><td>Se a pergunta vai na mesma direção que o resto do exame.</td><td>0,30 ou mais boa · 0,20–0,29 aceitável · menos de 0,20 baixa.</td></tr>
+                        <tr><td><strong>Fiabilidade (α)</strong></td><td>Se o exame mede de forma coerente. «α sem ela»: como ficaria sem essa pergunta.</td><td>0,90 ou mais excelente · 0,80–0,89 boa · 0,70–0,79 aceitável · 0,60–0,69 questionável · 0,50–0,59 baixa · menos, inaceitável.</td></tr>
+                    </tbody>
+                </table>
+            </div>
+            <p>Cada pergunta traz uma <strong>decisão recomendada</strong> (manter, melhorável, reformular, substituir, rever, rever já; «faltam dados» se não houver estudantes suficientes para a discriminação). O tamanho do exame conta: com menos de 5 perguntas, a fiabilidade não é avaliada com a escala habitual e a D e a r são mostradas sem cor, porque são indicativas; de 5 a 9 perguntas, uma nota explica como o tamanho influencia. Além disso: a média de cada pergunta por turma, os estudantes cuja nota da pauta não coincide com a tabela e os que estão <strong>a um passo da aprovação</strong>. Com menos de 20 estudantes, os resultados são indicativos; com menos de 10 não se calcula a discriminação.</p>
+            <a class="btn btn-outline-secondary btn-sm" href="{{urls.item}}">Ir para a Análise por item</a>
+        </div>
+    </details>
+
+    <details class="lat-help-sec">
+        <summary><span class="lat-help-num">12</span><span class="lat-help-stitle">Processos de risco</span></summary>
+        <div class="lat-help-body">
+            <p>O processo de risco oficial da faculdade, preenchido em grande parte pelo plugin.</p>
+            <ul>
+                <li><strong>Lista de processos</strong>: estudante, turma, risco, faltas, avaliações com reprovação, medidas, pendentes e último acompanhamento.</li>
+                <li><strong>Risco médio ou alto sem processo</strong>: candidatos com uma ligação para o criar. O formulário chega com sugestões.</li>
+                <li><strong>Conteúdo do processo</strong>: dados do estudante; <strong>assiduidade</strong> (horas de falta, injustificadas e repartição por forma de organização do ensino: aula teórica, oficina, aula prática, seminário, educação no trabalho); <strong>avaliação</strong> (total e reprovações, frequentes e parciais); <strong>plano de medidas</strong> com data, resultado, estado e apreciação; observações e assinaturas.</li>
+                <li>Se as faltas ultrapassarem <strong>20 % das horas</strong> da unidade curricular ({{cfg.exp_hours}} h em <span class="lat-help-val">esta disciplina</span>), o processo avisa.</li>
+                <li>Pode ser editado sempre e descarrega-se em <strong>Word editável</strong> ou em <strong>PDF</strong>.</li>
+            </ul>
+            <div class="lat-help-tip">O nome da faculdade é definido pelo administrador do site; o coletivo da unidade curricular, o ano letivo e o total de horas definem-se na Configuração da disciplina.</div>
+            <a class="btn btn-outline-secondary btn-sm" href="{{urls.expedientes}}">Ir para os Processos</a>
+        </div>
+    </details>
+
+    <details class="lat-help-sec">
+        <summary><span class="lat-help-num">13</span><span class="lat-help-stitle">Validação</span></summary>
+        <div class="lat-help-body">
+            <p>Responde à pergunta: <em>o alerta teria avisado a tempo sobre quem ia reprovar?</em> É útil para trabalhos científicos e para ajustar os limiares.</p>
+            <ol>
+                <li>Escolha uma <strong>avaliação já classificada</strong> (um teste, um trabalho ou um item manual como o trabalho de controlo).</li>
+                <li>Escolha uma <strong>data de corte anterior</strong> a essa avaliação (sugere-se uma semana antes).</li>
+                <li>Escolha o <strong>limiar</strong> a partir do qual se considera que houve alerta (por omissão, o de risco médio: {{cfg.amber}}).</li>
+            </ol>
+            <p>O plugin recalcula o risco <strong>como se fosse essa data</strong>, com os dados que existiam então, e compara-o com quem reprovou de facto. Obterá:</p>
+            <ul>
+                <li>a <strong>matriz de confusão</strong>, a <strong>sensibilidade</strong>, a <strong>especificidade</strong>, o <strong>VPP</strong>, o <strong>VPN</strong> e as razões de verosimilhança, com intervalos de confiança de 95 %;</li>
+                <li>a <strong>curva ROC</strong> com a <strong>AUC</strong> e o limiar ótimo (índice de Youden);</li>
+                <li>um <strong>parágrafo pronto para o relatório</strong> e descargas em CSV (para R, SPSS ou Excel) e em Excel.</li>
+            </ul>
+            <p>A caixa <strong>Excluir os riscos justificados</strong> (marcada por omissão) deixa de fora os estudantes com o alerta descartado por baixa médica, rotação, etc. entre a data de corte e a avaliação. Se algum alertado foi marcado como <strong>falso alarme</strong>, indica-se quantos aprovaram realmente.</p>
+            <div class="lat-help-tip lat-help-warn">Com poucos estudantes os intervalos são amplos. Se ajustar os limiares com uma disciplina, valide com <strong>outra</strong>: validar na mesma disciplina dá resultados otimistas.</div>
+            <a class="btn btn-outline-secondary btn-sm" href="{{urls.validation}}">Ir para a Validação</a>
+        </div>
+    </details>
+
+    <details class="lat-help-sec" id="ayuda-diagnostico">
+        <summary><span class="lat-help-num">14</span><span class="lat-help-stitle">Diagnóstico</span></summary>
+        <div class="lat-help-body">
+            <p>Responde à pergunta <em>«porque aparece isto?»</em>. Verifica o que faz o cálculo falhar ou afastar-se da realidade sem que se note:</p>
+            <ul>
+                <li>registo de atividade do Moodle desligado, registos apagados antes de a disciplina acabar ou nenhuma atividade na última semana;</li>
+                <li>tarefa noturna que não é executada;</li>
+                <li>disciplina sem data de fim, que ainda não começou ou já terminou;</li>
+                <li>estudantes sem turma ou em duas, e turmas sem professor tutor (só se na categoria já foi nomeado algum);</li>
+                <li>pauta sem itens manuais (as avaliações presenciais);</li>
+                <li>avaliações sem nota quando as seguintes já têm;</li>
+                <li>avaliações sem nota de aprovação ou com uma diferente de {{cfg.diagpass}} (escala de 0 a {{cfg.diagmax}});</li>
+                <li>escalas diferentes ou que não começam em 0, notas anteriores ao início da disciplina;</li>
+                <li>total da disciplina que não se pode usar para saber quem tem a disciplina reprovada: pauta com um erro de cálculo, por recalcular ou com notas ocultas (com elas, o Moodle não mostra o total ao estudante);</li>
+                <li>trabalhos sem prazo ou de grupo, que não contam;</li>
+                <li>instantâneos ou avisos desativados e horas da unidade curricular por definir.</li>
+            </ul>
+            <p>Cada verificação mostra o seu estado (<span class="lat-pill lat-lv3">Erro</span> <span class="lat-pill lat-lv2">Atenção</span> <span class="lat-pill lat-diag-info">Informação</span> <span class="lat-pill lat-lv1">Correto</span>), os elementos afetados, porque importa e uma ligação para o corrigir. Se uma verificação não se aplica à sua disciplina, clique em <strong>Não voltar a verificar</strong> (ou desative-a em Configuração → Diagnóstico). Quando há problemas importantes, o Resumo mostra um aviso.</p>
+            <a class="btn btn-outline-secondary btn-sm" href="{{urls.diagnostics}}">Ir para o Diagnóstico</a>
+        </div>
+    </details>
+
+    <details class="lat-help-sec" id="ayuda-global">
+        <summary><span class="lat-help-num">15</span><span class="lat-help-stitle">Um estudante em todas as suas disciplinas</span></summary>
+        <div class="lat-help-body">
+            <p>Cada disciplina é analisada em separado, mas um estudante em risco em várias disciplinas precisa de outro olhar. Na ficha clique em <strong>Ver em todas as disciplinas</strong>, ou no seu perfil do Moodle, <em>Alerta precoce em todas as disciplinas</em>. Verá:</p>
+            <ul>
+                <li>o seu nível, pontuação, motivos, notas, trabalhos e acompanhamento <strong>em cada disciplina</strong>. Na coluna <em>Porquê</em>, a etiqueta de cor (por exemplo <span class="lat-pill lat-lv3">Acesso</span>) é uma <strong>regra cumprida</strong> que eleva o nível; a etiqueta cinzenta (por exemplo <span class="lat-pill lat-lv0">Frequência de acesso</span>) é <strong>outro indicador</strong> que soma pontos à pontuação;</li>
+                <li>os <strong>fatores que se repetem</strong> em várias disciplinas (por exemplo, a inatividade, que costuma indicar um problema geral);</li>
+                <li>a <strong>evolução</strong> do risco em cada disciplina e as <strong>últimas ações</strong> de qualquer professor (acompanhamentos, processos, medidas e alertas descartados).</li>
+            </ul>
+            <p>Só contam as <strong>disciplinas em curso</strong>, com o mesmo critério de <em>Minhas disciplinas</em> do Moodle. As disciplinas terminadas (data de fim ultrapassada ou disciplina concluída) aparecem à parte, recolhidas, com o risco com que terminaram, apenas como histórico. As que ainda não começaram não são mostradas. Uma disciplina sem data de fim considera-se sempre em curso, por isso convém dar-lhe uma data de fim (o Diagnóstico avisa).</p>
+            <p>Por baixo está o <strong>histórico</strong> do estudante (as suas disciplinas já fechadas de todos os anos, com o resultado, o risco que teve e o processo) para a direção, o coordenador de ano e o professor tutor; o professor da disciplina só o vê se a administração o ativar.</p>
+            <p>Um professor só vê as disciplinas em que pode usar o Alerta precoce. Os coordenadores e gestores com a permissão <em>Ver os estudantes em todas as suas disciplinas (relatório global)</em> veem todas as disciplinas e, além disso, a lista global de estudantes em risco em <em>Administração do site → Relatórios → Alerta precoce: estudantes em todas as disciplinas</em>. Essa lista mostra, para cada estudante, as disciplinas em que está em risco com a sua pontuação e o seu nível em cada uma, e pode ser <strong>exportada para Excel</strong> com o filtro ou a pesquisa aplicados.</p>
+            <h5>Professor tutor</h5>
+            <p>Se a turma do estudante tem <strong>professor tutor</strong>, a ficha indica-o, e na lista os seus tutorandos levam a marca <span class="lat-pill lat-mine">A sua turma</span> quando o tutor é o próprio. Com o botão <strong>Avisar o professor tutor</strong> da ficha envia-lhe um aviso (se a turma não tem tutor, ao coordenador de ano): chega-lhe como mensagem e fica na história do estudante, que veem o tutor e o coordenador de ano mas não os restantes professores nem o estudante. A ficha mostra o último aviso enviado.</p>
+            <p>A marca <span class="lat-pill lat-lv2">Repete</span> assinala quem já frequentou e reprovou esta disciplina num ciclo anterior (a mesma disciplina reiniciada, outra disciplina com o mesmo código ou com o mesmo nome no mesmo ano). A ficha diz em que ano letivo. É uma informação para o acompanhar desde o início; não muda o seu risco.</p>
+            <p>O professor tutor e o coordenador de ano veem o estudante em todas as suas disciplinas a partir de <em>A minha turma</em> e <em>O meu ano</em>; têm a sua própria ajuda, com os botões de cima se também tiver esse papel.</p>
+        </div>
+    </details>
+
+    <details class="lat-help-sec">
+        <summary><span class="lat-help-num">16</span><span class="lat-help-stitle">Configuração</span></summary>
+        <div class="lat-help-body">
+            <p>Só a veem os professores com permissão de edição. Cada campo tem o seu ícone <strong>?</strong> com a explicação.</p>
+            <div class="lat-scroll">
+                <table class="lat-table">
+                    <thead><tr><th>Secção</th><th>O que se ajusta</th></tr></thead>
+                    <tbody>
+                        <tr><td><strong>Geral</strong></td><td>Ativar ou desativar o plugin na disciplina, instantâneos diários, reinício automático, uso das datas da disciplina e semanas preliminares. O administrador pode ativá-lo por omissão em todo o site ou só em certas categorias (e nas suas subcategorias); o que decidir na sua disciplina tem prioridade.</td></tr>
+                        <tr><td><strong>Indicadores e janela</strong></td><td>Dias da janela recente, dias ativos esperados, mensagens de fórum esperadas, nota mínima de aprovação e percentagem da turma para considerar uma avaliação «realizada».</td></tr>
+                        <tr><td><strong>Pesos</strong></td><td>Importância de cada indicador (0–100; repartem-se de forma proporcional).</td></tr>
+                        <tr><td><strong>Limiares e regras</strong></td><td>Cortes de risco médio e alto, e as três regras de nível mínimo com os seus valores.</td></tr>
+                        <tr><td><strong>Exclusões</strong></td><td>Atividades e avaliações que não devem contar, e quais são avaliações parciais.</td></tr>
+                        <tr><td><strong>Análise por item</strong></td><td>Cortes das notas 4 e 5.</td></tr>
+                        <tr><td><strong>Avisos</strong></td><td>Avisar os professores, enviar mensagem de apoio ao estudante, o texto da mensagem e avisar de revisões e medidas vencidas.</td></tr>
+                        <tr><td><strong>Diagnóstico</strong></td><td>Nota máxima da escala e nota de aprovação da faculdade (5 e 3), e que verificações se fazem nesta disciplina.</td></tr>
+                        <tr><td><strong>Processo</strong></td><td>Coletivo da unidade curricular, ano letivo e total de horas da unidade curricular.</td></tr>
+                    </tbody>
+                </table>
+            </div>
+            <p>No fim estão <strong>Repor os valores por omissão</strong> e <strong>Começar um novo ciclo</strong>.</p>
+            {{#canconfigure}}<a class="btn btn-outline-secondary btn-sm" href="{{urls.settings}}">Ir para a Configuração</a>{{/canconfigure}}
+        </div>
+    </details>
+
+    {{! ===================== Avisos ===================== }}
+    <details class="lat-help-sec" id="ayuda-avisos">
+        <summary><span class="lat-help-num">17</span><span class="lat-help-stitle">Avisos e mensagens</span></summary>
+        <div class="lat-help-body">
+            <p>Todas as noites (às 02:30) o plugin guarda um instantâneo do risco de cada estudante e deteta quem passou a <span class="lat-pill lat-lv3">Alto</span>.</p>
+            <ul>
+                <li><strong>Aviso aos professores</strong> ({{#notifyteachers}}ativado{{/notifyteachers}}{{^notifyteachers}}desativado{{/notifyteachers}} em <span class="lat-help-val">esta disciplina</span>): um resumo com os estudantes que acabam de passar a risco alto e o seu fator principal.</li>
+                <li><strong>Mensagem de apoio automática ao estudante</strong> ({{#notifystudents}}ativada{{/notifystudents}}{{^notifystudents}}desativada{{/notifystudents}} em <span class="lat-help-val">esta disciplina</span>): uma mensagem amável, no seu idioma, a convidá-lo a pôr-se em dia.</li>
+                <li>Os avisos chegam pelas mensagens do Moodle; cada utilizador decide nas suas <em>Preferências de notificação</em> se também os recebe por email.</li>
+                <li><strong>Aviso de revisões e medidas vencidas</strong> ({{#notifyreviews}}ativado{{/notifyreviews}}{{^notifyreviews}}desativado{{/notifyreviews}} em <span class="lat-help-val">esta disciplina</span>): quando chega a data da próxima revisão de um acompanhamento ou vence uma medida do processo, quem a registou recebe um aviso (uma só vez).</li>
+                <li><strong>Avisar o professor tutor</strong> (a partir da ficha do estudante): uma mensagem ao tutor da sua turma ou, se não tiver, ao coordenador de ano.</li>
+                <li>Não se enviam avisos durante as semanas preliminares nem depois do fim da disciplina, nem sobre os estudantes com o alerta descartado.</li>
+            </ul>
+        </div>
+    </details>
+
+    {{! ===================== Exportar ===================== }}
+    <details class="lat-help-sec" id="ayuda-exportar">
+        <summary><span class="lat-help-num">18</span><span class="lat-help-stitle">Exportar para Excel, CSV, Word e PDF</span></summary>
+        <div class="lat-help-body">
+            <p>Quase todos os ecrãs têm um botão <strong>Exportar para Excel</strong>. Os livros incluem gráficos editáveis, filtros, cabeçalhos fixos, cores por nível e ligações para a ficha ou para o processo no Moodle. Se os estudantes têm professor tutor, a lista, a ficha e os processos incluem-no (no processo, o que tinha quando foi aberto).</p>
+            <div class="lat-scroll">
+                <table class="lat-table">
+                    <thead><tr><th>A partir de</th><th>O que contém</th></tr></thead>
+                    <tbody>
+                        <tr><td>Resumo</td><td>Números e parâmetros, prioridades, níveis, indicadores, grupos, atividade, avaliações, evolução e todos os estudantes.</td></tr>
+                        <tr><td>Estudantes</td><td>Tabela completa, matriz de avaliações com fórmulas (média, mediana, máximo, mínimo, reprovações e média ponderada com uma linha de pesos editável) e estado dos trabalhos. Também em CSV.</td></tr>
+                        <tr><td>Ficha do estudante</td><td>Ficha, indicadores face ao grupo, evolução, atividade, avaliações, trabalhos, acompanhamento, processo e regras cumpridas.</td></tr>
+                        <tr><td>Acompanhamento</td><td>Estados, casos e histórico.</td></tr>
+                        <tr><td>Análise por item</td><td>A tabela do modelo da faculdade com fórmulas, gráficos, estatísticas por turma, perguntas ou submissões e lista de estudantes. Se houver análise por pergunta, também as suas medidas e as notas por pergunta de cada estudante.</td></tr>
+                        <tr><td>Processos</td><td>Todos os processos, o plano de medidas com as vencidas, um resumo e os candidatos sem processo. Cada processo, também em Word ou PDF.</td></tr>
+                        <tr><td>Validação</td><td>Parâmetros, pesos, matriz, curva por limiar e dados em CSV (o estudante só é identificado pelo seu número de utilizador).</td></tr>
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </details>
+
+    {{! ===================== Ciclo ===================== }}
+    <details class="lat-help-sec" id="ayuda-ciclo">
+        <summary><span class="lat-help-num">19</span><span class="lat-help-stitle">Começar um novo ciclo</span></summary>
+        <div class="lat-help-body">
+            <p>Quando uma disciplina é reutilizada num novo período, convém começar do zero. Um novo ciclo <strong>apaga os instantâneos, os acompanhamentos, os processos e as medidas</strong> do plugin nessa disciplina. <strong>Não toca</strong> em nenhum dado do Moodle (notas, submissões, registos).</p>
+            <ul>
+                <li><strong>Automático</strong>: ao usar <em>Limpar disciplina</em> do Moodle (retirando inscrições ou notas) ou ao mudar a data de início 30 dias ou mais.</li>
+                <li><strong>Manual</strong>: se o reinício automático estiver desativado, o plugin avisa e o professor clica em <strong>Começar um novo ciclo</strong> na Configuração.</li>
+            </ul>
+            <div class="lat-help-tip lat-help-warn">Antes de começar um novo ciclo, exporte para Excel o que quiser conservar (acompanhamento e processos): o apagamento não se pode desfazer.</div>
+        </div>
+    </details>
+
+    {{! ===================== Permissões ===================== }}
+    <details class="lat-help-sec" id="ayuda-permisos">
+        <summary><span class="lat-help-num">20</span><span class="lat-help-stitle">Permissões, grupos e privacidade</span></summary>
+        <div class="lat-help-body">
+            <ul>
+                <li>O separador <strong>Alerta precoce</strong> só é visto por professores e gestores. Os <strong>estudantes não veem</strong> o separador nem podem abrir as páginas, mesmo que conheçam o endereço.</li>
+                <li>A <strong>Configuração</strong> só está disponível para professores com permissão de edição e gestores.</li>
+                <li>Com <strong>grupos separados</strong>, cada professor vê apenas os estudantes dos seus grupos.</li>
+                <li>Só se analisam os <strong>estudantes ativos</strong> inscritos com o papel de estudante. Cada disciplina é analisada em separado.</li>
+                <li>O plugin cumpre a API de privacidade do Moodle: os dados de um estudante podem ser exportados ou apagados a pedido. Se uma disciplina ou um utilizador for apagado, os seus dados do plugin também são apagados.</li>
+                <li>Se o plugin estiver <strong>desativado</strong> numa disciplina, nada é calculado nem guardado.</li>
+                <li>O <strong>professor tutor</strong> e o <strong>coordenador de ano</strong> veem os seus estudantes em todas as disciplinas com o plugin ativado (nível, motivos, acompanhamento e as avaliações que o estudante já pode ver), sem estarem inscritos; não veem conteúdos nem editam nada da disciplina. Os avisos ao tutor só são vistos pelo tutor, pelo coordenador de ano e pela administração.</li>
+                <li><strong>Registo de consultas</strong>: fica anotado nos registos do Moodle quem abre a ficha de um estudante, quem consulta ou descarrega o seu processo e quem o consulta em todas as disciplinas. Pode ser revisto em <em>Relatórios → Registos</em> da disciplina.</li>
+            </ul>
+        </div>
+    </details>
+
+    {{! ===================== Limites ===================== }}
+    <details class="lat-help-sec" id="ayuda-limites">
+        <summary><span class="lat-help-num">21</span><span class="lat-help-stitle">Limites que convém conhecer</span></summary>
+        <div class="lat-help-body">
+            <ul>
+                <li>A atividade é retirada do <strong>registo padrão do Moodle</strong>. Se o administrador o desativou ou apagou registos antigos, não haverá frequência nem tendência (o plugin avisa e usa o último acesso).</li>
+                <li>O plugin só vê o que acontece <strong>no Moodle</strong>: a presença nas aulas ou uma nota em papel não contam até serem registadas na pauta.</li>
+                <li>Não contam: trabalhos de grupo, trabalhos sem prazo, mudanças de data por grupo e itens calculados (totais e categorias). As prorrogações individuais são tidas em conta.</li>
+                <li>As escalas devem começar em 0, ou a atividade deve ter definida a sua <em>Nota de aprovação</em>.</li>
+                <li>O Moodle mostra no máximo 5 separadores na barra da disciplina; se não vir o <em>Alerta precoce</em>, procure-o em <strong>Mais</strong>.</li>
+            </ul>
+        </div>
+    </details>
+
+    {{! ===================== FAQ ===================== }}
+    <div class="lat-subhead" id="ayuda-faq"><span>Perguntas frequentes</span></div>
+
+    <details class="lat-help-sec lat-help-faq">
+        <summary><span class="lat-help-stitle">Um estudante tem boas notas e aparece em risco médio. Porquê?</span></summary>
+        <div class="lat-help-body"><p>Provavelmente pela sua atividade: há dias que não entra ou entra muito menos do que antes. Abra a sua ficha e veja <em>Porque tem esta pontuação</em> e <em>Porque está em risco</em>. Se a regra de inatividade estiver ativa, {{cfg.inactive_amber}} dias sem entrar bastam para o nível médio.</p></div>
+    </details>
+    <details class="lat-help-sec lat-help-faq">
+        <summary><span class="lat-help-stitle">Algo não bate certo. Por onde começo?</span></summary>
+        <div class="lat-help-body"><p>Abra o <strong>Diagnóstico</strong>: verifica os registos de atividade, as datas, as avaliações sem nota, as notas de aprovação e as escalas, que explicam a maioria dos resultados estranhos.</p></div>
+    </details>
+    <details class="lat-help-sec lat-help-faq">
+        <summary><span class="lat-help-stitle">Um estudante está de baixa médica e continua a aparecer a vermelho.</span></summary>
+        <div class="lat-help-body"><p>Descarte o seu alerta com o motivo <em>Baixa médica</em> e, se a souber, a data de fim. Continuará a ver a sua pontuação, mas não aparecerá entre os casos por atender nem gerará avisos.</p></div>
+    </details>
+    <details class="lat-help-sec lat-help-faq">
+        <summary><span class="lat-help-stitle">Acabei de lançar notas e o risco não muda.</span></summary>
+        <div class="lat-help-body"><p>As notas refletem-se de imediato: assim que são guardadas na pauta, o plugin descarta o cálculo anterior e volta a calcular. Se a pontuação não mudar, confirme na ficha do estudante (secção <em>Avaliações</em>) se essa avaliação conta: pode estar excluída na Configuração, ter peso 0 na pauta ou ainda não ser considerada «realizada» (menos de metade da turma com nota). O <strong>Diagnóstico</strong> também avisa de avaliações sem nota. O botão <strong>Atualizar</strong> recalcula tudo no momento.</p></div>
+    </details>
+    <details class="lat-help-sec lat-help-faq">
+        <summary><span class="lat-help-stitle">Todos aparecem «Sem dados» ou a verde no início da disciplina.</span></summary>
+        <div class="lat-help-body"><p>É normal nas primeiras semanas: ainda não há notas e a regra de inatividade não atua durante as semanas preliminares. À medida que houver avaliações e atividade, o cálculo torna-se mais fiável.</p></div>
+    </details>
+    <details class="lat-help-sec lat-help-faq">
+        <summary><span class="lat-help-stitle">Uma avaliação diagnóstica está a baixar a pontuação de todos.</span></summary>
+        <div class="lat-help-body"><p>Exclua-a em Configuração → <em>Avaliações da pauta que não contam</em> (ou <em>Atividades que não contam</em>, se for uma atividade), ou dê-lhe peso 0 na pauta se os pesos da pauta forem respeitados.</p></div>
+    </details>
+    <details class="lat-help-sec lat-help-faq">
+        <summary><span class="lat-help-stitle">Porque está vazia a evolução do risco?</span></summary>
+        <div class="lat-help-body"><p>Constrói-se com os instantâneos guardados todas as noites. Numa disciplina acabada de ativar ainda não há nenhum; se tiver permissões, pode clicar em <strong>Guardar instantâneo agora</strong> no Resumo. A ficha de cada estudante recalcula a sua evolução para trás.</p></div>
+    </details>
+    <details class="lat-help-sec lat-help-faq">
+        <summary><span class="lat-help-stitle">O estudante fica a saber que está em risco?</span></summary>
+        <div class="lat-help-body"><p>Não vê nada do plugin. Só recebe uma mensagem se o professor a enviar ao registar um acompanhamento, ou se a disciplina tiver ativada a mensagem de apoio automática. Essa mensagem é de incentivo e não menciona pontuações.</p></div>
+    </details>
+    <details class="lat-help-sec lat-help-faq">
+        <summary><span class="lat-help-stitle">Que limiar devo usar?</span></summary>
+        <div class="lat-help-body"><p>Os valores por omissão ({{cfg.amber}} e {{cfg.red}}) são um bom ponto de partida. No fim da disciplina, use o separador <strong>Validação</strong>: o limiar ótimo de Youden indica que corte separou melhor quem aprovou de quem reprovou. Aplique-o na disciplina seguinte.</p></div>
+    </details>
+
+    {{! ===================== Glossário ===================== }}
+    <details class="lat-help-sec" id="ayuda-glosario">
+        <summary><span class="lat-help-num">22</span><span class="lat-help-stitle">Glossário</span></summary>
+        <div class="lat-help-body">
+            <dl class="lat-help-dl">
+                <dt>Instantâneo</dt><dd>Cópia diária da pontuação e do nível de cada estudante. Serve para ver a evolução.</dd>
+                <dt>Janela recente</dt><dd>Os últimos dias ({{cfg.window}} em <span class="lat-help-val">esta disciplina</span>) em que se mede a atividade.</dd>
+                <dt>Avaliação realizada</dt><dd>A que já tem nota de pelo menos {{cfg.appliedpct}} % da turma do estudante (ou da disciplina, se não tiver turma).</dd>
+                <dt>Nível forçado</dt><dd>Nível elevado por uma regra mesmo que a pontuação seja menor.</dd>
+                <dt>Sensibilidade</dt><dd>Dos que reprovaram, que parte tinha sido alertada.</dd>
+                <dt>Especificidade</dt><dd>Dos que aprovaram, que parte não tinha sido alertada.</dd>
+                <dt>VPP (valor preditivo positivo)</dt><dd>Dos alertados, que parte reprovou.</dd>
+                <dt>VPN (valor preditivo negativo)</dt><dd>Dos não alertados, que parte aprovou.</dd>
+                <dt>Curva ROC e AUC</dt><dd>A curva mostra a sensibilidade face a 1 − especificidade em todos os limiares; a AUC (de 0,5 a 1) resume a capacidade de discriminar: 0,5 é o acaso; acima de 0,8, boa.</dd>
+                <dt>Índice de Youden</dt><dd>Sensibilidade + especificidade − 1. O limiar com o maior valor é o «ótimo».</dd>
+            </dl>
+        </div>
+    </details>
+</div>
+
+{{> local_alertatemprana/help_js}}

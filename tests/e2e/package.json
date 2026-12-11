@@ -1,0 +1,13 @@
+{
+  "name": "alertatemprana-e2e",
+  "private": true,
+  "description": "Pruebas de navegador de Alerta temprana (Moodle de pruebas con los datos de tests/e2e/datos).",
+  "type": "commonjs",
+  "scripts": {
+    "test": "node todas.js"
+  },
+  "dependencies": {
+    "axe-core": "^4.10.0",
+    "puppeteer-core": "^25.19.0"
+  }
+}

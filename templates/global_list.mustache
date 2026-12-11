@@ -1,0 +1,241 @@
+{{!
+    @template local_alertatemprana/global_list
+
+    Alerta temprana: lista global de estudiantes en riesgo en todos los cursos.
+
+    Context variables required for this template:
+    * rows, hasrows, total, q, chips, action, xlsxurl, pdfurl, paging, filter, brigadegroups, hasbrigades, brigadelabel,
+      clearurl, panorama
+
+    Example context (json):
+    {"action": "https://example.com/local/alertatemprana/global.php"}
+}}
+<div class="lat-wrap">
+    <header class="lat-head">
+        <div>
+            <h3 class="lat-title">{{#str}}global_title, local_alertatemprana{{/str}} {{{help.global_list}}}</h3>
+            <p class="lat-lead mb-0">{{#str}}global_intro, local_alertatemprana{{/str}}</p>
+        </div>
+        <div class="lat-head-actions">
+            <a class="btn btn-outline-secondary btn-sm" href="{{xlsxurl}}">{{#pix}}f/spreadsheet, core{{/pix}} {{#str}}export_xlsx, local_alertatemprana{{/str}}</a>
+            {{#pdfurl}}<a class="btn btn-outline-secondary btn-sm" href="{{pdfurl}}">{{#pix}}f/pdf, core{{/pix}} {{#str}}site_pdf, local_alertatemprana{{/str}}</a>{{/pdfurl}}
+        </div>
+    </header>
+
+    {{#panorama}}
+    <details class="lat-panel lat-panorama"{{#open}} open{{/open}}>
+        <summary><h4 class="d-inline">{{#str}}site_pan_title, local_alertatemprana{{/str}}</h4></summary>
+        <div class="lat-summary-help">{{{help.site_panorama}}}</div>
+        {{#pending}}<p class="lat-muted mt-2 mb-0">{{#str}}site_pending, local_alertatemprana{{/str}}</p>{{/pending}}
+        {{^pending}}
+        <p class="lat-muted mt-2">{{asof}}{{#analyzed}} · {{analyzed}}{{/analyzed}}</p>
+        {{#haskpis}}
+        <div class="lat-kpis lat-site-kpis">
+            {{#kpis}}<div class="lat-kpi {{class}}"><div class="lat-kpi-value">{{value}}</div><div class="lat-kpi-label">{{label}}</div>{{#note}}<div class="lat-kpi-note">{{note}}</div>{{/note}}</div>{{/kpis}}
+        </div>
+        {{/haskpis}}
+        {{#hasnoevals}}
+        <div class="lat-noevals" role="note">
+            <strong>{{#str}}site_noevals, local_alertatemprana{{/str}}:</strong>
+            <ul class="lat-noevals-list">
+                {{#noevals}}<li><a href="{{url}}" title="{{name}}">{{short}}</a>{{#year}} <span class="lat-muted">· {{year}}</span>{{/year}}</li>{{/noevals}}
+            </ul>
+            <span class="lat-muted">{{#str}}site_noevals_desc, local_alertatemprana{{/str}}</span>
+        </div>
+        {{/hasnoevals}}
+        <div class="lat-pan-grid lat-site-grid">
+            {{#hasyears}}
+            <div class="lat-pan-cell lat-pan-wide">
+                <div class="lat-pan-headrow">
+                    <div>
+                        <h5>{{#str}}site_years, local_alertatemprana{{/str}}</h5>
+                        <p class="lat-muted">{{#str}}site_years_desc, local_alertatemprana{{/str}}</p>
+                    </div>
+                    {{> local_alertatemprana/risk_legend }}
+                </div>
+                <div class="lat-scroll">
+                    <table class="lat-table lat-site-table{{#showfailed}} lat-site-years-fail{{/showfailed}}">
+                        <thead><tr>
+                            <th scope="col">{{#str}}site_col_year, local_alertatemprana{{/str}} <span class="lat-muted">· {{#str}}guide_role_coordinator, local_alertatemprana{{/str}}</span></th>
+                            <th scope="col" class="lat-num">{{#str}}students{{/str}}</th>
+                            <th scope="col" class="lat-bar-col">{{#str}}site_col_risk, local_alertatemprana{{/str}}</th>
+                            <th scope="col" class="lat-num" title="{{#str}}pan_col_unattended_title, local_alertatemprana, {{highdays}}{{/str}}">{{#str}}pan_col_unattended, local_alertatemprana{{/str}}</th>
+                            {{#showfailed}}<th scope="col" class="lat-num">{{#str}}site_col_failing, local_alertatemprana{{/str}}</th><th scope="col" class="lat-num">{{#str}}site_col_failed, local_alertatemprana{{/str}}</th>{{/showfailed}}
+                            <th scope="col" class="lat-num">{{#str}}site_col_noguide, local_alertatemprana{{/str}}</th>
+                            <th scope="col"><span class="visually-hidden">{{#str}}actions, local_alertatemprana{{/str}}</span></th>
+                        </tr></thead>
+                        <tbody>
+                            {{#years}}
+                            <tr{{#riskiest}} class="lat-row-riskiest"{{/riskiest}}>
+                                <th scope="row"><a href="{{yearurl}}" title="{{yeartitle}}">{{name}}</a><div class="lat-year-coord">{{#nocoordinator}}<span class="lat-urgent">{{#str}}site_nocoordinator, local_alertatemprana{{/str}}</span>{{/nocoordinator}}{{^nocoordinator}}{{coordinator}}{{/nocoordinator}}</div></th>
+                                <td class="lat-num">{{students}}</td>
+                                <td class="lat-bar-col">{{> local_alertatemprana/risk_bar }}</td>
+                                <td class="lat-num">{{#unattendedurl}}<a class="lat-gfail-red" href="{{unattendedurl}}" title="{{unattendedtitle}}">{{unattended}}</a>{{/unattendedurl}}{{^unattendedurl}}<span class="lat-muted">{{unattended}}</span>{{/unattendedurl}}</td>
+                                {{#showfailed}}
+                                {{#hasfailed}}
+                                <td class="lat-num lat-yearfail">{{#failing}}<a class="lat-gfail-red" href="{{failingurl}}" title="{{#str}}site_failing_title, local_alertatemprana, {{name}}{{/str}}">{{failing}}</a> <span class="lat-muted">({{failingpct}} %)</span>{{/failing}}{{^failing}}<span class="lat-muted">0</span>{{/failing}}{{#failing2}}<div class="lat-muted small">{{#str}}site_failing2, local_alertatemprana, {{failing2}}{{/str}}</div>{{/failing2}}</td>
+                                <td class="lat-num lat-yearfail">{{#failed}}<a href="{{failedurl}}" title="{{#str}}site_failed_title, local_alertatemprana, {{name}}{{/str}}">{{failed}}</a> <span class="lat-muted">({{failedpct}} %)</span>{{/failed}}{{^failed}}<span class="lat-muted">0</span>{{/failed}}</td>
+                                {{/hasfailed}}
+                                {{^hasfailed}}<td class="lat-num lat-muted">—</td><td class="lat-num lat-muted">—</td>{{/hasfailed}}
+                                {{/showfailed}}
+                                <td class="lat-num">{{#hasnoguide}}<span class="lat-urgent">{{noguide}} / {{brigades}}</span>{{/hasnoguide}}{{^hasnoguide}}<span class="lat-muted">0 / {{brigades}}</span>{{/hasnoguide}}</td>
+                                <td class="lat-row-go"><a href="{{yearurl}}" title="{{yeartitle}}" aria-label="{{yeartitle}}">{{#pix}}t/right, core{{/pix}}</a></td>
+                            </tr>
+                            {{/years}}
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+            {{/hasyears}}
+            <div class="lat-pan-cell">
+                <h5>{{#str}}site_subjects, local_alertatemprana{{/str}}</h5>
+                <p class="lat-muted">{{#str}}site_subjects_short, local_alertatemprana{{/str}}</p>
+                {{#hassubjects}}
+                <div class="lat-scroll">
+                    <table class="lat-table lat-site-table lat-site-list">
+                        <thead><tr>
+                            <th scope="col">{{#str}}global_col_course, local_alertatemprana{{/str}}</th>
+                            <th scope="col" class="lat-num">{{#str}}students{{/str}}</th>
+                            <th scope="col" class="lat-bar-col">{{#str}}site_col_risk, local_alertatemprana{{/str}}</th>
+                        </tr></thead>
+                        <tbody>
+                            {{#subjects}}
+                            <tr>
+                                <th scope="row"><a href="{{url}}" title="{{name}}">{{short}}</a>{{#year}} <span class="lat-muted">· {{year}}</span>{{/year}}</th>
+                                <td class="lat-num">{{students}}</td>
+                                <td class="lat-bar-col">{{> local_alertatemprana/risk_bar }}</td>
+                            </tr>
+                            {{/subjects}}
+                        </tbody>
+                    </table>
+                </div>
+                {{/hassubjects}}
+                {{^hassubjects}}<p class="lat-muted">{{#str}}pan_nodata, local_alertatemprana{{/str}}</p>{{/hassubjects}}
+            </div>
+            {{#showfailed}}
+            <div class="lat-pan-cell">
+                <h5>{{#str}}site_failsubjects, local_alertatemprana{{/str}}</h5>
+                <p class="lat-muted">{{#str}}site_failsubjects_short, local_alertatemprana{{/str}}</p>
+                {{#hasfailsubjects}}
+                <div class="lat-scroll">
+                    <table class="lat-table lat-site-table lat-site-list lat-sitefail-table">
+                        <thead><tr>
+                            <th scope="col">{{#str}}global_col_course, local_alertatemprana{{/str}}</th>
+                            <th scope="col" class="lat-num">{{#str}}students{{/str}}</th>
+                            <th scope="col" class="lat-num">{{#str}}pan_fail_failing, local_alertatemprana{{/str}}</th>
+                            <th scope="col" class="lat-num">{{#str}}pan_fail_withfailed, local_alertatemprana{{/str}}</th>
+                            <th scope="col" class="lat-num">{{#str}}pan_fail_three, local_alertatemprana{{/str}}</th>
+                        </tr></thead>
+                        <tbody>
+                            {{#failsubjects}}
+                            <tr>
+                                <th scope="row"><a href="{{url}}" title="{{name}}">{{short}}</a>{{#year}} <span class="lat-muted">· {{year}}</span>{{/year}}</th>
+                                <td class="lat-num">{{students}}</td>
+                                <td class="lat-num">{{#failing}}<strong class="lat-gfail-red">{{failing}}</strong> <span class="lat-muted">({{failingpct}} %)</span>{{/failing}}{{^failing}}<span class="lat-muted">0</span>{{/failing}}</td>
+                                <td class="lat-num">{{#withfailed}}{{withfailed}} <span class="lat-muted">({{withfailedpct}} %)</span>{{/withfailed}}{{^withfailed}}<span class="lat-muted">0</span>{{/withfailed}}</td>
+                                <td class="lat-num">{{#failed3}}{{failed3}}{{/failed3}}{{^failed3}}<span class="lat-muted">0</span>{{/failed3}}</td>
+                            </tr>
+                            {{/failsubjects}}
+                        </tbody>
+                    </table>
+                </div>
+                {{/hasfailsubjects}}
+                {{^hasfailsubjects}}<p class="lat-muted">{{#str}}pan_nodata, local_alertatemprana{{/str}}</p>{{/hasfailsubjects}}
+                {{#failstudents}}<p class="mt-2 mb-0"><a href="{{failstudentsurl}}">{{#str}}site_failstudents, local_alertatemprana, {{failstudents}}{{/str}}</a></p>{{/failstudents}}
+            </div>
+            {{/showfailed}}
+            <p class="lat-pan-wide lat-muted small mb-0 lat-pan-foot">{{minnote}}</p>
+            <div class="lat-pan-cell">
+                <h5>{{#str}}pan_evolution, local_alertatemprana{{/str}}</h5>
+                <p class="lat-muted">{{#str}}site_evolution_desc, local_alertatemprana{{/str}}</p>
+                {{{evolution}}}
+                {{#noevolution}}<p class="lat-pan-empty">{{#str}}pan_noevolution, local_alertatemprana{{/str}}</p>{{/noevolution}}
+            </div>
+            {{#showfailed}}
+            <div class="lat-pan-cell">
+                <h5>{{#str}}site_failevolution, local_alertatemprana{{/str}}</h5>
+                <p class="lat-muted">{{#str}}site_failevolution_desc, local_alertatemprana{{/str}}</p>
+                {{{failevolution}}}
+                {{#nofailevolution}}<p class="lat-pan-empty">{{#str}}site_failevolution_none, local_alertatemprana{{/str}}</p>{{/nofailevolution}}
+            </div>
+            {{/showfailed}}
+        </div>
+        {{/pending}}
+    </details>
+    {{/panorama}}
+
+    <div class="lat-toolbar" id="lat-glist">
+        <nav class="lat-chips" aria-label="{{#str}}filter_level, local_alertatemprana{{/str}}">
+            {{#chips}}<a class="lat-chip {{class}} {{#active}}is-active{{/active}}" href="{{url}}">{{label}}</a>{{/chips}}
+        </nav>
+        <form method="get" action="{{action}}" class="lat-filter">
+            {{#hidden}}<input type="hidden" name="{{name}}" value="{{value}}">{{/hidden}}
+            <input type="hidden" name="filter" value="{{filter}}">
+            {{#hasbrigades}}
+            <label class="visually-hidden" for="lat-gb">{{#str}}global_brigade, local_alertatemprana{{/str}}</label>
+            <select id="lat-gb" name="brigade" class="form-select form-select-sm">
+                <option value="">{{#str}}global_brigade_all, local_alertatemprana{{/str}}</option>
+                {{#brigadegroups}}
+                <optgroup label="{{label}}">
+                    {{#options}}<option value="{{value}}"{{#selected}} selected{{/selected}}>{{label}}</option>{{/options}}
+                </optgroup>
+                {{/brigadegroups}}
+            </select>
+            {{/hasbrigades}}
+            <label class="visually-hidden" for="lat-gq">{{#str}}search{{/str}}</label>
+            <input id="lat-gq" type="search" name="q" value="{{q}}" class="form-control form-control-sm" placeholder="{{#str}}global_search, local_alertatemprana{{/str}}">
+            <button type="submit" class="btn btn-secondary btn-sm">{{#str}}search{{/str}}</button>
+        </form>
+    </div>
+    <p class="lat-muted">{{#str}}global_count, local_alertatemprana, {{total}}{{/str}}{{#brigadelabel}} · {{#str}}global_brigade_in, local_alertatemprana, {{brigadelabel}}{{/str}} · <a href="{{clearurl}}">{{#str}}clearfilter, local_alertatemprana{{/str}}</a>{{/brigadelabel}}</p>
+
+    {{#hasrows}}
+    <div class="lat-scroll">
+        <table class="lat-table">
+            <thead><tr>
+                <th scope="col">{{#str}}col_student, local_alertatemprana{{/str}}</th>
+                <th scope="col">{{#str}}global_col_courses, local_alertatemprana{{/str}}</th>
+                <th scope="col">{{#str}}global_col_risk, local_alertatemprana{{/str}}</th>
+                <th scope="col">{{#str}}global_col_max, local_alertatemprana{{/str}}</th>
+                <th scope="col">{{#str}}global_col_avg, local_alertatemprana{{/str}}</th>
+                <th scope="col"><span class="visually-hidden">{{#str}}actions, local_alertatemprana{{/str}}</span></th>
+            </tr></thead>
+            <tbody>
+            {{#rows}}
+            <tr>
+                <td><div class="lat-person">{{{picture}}}<div><a class="lat-case-name" href="{{url}}">{{name}}</a>{{#idnumber}}<div class="lat-muted">{{idnumber}}</div>{{/idnumber}}</div></div></td>
+                <td>{{courses}}</td>
+                <td>
+                    {{#riskcourses}}
+                    <div class="lat-gcourse"><span class="lat-pill {{class}}" title="{{level}}">{{score}}</span> <a href="{{url}}" title="{{fullname}}">{{shortname}}</a> <span class="lat-muted">· {{level}}</span></div>
+                    {{/riskcourses}}
+                    {{^hasriskcourses}}<span class="lat-muted">—</span>{{/hasriskcourses}}
+                    {{#hashistory}}<div class="lat-gcourse"><a class="lat-pill lat-lv2 lat-histpill" href="{{url}}#lat-history" title="{{historytext}}">{{#str}}hist_ante, local_alertatemprana{{/str}}</a><span class="visually-hidden"> {{historytext}}</span></div>{{/hashistory}}
+                    {{#hasfailing}}<div class="lat-gcourse lat-gfailing"><span class="lat-muted">{{#str}}global_failing_label, local_alertatemprana{{/str}}</span> {{#failingcourses}}<a class="lat-gtotal" href="{{url}}" title="{{fullname}}">{{shortname}}</a> {{/failingcourses}}</div>{{/hasfailing}}
+                </td>
+                <td><span class="lat-pill {{maxclass}}">{{maxscore}}</span></td>
+                <td>{{avgscore}}</td>
+                <td class="lat-row-actions"><a class="btn btn-outline-secondary btn-sm" href="{{url}}">{{#str}}detail, local_alertatemprana{{/str}}</a></td>
+            </tr>
+            {{/rows}}
+            </tbody>
+        </table>
+    </div>
+    {{{paging}}}
+    {{/hasrows}}
+    {{^hasrows}}<div class="lat-empty"><p class="lat-lead mb-0">{{#str}}global_none, local_alertatemprana{{/str}}</p></div>{{/hasrows}}
+    <p class="lat-muted">{{#str}}global_note, local_alertatemprana{{/str}}</p>
+</div>
+{{#hasbrigades}}
+{{#js}}
+(function() {
+    // Elegir un año o una brigada aplica el filtro sin pulsar «Buscar».
+    var select = document.getElementById('lat-gb');
+    if (select) {
+        select.addEventListener('change', function() {
+            select.form.submit();
+        });
+    }
+})();
+{{/js}}
+{{/hasbrigades}}

@@ -1,0 +1,172 @@
+{{!
+    @template local_alertatemprana/help_guide_en
+
+    Early warning: help for the class tutor and the year coordinator (English).
+
+    Context variables required for this template:
+    * back, roles, hasroles, grace, gradeslevels, gradesfailed, gradesall, digest, iscoordinator, huburl, prefsurl
+
+    Example context (json):
+    {"grace": 15, "gradesfailed": true, "digest": true, "iscoordinator": true, "huburl": "https://example.com/local/alertatemprana/mybrigades.php", "prefsurl": "https://example.com/message/notificationpreferences.php"}
+}}
+<div class="lat-wrap lat-help" id="lat-help">
+    {{> local_alertatemprana/back_link}}
+    {{> local_alertatemprana/help_roles}}
+    <header class="lat-head">
+        <div>
+            <h3 class="lat-title">Help for the class tutor and the year coordinator</h3>
+            <p class="lat-lead mb-0">What you see in <em>My brigade</em> or <em>My year</em>, how to read each figure, notices and notes, the reports and the weekly summary.</p>
+        </div>
+        <div class="lat-head-actions">
+            <a class="btn btn-outline-secondary btn-sm" href="{{huburl}}">Go to my students</a>
+            <button type="button" class="btn btn-outline-secondary btn-sm" data-lat-help="expand">Expand all</button>
+            <button type="button" class="btn btn-outline-secondary btn-sm" data-lat-help="collapse">Collapse all</button>
+        </div>
+    </header>
+
+    <div class="lat-help-search">
+        <label for="lat-help-q" class="visually-hidden">Search the help</label>
+        <input type="search" id="lat-help-q" class="form-control" placeholder="Search the help (for example: notice, report, no follow-up, chart)…" autocomplete="off">
+        <p class="lat-muted mb-0 mt-1" id="lat-help-noresults" hidden>No section contains that text.</p>
+    </div>
+
+    <nav class="lat-chips lat-help-toc" aria-label="Help contents">
+        <a class="lat-chip" href="#guia-papel">Your role</a>
+        <a class="lat-chip" href="#guia-pantalla">My brigade and My year</a>
+        <a class="lat-chip" href="#guia-riesgo">How it is calculated</a>
+        <a class="lat-chip" href="#guia-estudiante">One student</a>
+        <a class="lat-chip" href="#guia-avisos">Notices and notes</a>
+        <a class="lat-chip" href="#guia-informes">Reports</a>
+        <a class="lat-chip" href="#guia-resumen">Weekly summary</a>
+        <a class="lat-chip" href="#guia-jefe">Year coordinator</a>
+        <a class="lat-chip" href="#guia-periodo">Period and privacy</a>
+    </nav>
+
+    <details class="lat-help-sec" id="guia-papel" open>
+        <summary><span class="lat-help-num">1</span><span class="lat-help-stitle">Your role</span></summary>
+        <div class="lat-help-body">
+            <p>The <strong>class tutor</strong> supports one brigade (a cohort of their year) and the <strong>year coordinator</strong> supports every brigade of their year. Early warning shows you your students in <strong>all their subjects</strong> with the plugin enabled, even if you are not enrolled in them: there is no need to request access to each course.</p>
+            <ul>
+                <li>You get in from Moodle's top bar: <strong>My brigade</strong> (tutor) or <strong>My year</strong> (year coordinator). If you have several roles you will see a single entry with one tab per role.</li>
+                <li>The data are the same ones the teachers of each subject see: you do not calculate anything, you gather what happens in all of them.</li>
+                <li>Your job is to look at the whole student: whether they are doing badly in several subjects, whether someone is attending to them and whether you need to talk to them or their family.</li>
+            </ul>
+            <div class="lat-help-tip">Help on how each subject works (detailed calculation, course list, follow-up, risk file) is in the <em>Early warning → Help</em> tab of any course where you are a teacher.</div>
+        </div>
+    </details>
+
+    <details class="lat-help-sec" id="guia-pantalla" open>
+        <summary><span class="lat-help-num">2</span><span class="lat-help-stitle">My brigade and My year</span></summary>
+        <div class="lat-help-body">
+            <p>At the top are the <strong>figures</strong> of the brigade or the year; below, the <strong>overview</strong> and one row per student, highest risk first. <strong>Click a figure</strong> and the list shows exactly those students: for example, «Failing a subject».</p>
+            <dl class="lat-help-dl">
+                <dt>High risk / Medium risk</dt><dd>Students whose highest level, among all their running subjects, is high or medium.</dd>
+                <dt>With risk file</dt><dd>They have an open risk file in some subject.</dd>
+                {{^gradeslevels}}<dt>Failing a subject</dt><dd>In some subject, the gradebook <strong>course total</strong> is below the pass mark. It is the total the student sees: the weighted grade of what has been graded so far, so it is the best estimate of the final grade while the course is running. The total's «grade to pass» is used or, if it has none, the pass percentage set in the subject. It counts from 2 graded assessments (with one, the total is that assessment) and only if the student can already see the total as it is stored: it does not count if they have hidden grades in that subject (the overview says «No total») or if the gradebook is pending recalculation («Pending»: Moodle recalculates it when the gradebook is opened and Early warning does so every night) or has a calculation error («Gradebook error»: the teacher sees it in the course diagnostics). If the teacher entered the final grade by hand, it says «Final grade».</dd>
+                <dt>With failed assessments</dt><dd>They have a failed assessment they can already see in their gradebook.</dd>{{/gradeslevels}}
+                <dt>With overdue measures</dt><dd>A measure in a risk file's plan passed its date without a result.</dd>
+                <dt>With a history</dt><dd>Their <strong>history</strong> contains failed subjects{{#gradeslevels}} (on this site the tutor does not see grades: only risk files count){{/gradeslevels}} or risk files from courses already closed, this year or previous years. The mark leads to the history in the student view. It is for information only: it does not change the risk.</dd>
+                <dt>High risk, no follow-up</dt><dd>They have been <strong>in high risk for at least 7 days in a row</strong> in a subject and their teacher has not recorded any follow-up (or opened a risk file) since that high risk began. The list says so under the risk level: «No follow-up (7+ days): MET-2026» (hovering shows the days at high risk in each subject). It is the first thing to look at. Medium risk does not count, because it means «worth watching», and neither does a student who has just entered high risk: their teacher has not had time yet. A follow-up from before that high risk does not count. If the subject does not keep daily snapshots, high risk without any follow-up counts.</dd>
+                <dt>Courses at risk</dt><dd>The subjects at medium or high risk, with their score (0 to 100; higher means more risk).</dd>
+                <dt>Failed</dt><dd>{{#gradeslevels}}Not shown on this site: only the level.{{/gradeslevels}}{{^gradeslevels}}What is failed in each subject: next to its name, in a box, the number of failed assessments, and in red, <span class="lat-gtotal">45 %</span>, the course total, when the course total is below the pass mark. «Show the assessments» says which ones. Click the «Failed» heading to sort from most to least; click again to go back to sorting by risk.{{/gradeslevels}}</dd>
+                <dt>Case</dt><dd>Status of their teachers' last follow-up (pending, contacted, monitoring, resolved), risk files, pending and overdue measures, and recent notices sent to you.</dd>
+            </dl>
+            <p><strong>Searching and filtering the list:</strong> above the list there is a search by name; capitals and accents do not matter («perez» finds «Pérez») and you can type several words in any order. You can also filter by <strong>subject</strong> and by <strong>situation</strong> (high or medium risk, failed subjects, failed assessments, 3 or more, no follow-up, with risk file, overdue measures) and, in <em>My year</em>, by <strong>brigade</strong>, and combine them all: for example, brigade 21, Biostatistics and «With 3 or more failed assessments». With a subject chosen, the list is that subject's: risk, courses at risk, follow-up, what is failed and the situations of the filter refer only to it (if the student is worse in another one, it is shown underneath, for example «High risk in PC»). Clicking a brigade name in the overview table shows only that brigade in the list. Filters only change the list: the figures at the top, the overview and the reports remain those of the whole year or brigade. Filters are remembered when you open a student and come back.</p>
+            <p><strong>Print list</strong> prints the list as filtered, on a compact sheet (student, brigade, risk and what is failed with its assessments): useful for taking to a meeting or saving as PDF from the browser.</p>
+            <p>The <span class="lat-pill lat-lv2">1 recent notice</span> mark shows that a teacher notified you about that student in the last two weeks: click it to read it.</p>
+            <p>The <strong>overview</strong> (it can be collapsed) answers questions the list does not:</p>
+            <ul>
+                <li><strong>By subject:</strong> one row per subject with a bar showing the percentage of students at high and medium risk (the total on the right). If one subject concentrates the risk, the problem may lie more in the subject than in the students: it is worth talking to its teacher. Subjects with very few students from the brigade or year (for example, someone repeating one from another year) do not show the percentage, because it is misleading; the reports include them all.{{^gradeslevels}} In the same row, how many students have failed assessments, how many 3 or more and how many a failed course total, and the assessment failed most («Practical class 2: 11 of 32»). If a single assessment fails many students, it is worth discussing with its teacher. Click a figure to see those students in the list, from most to fewest failed.{{/gradeslevels}}</li>
+                <li><strong>Risk by brigade</strong> (year coordinator only): as a percentage, because brigades are not the same size, with their tutor, how many are at high risk without follow-up and with a risk file. It shows where more help is needed, not how to rate tutors.</li>
+                <li><strong>Trend over the last 12 weeks:</strong> how many students were at high and medium risk each week, according to the daily snapshots. It shows whether what is being done works. Dismissed alerts are not discounted here.</li>
+            </ul>
+        </div>
+    </details>
+
+    <details class="lat-help-sec" id="guia-riesgo">
+        <summary><span class="lat-help-num">3</span><span class="lat-help-stitle">How the risk is calculated (summary)</span></summary>
+        <div class="lat-help-body">
+            <p>Every night each subject calculates a <strong>risk score</strong> from 0 to 100 for each student from what Moodle records: recent access and activity, trend, grades, failed or missing assessments, assignments and forums. With that score and a few rules (for example, many days without logging in) each student ends up <span class="lat-pill lat-lv1">Low</span>, <span class="lat-pill lat-lv2">Medium</span> or <span class="lat-pill lat-lv3">High</span>.</p>
+            <p>Thresholds and weights are set by the teacher of each subject; that is why the same score can be medium in one and high in another. On your screen the student's level is the <strong>highest</strong> among their running subjects. Finished courses and courses not started yet do not count.</p>
+            <p>The level is an <strong>alert to look at</strong>, not a diagnosis: a student on medical leave or on rotation may show as at risk. That is why teachers can <strong>dismiss an alert</strong> with its reason: that subject stops counting as risk and as «no follow-up» on your screen, and the <em>Case</em> column shows «Alert dismissed in …» with the reason.</p>
+        </div>
+    </details>
+
+    <details class="lat-help-sec" id="guia-estudiante">
+        <summary><span class="lat-help-num">4</span><span class="lat-help-stitle">A student in all their subjects</span></summary>
+        <div class="lat-help-body">
+            <p>Clicking <strong>View detail</strong> opens the student in all their subjects:</p>
+            <ul>
+                <li>their level, score, reasons and follow-up <strong>in each subject</strong>, and the factors that repeat (for example, inactivity in all of them usually points to a general problem, not one of a single subject);</li>
+                {{^gradeslevels}}<li>the <strong>{{#gradesall}}graded{{/gradesall}}{{^gradesall}}failed{{/gradesall}} assessments</strong> of each subject: name, gradebook category, grade, grade to pass and date. Only those the student can already see in their gradebook appear: an assessment or grade hidden by the teacher is not shown;</li>{{/gradeslevels}}
+                <li>the risk trend and their teachers' latest actions (follow-ups, risk files, measures and dismissed alerts);</li>
+                <li>the class tutor's <strong>notices and notes</strong> (next section).</li>
+            </ul>
+            <p>You do not see course content or the full gradebook, and you cannot edit follow-ups or risk files: those belong to each teacher.</p>
+        </div>
+    </details>
+
+    <details class="lat-help-sec" id="guia-avisos">
+        <summary><span class="lat-help-num">5</span><span class="lat-help-stitle">Notices and notes</span></summary>
+        <div class="lat-help-body">
+            <ul>
+                <li><strong>Notices from teachers:</strong> from their subject, a teacher can click <em>Notify the tutor</em>. You receive a Moodle message with the text and the link to the student, and the notice stays in the history. If the brigade has no tutor, the notice goes to the year coordinator.</li>
+                <li><strong>Notes:</strong> in the student's <em>Support notices and notes</em> section you can write what you did or learnt (for example: «I talked to her: a relative is ill; she will come to Thursday's tutorials»). During the <strong>first 24 hours</strong> you can correct or delete your note; after that it is fixed. Notices cannot be corrected, because they have already been sent.</li>
+                <li><strong>Who sees them:</strong> the tutor (including whoever replaces them, because the history follows the student), the year coordinator, the management and the administration. Other teachers and the student do <strong>not</strong> see them. Even so, write only what is needed to help.</li>
+                <li><strong>Who writes:</strong> the student's tutor and year coordinator. The management reads them, but only writes if the administration gives it the <em>Write support notes on any student</em> permission.</li>
+                <li><strong>Not to be confused with follow-up:</strong> the note a teacher writes when clicking <em>Record follow-up</em> is the record of the case in their subject. You see it too, under <em>Latest actions</em> on the student page.</li>
+            </ul>
+        </div>
+    </details>
+
+    <details class="lat-help-sec" id="guia-informes">
+        <summary><span class="lat-help-num">6</span><span class="lat-help-stitle">Excel and PDF reports</span></summary>
+        <div class="lat-help-body">
+            <p>With the <strong>Excel</strong> and <strong>PDF</strong> buttons on your tab you download the report with the data at that moment (the date is printed on it):</p>
+            <ul>
+                <li><strong>Brigade report</strong> (tutor): figures, one row per student (level, subjects at risk, failed assessments and subjects, case, no follow-up, risk files, measures and notices from the last two weeks), the risk by subject and the weekly trend and, in Excel, the sheets of failed assessments and pending measures.</li>
+                <li><strong>Year report</strong> (year coordinator): a table <strong>by brigade</strong> (tutor, % at high and medium risk, risk files, overdue measures, no follow-up, notices; brigades without a tutor in red) and another <strong>by subject</strong> (students of the year at risk in each one and the most affected brigades), the weekly trend and the students at high risk. If a subject has risk in every brigade, the problem lies more in the subject than in the brigades.</li>
+                {{^gradeslevels}}<li>Both also include <strong>Failed</strong> (Excel sheet and PDF page): the table by subject and the list of students with failed assessments or subjects, from most to least, with the detail of each subject.</li>{{/gradeslevels}}
+            </ul>
+            <p>Both carry the same overview as the screen, adapted to the document: Excel with its charts and PDF with colour bars in the tables. The PDF is a summary to print or take to a meeting; the Excel file has everything. Each download is logged.</p>
+        </div>
+    </details>
+
+    <details class="lat-help-sec" id="guia-resumen">
+        <summary><span class="lat-help-num">7</span><span class="lat-help-stitle">Weekly summary</span></summary>
+        <div class="lat-help-body">
+            {{#digest}}
+            <p>Every <strong>Monday morning</strong> you receive a message with: students at high risk and how many there were in the previous summary, who is new, how many left high risk, who has no follow-up from their teacher, overdue measures and the teachers' notices of the last week, with a button to your tab. Year coordinators also get the breakdown by brigade (high risk and no follow-up, with its tutor), without student names. It never includes grades, scores or follow-up texts; depending on the site settings, it may give only figures. If there is nothing to report, you receive a single «nothing new» line with the button to your tab; if there are no graded assessments yet (start of term, finished courses), nothing is sent.</p>
+            <p>You can choose to also get it by email, or turn it off, in your <a href="{{prefsurl}}">notification preferences</a> (<em>Weekly summary of your brigade or year</em>).</p>
+            {{/digest}}
+            {{^digest}}<p>The weekly summary is <strong>turned off</strong> on this site. Check your tab regularly.</p>{{/digest}}
+            <p>If the administration enables it, you also receive a <strong>notification</strong> every night with the students of your brigade who have just moved to high risk in some subject.</p>
+        </div>
+    </details>
+
+    <details class="lat-help-sec" id="guia-jefe" {{#iscoordinator}}open{{/iscoordinator}}>
+        <summary><span class="lat-help-num">8</span><span class="lat-help-stitle">For the year coordinator: appointing class tutors</span></summary>
+        <div class="lat-help-body">
+            <p>In <em>My year</em>, the <strong>Class tutors</strong> button leads to the cohorts (brigades) of your year:</p>
+            <ul>
+                <li><strong>Appoint class tutor</strong> or <strong>Change tutor</strong>: search for the teacher by name, email or number (any active user, even without courses) and set from when and, if known, until when. When changing, tick <em>Replace</em> to end the previous tutor's assignment.</li>
+                <li><strong>End</strong>: closes the assignment today. Nothing is deleted: everything stays in the page's <em>Assignment history</em>.</li>
+                <li>From that same page you download the report of each brigade of your year.</li>
+            </ul>
+            <p>At the start of a new academic year, check that each brigade has its tutor for the new period. The year coordinator is appointed by the administration.</p>
+        </div>
+    </details>
+
+    <details class="lat-help-sec" id="guia-periodo">
+        <summary><span class="lat-help-num">9</span><span class="lat-help-stitle">Period, privacy and logging</span></summary>
+        <div class="lat-help-body">
+            <ul>
+                <li>Your access starts on the date of your appointment. When it ends, you keep read access for <strong>{{grace}} days</strong> to close what is pending, but you can no longer write notes.</li>
+                <li>Moodle logs who views a brigade or a student, downloads a report or writes a notice or a note.</li>
+                <li>Students see none of this.</li>
+            </ul>
+        </div>
+    </details>
+</div>
+
+{{> local_alertatemprana/help_js}}

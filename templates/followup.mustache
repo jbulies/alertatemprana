@@ -1,0 +1,164 @@
+{{!
+    @template local_alertatemprana/followup
+
+    Alerta temprana: seguimiento de casos.
+
+    Context variables required for this template:
+    * summary, pending, history, filtered, clearurl
+
+    Example context (json):
+    {}
+}}
+<div class="lat-wrap">
+    <header class="lat-head">
+        <div>
+            <h3 class="lat-title">{{#str}}view_followup, local_alertatemprana{{/str}}</h3>
+            <p class="lat-muted mb-0">{{#str}}followup_desc, local_alertatemprana{{/str}}</p>
+        </div>
+        <a class="btn btn-outline-secondary btn-sm" href="{{xlsxurl}}">{{#str}}export_xlsx, local_alertatemprana{{/str}}</a>
+    </header>
+
+    {{#banner.has}}
+    <div class="alert {{banner.class}}">{{banner.text}}</div>
+    {{/banner.has}}
+
+    <div class="lat-subhead"><span>{{#str}}h_followup_summary, local_alertatemprana{{/str}}</span> {{{help.followup_summary}}}</div>
+    <div class="lat-kpis">
+        {{#summary}}
+        <div class="lat-kpi lat-kpi-status {{class}} {{#active}}is-active{{/active}}">
+            <div class="lat-kpi-value">{{n}}</div>
+            <div class="lat-kpi-label">{{name}}</div>
+            <a class="lat-kpi-link" href="{{url}}"><span class="visually-hidden">{{name}}</span></a>
+        </div>
+        {{/summary}}
+    </div>
+
+    <section class="lat-panel">
+        <div class="lat-panel-head"><h4>{{#str}}due_title, local_alertatemprana{{/str}} {{{help.due}}}</h4></div>
+        {{#hasdue}}
+        <div class="lat-scroll">
+            <table class="lat-table">
+                <thead><tr>
+                    <th scope="col">{{#str}}col_date, local_alertatemprana{{/str}}</th>
+                    <th scope="col">{{#str}}student, local_alertatemprana{{/str}}</th>
+                    <th scope="col">{{#str}}due_what, local_alertatemprana{{/str}}</th>
+                    <th scope="col"><span class="visually-hidden">{{#str}}tracked_actions, local_alertatemprana{{/str}}</span></th>
+                </tr></thead>
+                <tbody>
+                {{#due}}
+                <tr>
+                    <td>{{date}}{{#overdue}} <span class="lat-urgent">{{#str}}review_overdue, local_alertatemprana{{/str}}</span>{{/overdue}}</td>
+                    <td><a href="{{url}}">{{name}}</a></td>
+                    <td><strong>{{what}}</strong><div class="lat-muted">{{detail}}</div></td>
+                    <td class="lat-row-actions">{{#canact}}<a class="btn btn-outline-primary btn-sm" href="{{actionurl}}">{{actionlabel}}</a>{{/canact}}</td>
+                </tr>
+                {{/due}}
+                </tbody>
+            </table>
+        </div>
+        {{/hasdue}}
+        {{^hasdue}}<p class="lat-muted mb-0">{{#str}}due_none, local_alertatemprana{{/str}}</p>{{/hasdue}}
+    </section>
+
+    <section class="lat-panel">
+        <div class="lat-panel-head">
+            <h4>{{#str}}tracked_title, local_alertatemprana{{/str}} {{{help.tracked}}}</h4>
+            {{#filtered}}<a href="{{clearurl}}">{{#str}}clearfilter, local_alertatemprana{{/str}}</a>{{/filtered}}
+        </div>
+        {{#hastracked}}
+        <p class="lat-muted">{{trackedtext}}</p>
+        <div class="lat-scroll">
+            <table class="lat-table">
+                <thead><tr>
+                    <th scope="col">{{#str}}student, local_alertatemprana{{/str}}</th>
+                    <th scope="col">{{#str}}exp_col_risk, local_alertatemprana{{/str}}</th>
+                    <th scope="col">{{#str}}fup_status, local_alertatemprana{{/str}}</th>
+                    <th scope="col">{{#str}}tracked_last, local_alertatemprana{{/str}}</th>
+                    <th scope="col">{{#str}}tracked_count, local_alertatemprana{{/str}}</th>
+                    <th scope="col">{{#str}}tracked_expediente, local_alertatemprana{{/str}}</th>
+                    <th scope="col"><span class="visually-hidden">{{#str}}tracked_actions, local_alertatemprana{{/str}}</span></th>
+                </tr></thead>
+                <tbody>
+                {{#tracked}}
+                <tr>
+                    <td><a href="{{url}}">{{name}}</a>{{#groups}}<div class="lat-muted">{{groups}}</div>{{/groups}}</td>
+                    <td><span class="lat-pill {{levelclass}}">{{levelname}}</span>{{#levelnote}}<div class="lat-levelnote">{{levelnote}}</div>{{/levelnote}}</td>
+                    <td><span class="lat-status {{statusclass}}">{{status}}</span>{{#fromexp}}<div class="lat-muted">{{#str}}case_by_exp, local_alertatemprana{{/str}}</div>{{/fromexp}}{{#suggestclose}}<div class="lat-case-hint">{{#str}}case_plan_done, local_alertatemprana{{/str}} <a href="{{closeurl}}">{{#str}}case_close, local_alertatemprana{{/str}}</a></div>{{/suggestclose}}</td>
+                    <td>{{date}}{{#hasreview}}<div class="lat-muted">{{#str}}review_next, local_alertatemprana, {{review}}{{/str}}{{#reviewdue}} <span class="lat-urgent">{{#str}}review_overdue, local_alertatemprana{{/str}}</span>{{/reviewdue}}</div>{{/hasreview}}</td>
+                    <td>{{count}}</td>
+                    <td>
+                        {{#hasexp}}<span class="lat-pill lat-lv1">{{#str}}tracked_hasexp, local_alertatemprana{{/str}}</span>
+                        {{#expmeasures}}<div class="lat-muted">{{#str}}tracked_measures, local_alertatemprana, {{expmeasures}}{{/str}}{{#haspendingm}} · {{#str}}tracked_pending, local_alertatemprana, {{exppending}}{{/str}}{{/haspendingm}}</div>{{/expmeasures}}{{/hasexp}}
+                        {{^hasexp}}<span class="lat-pill lat-lv0">{{#str}}tracked_noexp, local_alertatemprana{{/str}}</span>{{/hasexp}}
+                    </td>
+                    <td class="lat-actions">
+                        {{#canfollow}}<a class="btn btn-outline-primary btn-sm" href="{{followurl}}">{{#str}}fup_add, local_alertatemprana{{/str}}</a>{{/canfollow}}
+                        {{#hasexp}}<a class="btn btn-outline-secondary btn-sm" href="{{expurl}}">{{#str}}tracked_openexp, local_alertatemprana{{/str}}</a>{{/hasexp}}
+                        {{#cancreate}}<a class="btn btn-primary btn-sm" href="{{createurl}}">{{#str}}exp_create, local_alertatemprana{{/str}}</a>{{/cancreate}}
+                    </td>
+                </tr>
+                {{/tracked}}
+                </tbody>
+            </table>
+        </div>
+        {{/hastracked}}
+        {{^hastracked}}<p class="lat-muted mb-0">{{#str}}tracked_none, local_alertatemprana{{/str}}</p>{{/hastracked}}
+    </section>
+
+    <section class="lat-panel">
+        <div class="lat-panel-head"><h4>{{#str}}pending_title, local_alertatemprana{{/str}} {{{help.pending}}}</h4></div>
+        {{#haspending}}
+        {{#pending}}
+        <div class="lat-case">
+            <div>{{{picture}}}</div>
+            <div class="lat-case-main">
+                <a class="lat-case-name" href="{{url}}">{{name}}</a>
+                <ul class="lat-factors">{{#factors}}<li>{{text}}</li>{{/factors}}</ul>
+            </div>
+            <div class="lat-case-side">
+                <span class="lat-pill {{levelclass}}">{{levelname}}</span>
+                {{#hasexp}}<span class="lat-pill lat-lv1">{{#str}}tracked_hasexp, local_alertatemprana{{/str}}</span>{{/hasexp}}
+                {{^hasexp}}<span class="lat-pill lat-lv0">{{#str}}tracked_noexp, local_alertatemprana{{/str}}</span>{{/hasexp}}
+                {{#canfollow}}<a class="btn btn-primary btn-sm" href="{{followurl}}">{{#str}}fup_add, local_alertatemprana{{/str}}</a>{{/canfollow}}
+                {{#hasexp}}<a class="btn btn-outline-secondary btn-sm" href="{{expurl}}">{{#str}}tracked_openexp, local_alertatemprana{{/str}}</a>{{/hasexp}}
+                {{#cancreate}}<a class="btn btn-outline-primary btn-sm" href="{{createurl}}">{{#str}}exp_create, local_alertatemprana{{/str}}</a>{{/cancreate}}
+            </div>
+        </div>
+        {{/pending}}
+        {{#hasmore}}<p class="lat-muted">{{#str}}pending_more, local_alertatemprana, {{pendingmore}}{{/str}} <a href="{{studentsurl}}">{{#str}}view_students, local_alertatemprana{{/str}}</a></p>{{/hasmore}}
+        {{/haspending}}
+        {{^haspending}}<p class="lat-muted">{{#str}}pending_none, local_alertatemprana{{/str}}</p>{{/haspending}}
+    </section>
+
+    <section class="lat-panel">
+        <div class="lat-panel-head">
+            <h4>{{#str}}h_history_all, local_alertatemprana{{/str}} {{{help.history_all}}}</h4>
+            {{#filtered}}<a href="{{clearurl}}">{{#str}}clearfilter, local_alertatemprana{{/str}}</a>{{/filtered}}
+        </div>
+        {{#hashistory}}
+        <div class="lat-scroll">
+            <table class="lat-table">
+                <thead><tr>
+                    <th scope="col">{{#str}}col_date, local_alertatemprana{{/str}}</th>
+                    <th scope="col">{{#str}}col_student, local_alertatemprana{{/str}}</th>
+                    <th scope="col">{{#str}}fup_status, local_alertatemprana{{/str}}</th>
+                    <th scope="col">{{#str}}fup_note, local_alertatemprana{{/str}}</th>
+                    <th scope="col">{{#str}}col_author, local_alertatemprana{{/str}}</th>
+                </tr></thead>
+                <tbody>
+                {{#history}}
+                <tr>
+                    <td>{{date}}</td>
+                    <td><a href="{{studenturl}}">{{student}}</a>{{#hasscore}} <span class="lat-pill {{levelclass}}">{{score}}</span>{{/hasscore}}</td>
+                    <td><span class="lat-status {{statusclass}}">{{status}}</span>{{#messagesent}} <span class="lat-muted">✉</span>{{/messagesent}}</td>
+                    <td><span class="lat-usertext">{{{note}}}</span>{{#overdue}} <span class="lat-urgent">{{#str}}review_overdue, local_alertatemprana{{/str}}</span>{{/overdue}}</td>
+                    <td>{{author}}</td>
+                </tr>
+                {{/history}}
+                </tbody>
+            </table>
+        </div>
+        {{/hashistory}}
+        {{^hashistory}}<p class="lat-muted">{{#str}}history_none, local_alertatemprana{{/str}}</p>{{/hashistory}}
+    </section>
+</div>

@@ -1,0 +1,218 @@
+{{!
+    @template local_alertatemprana/help_admin_pt
+
+    Alerta precoce: ajuda para a administração do site (português europeu).
+
+    Context variables required for this template:
+    * back, roles, hasroles, grace, digest, sitedigest, sourceauto, sourcecohorts, sourcegroups, gradeslevels, gradesfailed, gradesall,
+      canconfig, settingsurl, guidesurl, globalurl, cohortsurl, tasksurl, permissionsurl, usage, usageurl
+
+    Example context (json):
+    {"grace": 15, "digest": true, "sitedigest": true, "sourceauto": true, "gradesfailed": true, "canconfig": true, "settingsurl": "https://example.com/admin/settings.php", "guidesurl": "https://example.com/local/alertatemprana/guides.php"}
+}}
+<div class="lat-wrap lat-help" id="lat-help">
+    {{> local_alertatemprana/back_link}}
+    {{> local_alertatemprana/help_roles}}
+    <header class="lat-head">
+        <div>
+            <h3 class="lat-title">Ajuda para a administração</h3>
+            <p class="lat-lead mb-0">Como organizar as turmas, ativar o plugin, nomear coordenadores de ano e professores tutores, preparar cada ano letivo, permissões, tarefas e privacidade.</p>
+        </div>
+        <div class="lat-head-actions">
+            {{#canconfig}}<a class="btn btn-outline-secondary btn-sm" href="{{settingsurl}}">Definições do plugin</a>{{/canconfig}}
+            <button type="button" class="btn btn-outline-secondary btn-sm" data-lat-help="expand">Expandir tudo</button>
+            <button type="button" class="btn btn-outline-secondary btn-sm" data-lat-help="collapse">Recolher tudo</button>
+        </div>
+    </header>
+
+    <div class="lat-help-search">
+        <label for="lat-help-q" class="visually-hidden">Pesquisar na ajuda</label>
+        <input type="search" id="lat-help-q" class="form-control" placeholder="Pesquisar na ajuda (por exemplo: grupo global, permissão, coordenador de ano, tarefa)…" autocomplete="off">
+        <p class="lat-muted mb-0 mt-1" id="lat-help-noresults" hidden>Nenhuma secção contém esse texto.</p>
+    </div>
+
+    <nav class="lat-chips lat-help-toc" aria-label="Índice da ajuda">
+        <a class="lat-chip" href="#admin-brigadas">Turmas e grupos globais</a>
+        <a class="lat-chip" href="#admin-activar">Ativar o plugin</a>
+        <a class="lat-chip" href="#admin-ajustes">Definições do site</a>
+        <a class="lat-chip" href="#admin-guias">Coordenadores e tutores</a>
+        <a class="lat-chip" href="#admin-global">Todas as disciplinas</a>
+        <a class="lat-chip" href="#admin-curso">Novo ano letivo</a>
+        <a class="lat-chip" href="#admin-permisos">Permissões</a>
+        <a class="lat-chip" href="#admin-tareas">Tarefas e mensagens</a>
+        <a class="lat-chip" href="#admin-privacidad">Privacidade e registo</a>
+        <a class="lat-chip" href="#admin-uso">Utilização do plugin</a>
+    </nav>
+
+    <details class="lat-help-sec" id="admin-brigadas" open>
+        <summary><span class="lat-help-num">1</span><span class="lat-help-stitle">Turmas e grupos globais</span></summary>
+        <div class="lat-help-body">
+            <p>A turma de cada estudante é usada na lista, nos filtros, na análise por item, no processo, nas exportações e para saber quem é o seu professor tutor. Vem dos <strong>grupos globais da categoria</strong> da disciplina:</p>
+            <ul>
+                <li>Defina os grupos globais das turmas (por exemplo, <em>Turma 1.1</em>, <em>Turma 1.2</em>) na categoria do ano (<em>1.º Ano</em>), não no site. As disciplinas das suas subcategorias (<em>1.º semestre</em>) usam-nos: o plugin sobe pelas categorias até encontrar uma com grupos globais.</li>
+                <li>Os grupos globais do site não contam. Se um estudante estiver em vários grupos globais da categoria, a sua turma é a mais pequena (assim um grupo global de todo o ano não atrapalha).</li>
+                <li>Não é preciso criar grupos nas disciplinas. Se a categoria não tiver grupos globais, usam-se os grupos da disciplina (mas então não há professor tutor).</li>
+                <li>Definição <em>Origem das turmas</em>: {{#sourceauto}}<strong>automática</strong> (grupos globais se houver; caso contrário, grupos){{/sourceauto}}{{#sourcecohorts}}<strong>só grupos globais</strong>{{/sourcecohorts}}{{#sourcegroups}}<strong>só grupos</strong>{{/sourcegroups}} neste site.</li>
+                <li>Os nomes são lidos no momento; o processo guarda a turma e o professor tutor que o estudante tinha quando foi aberto.</li>
+            </ul>
+            <p>O <em>Diagnóstico</em> de cada disciplina avisa de estudantes sem turma ou em duas, e de turmas sem professor tutor (só se nessa categoria já foi nomeado alguém).</p>
+            <a class="btn btn-outline-secondary btn-sm" href="{{cohortsurl}}">Ver os grupos globais</a>
+        </div>
+    </details>
+
+    <details class="lat-help-sec" id="admin-activar">
+        <summary><span class="lat-help-num">2</span><span class="lat-help-stitle">Ativar o plugin nas disciplinas</span></summary>
+        <div class="lat-help-body">
+            <p>Com <em>Monitorizar as disciplinas por omissão</em> ativado (assim vem ao instalar), todas as disciplinas são monitorizadas. Se o desativar, escolha em <em>Monitorizar por omissão as disciplinas destas categorias</em> as categorias cujas disciplinas (e as das suas subcategorias) são monitorizadas. Em qualquer disciplina, o professor com permissão de edição pode ativá-lo ou desativá-lo, e o que decidir tem prioridade.</p>
+            <p>O professor tutor e o coordenador de ano só veem as disciplinas com o plugin <strong>ativado</strong> e em curso (entre a data de início e a de fim).</p>
+        </div>
+    </details>
+
+    <details class="lat-help-sec" id="admin-ajustes">
+        <summary><span class="lat-help-num">3</span><span class="lat-help-stitle">Definições do site</span></summary>
+        <div class="lat-help-body">
+            <div class="lat-scroll">
+                <table class="lat-table">
+                    <thead><tr><th>Definição</th><th>Para que serve</th></tr></thead>
+                    <tbody>
+                        <tr><td>Monitorizar por omissão (site ou categorias)</td><td>Em que disciplinas o plugin é ativado sem o professor o fazer.</td></tr>
+                        <tr><td>Posição do separador na disciplina</td><td>Onde aparece o separador <em>Alerta precoce</em> na disciplina.</td></tr>
+                        <tr><td>Origem das turmas</td><td>Grupos globais da categoria, grupos da disciplina ou automática.</td></tr>
+                        <tr><td>Notas que o professor tutor vê</td><td>Só o nível; o nível e as avaliações com reprovação; ou todas as avaliações classificadas. Atualmente: {{#gradeslevels}}<strong>só o nível</strong>{{/gradeslevels}}{{#gradesfailed}}<strong>avaliações com reprovação</strong>{{/gradesfailed}}{{#gradesall}}<strong>todas as avaliações</strong>{{/gradesall}}. Sempre só as que o estudante já pode ver.</td></tr>
+                        <tr><td>Dias de consulta após terminar como tutor</td><td>Quantos dias um tutor continua a ver a sua turma ao terminar o seu período (agora {{grace}}).</td></tr>
+                        <tr><td>Aviso diário ao professor tutor</td><td>Se for ativado, o tutor recebe todas as noites os estudantes da sua turma que passaram a risco alto nalguma disciplina (exceto se já o recebe como professor dessa disciplina). Desativado por omissão: o tutor já tem o resumo semanal.</td></tr>
+                        <tr><td>Resumo semanal</td><td>Mensagem das segundas-feiras a tutores e coordenadores de ano ({{#digest}}ativado{{/digest}}{{^digest}}desativado{{/digest}}).</td></tr>
+                        <tr><td>Resumo semanal do site</td><td>Mensagem das segundas-feiras a quem vê o panorama de todo o site pelo seu papel (por omissão, o gestor): risco alto face à semana anterior, o que requer atenção e a tabela por ano, sem nomes de estudantes ({{#sitedigest}}ativado{{/sitedigest}}{{^sitedigest}}desativado{{/sitedigest}}). Um ano «piora» se subir pelo menos 3 estudantes em risco alto e 2 pontos percentuais; o site, pelo menos 5 estudantes e 1 ponto.</td></tr>
+                        <tr><td>Nomes de estudantes no resumo semanal</td><td>Se o resumo do tutor indica os nomes dos estudantes novos em risco alto e dos que estão sem acompanhamento (ativado por omissão). Nunca inclui notas, pontuações nem textos de acompanhamento; ao coordenador de ano nunca se enviam nomes, mas sim o detalhe por turma.</td></tr>
+                        <tr><td>Medir a utilização do plugin</td><td>Conta as visitas de cada pessoa às páginas do plugin para a página <em>Utilização do Alerta precoce</em> ({{#usage}}ativado{{/usage}}{{^usage}}desativado{{/usage}}; desativado por omissão). Ao desativá-lo apaga-se o que foi medido.</td></tr>
+                        <tr><td>Conservar instantâneos (dias)</td><td>Dias durante os quais se guardam os instantâneos diários de risco (400 por omissão; com disciplinas semestrais bastam 365). O que é preciso dos anos anteriores fica no histórico. Baixar o valor apaga nessa mesma noite os instantâneos mais antigos.</td></tr>
+                        <tr><td>A inatividade sozinha chega no máximo a risco médio</td><td>Valor para as disciplinas que não o mudam (ativado por omissão). Ativado, os dias sem entrar dão risco médio, e o alto exige também um sinal académico ou o dobro dos dias sem entrar: onde o Moodle acompanha as aulas presenciais, não entrar não é abandono se as notas vão bem. Desative-o se a plataforma é a aula (disciplinas online).</td></tr>
+                        <tr><td>Conservar histórico (anos)</td><td>O histórico de cada estudante conserva-se enquanto o utilizador existir (0). Se a instituição fixar um prazo, apaga-se o mais antigo; ao apagar um utilizador apaga-se o seu histórico.</td></tr>
+                        <tr><td>O professor vê o histórico do estudante</td><td>Desativado por omissão: o histórico é visto pela direção, pelo coordenador de ano e pelo professor tutor. Ativado, também pelo professor de cada disciplina, só dos seus estudantes.</td></tr>
+                        <tr><td>Nome da faculdade</td><td>Cabeçalho do processo de risco.</td></tr>
+                        <tr><td>Tabelas de decisões</td><td>A nota do exame (5, 4, 3 ou 2) segundo as notas das suas perguntas, para a análise por pergunta com a escala de 2 a 5. Incluem-se as da Instrução n.º 3 do Ministério da Saúde Pública de Cuba (3, 5 e 7 perguntas) e uma de 10 perguntas usada em faculdades; podem ser editadas. As combinações que não estão na tabela, ou que a tabela deixa ao coletivo, são assinaladas para que o coletivo de professores decida.</td></tr>
+                    </tbody>
+                </table>
+            </div>
+            {{#canconfig}}<a class="btn btn-outline-secondary btn-sm" href="{{settingsurl}}">Ir para as definições do plugin</a>{{/canconfig}}
+        </div>
+    </details>
+
+    <details class="lat-help-sec" id="admin-guias" open>
+        <summary><span class="lat-help-num">4</span><span class="lat-help-stitle">Coordenadores de ano e professores tutores</span></summary>
+        <div class="lat-help-body">
+            <p>São geridos em <strong>Alerta precoce → Coordenadores de ano e professores tutores</strong> (barra superior) ou em <em>Administração do site → Relatórios</em>. A lista mostra as categorias com grupos globais, o seu coordenador de ano e quantos grupos globais têm tutor.</p>
+            <ul>
+                <li><strong>Quem nomeia:</strong> a administração nomeia os coordenadores de ano (e também pode nomear tutores); o coordenador de ano nomeia os tutores dos grupos globais da sua categoria.</li>
+                <li><strong>Quem:</strong> a pesquisa encontra qualquer utilizador ativo do site por nome, email ou número de identificação, mesmo que não seja professor de nenhuma disciplina. Quem não tem permissão para ver dados de identidade só vê o nome.</li>
+                <li><strong>Datas e histórico:</strong> cada nomeação tem data de início e, se se souber, de fim (convém defini-la: o fim do ano letivo). <em>Substituir</em> termina a do anterior; <em>Terminar</em> fecha-a hoje. Nada é apagado. Uma nomeação sem data de fim com mais de 10 meses é marcada <em>Rever</em>: se o grupo global for reutilizado com estudantes novos, esse tutor vê-los-ia.</li>
+                <li><strong>Grupos globais que não são turmas:</strong> um grupo global cujos membros estão todos noutro mais pequeno da categoria (por exemplo, um com todo o ano) não é listado para nomear tutores nem nos relatórios.</li>
+                <li><strong>Sem papéis nem inscrições:</strong> o acesso nasce da nomeação; não é preciso inscrever o tutor nas disciplinas nem atribuir-lhe papéis.</li>
+                <li>No mesmo ecrã descarregam-se o <strong>relatório do ano</strong> de cada categoria e o de cada turma.</li>
+            </ul>
+            <a class="btn btn-outline-secondary btn-sm" href="{{guidesurl}}">Ir para coordenadores de ano e professores tutores</a>
+        </div>
+    </details>
+
+    <details class="lat-help-sec" id="admin-global">
+        <summary><span class="lat-help-num">5</span><span class="lat-help-stitle">Todas as disciplinas</span></summary>
+        <div class="lat-help-body">
+            <p>O separador <strong>Todas as disciplinas</strong> do <em>Alerta precoce</em> (e <em>Administração do site → Relatórios</em>) lista os estudantes em risco em qualquer disciplina, com filtros (em risco, risco alto, em várias disciplinas, <strong>com disciplinas reprovadas</strong> e <strong>com 2 ou mais reprovadas</strong>), um filtro por <strong>ano ou turma</strong> (os grupos globais de cada categoria), pesquisa por nome (sem importar maiúsculas nem acentos) e exportação para Excel (com o professor tutor de cada estudante; respeita o ano ou a turma escolhidos). Veem-no quem tem a permissão <em>Ver os estudantes em todas as suas disciplinas (relatório global)</em> (gestor, por omissão).</p>
+            <p>Por cima da lista está o <strong>panorama do site</strong> (pode ser recolhido), para ver a instituição completa:</p>
+            <ul>
+                <li><strong>Cartões de números:</strong> todo o site de relance: risco alto, risco médio, em risco alto sem acompanhamento, com disciplinas reprovadas (e quantos com 2 ou mais), com avaliações com reprovação e turmas sem professor tutor. Só têm cor quando há algo a tratar.</li>
+                <li><strong>Disciplinas sem avaliações no Moodle:</strong> as disciplinas em curso com a pauta vazia e sem trabalhos com data limite. O seu risco não é calculado nem conta no panorama, em O meu ano nem em A minha turma (só ficaria a atividade, que não chega). É a lista das que é preciso completar; só aparece se houver alguma.</li>
+                <li><strong>Risco por ano:</strong> em percentagem, com o seu coordenador de ano («Sem coordenador de ano» a vermelho), os estudantes em risco alto sem acompanhamento e as turmas sem professor tutor. Clicar num ano (ou na seta › no fim da sua linha) abre a vista desse ano, a mesma que o seu coordenador vê (com o que está reprovado por disciplina, os filtros e o seu relatório). Clicar na percentagem em risco filtra por esse ano a lista abaixo, e o número de <strong>Sem acompanhamento</strong> abre a vista do ano com esses estudantes. Os números são do instantâneo da noite (com a sua data e hora por cima da tabela): ao abrir o ano podem ser menos se entretanto foi registado o acompanhamento de algum. Duas colunas dizem quantos estudantes de cada ano têm <strong>disciplinas reprovadas</strong> (o total da disciplina abaixo da aprovação; por baixo, quantos com 2 ou mais) e quantos têm <strong>avaliações com reprovação</strong>: clique no número e abre-se a vista do ano com esses estudantes já filtrados.</li>
+                <li><strong>Disciplinas com mais risco:</strong> as 10 com maior percentagem de estudantes em risco (só as de pelo menos 10 estudantes, porque com menos a percentagem engana). Se uma disciplina concentra o risco em vários anos, convém falar com o seu professor.</li>
+                <li><strong>Disciplinas com mais reprovações:</strong> as 10 com maior percentagem de estudantes com o total da disciplina reprovado, com quantos têm avaliações com reprovação e quantos 3 ou mais. Se uma disciplina reprova muitos, convém revê-la com o seu departamento; a avaliação que mais reprova vê-se na vista do ano. Por baixo, a ligação para os <strong>estudantes com 2 ou mais disciplinas reprovadas</strong>, os que têm mais risco de perder o ano.</li>
+                <li><strong>Evolução:</strong> estudantes de todo o site em risco alto e médio nas últimas 12 semanas.</li>
+                <li><strong>Evolução das reprovações:</strong> a percentagem de estudantes de cada ano com disciplinas reprovadas, semana a semana, para ver se as medidas funcionam. Começa a encher-se a partir da instalação do plugin: as reprovações de semanas anteriores não se podem reconstruir.</li>
+            </ul>
+            <p>As reprovações seguem as mesmas regras que <em>O meu ano</em>: avaliações que o estudante já vê na sua pauta e o total da disciplina a partir de 2 avaliações classificadas. São retiradas do instantâneo de cada noite (a vista de um ano calcula-se no momento, por isso pode diferir no que foi classificado durante o dia). A mesma tarefa noturna recalcula as pautas que o Moodle deixou pendentes nas disciplinas em curso.</p>
+            <p>O panorama calcula-se <strong>todas as noites</strong>, na tarefa dos instantâneos, e guarda-se resumido: abri-lo só lê algumas linhas, mesmo que muitas pessoas o consultem. Por isso os seus números são os do instantâneo dessa noite (a data indica-o). Depois de instalar ou atualizar o plugin aparece após a primeira noite, com as 12 semanas anteriores já preenchidas a partir dos instantâneos guardados. O botão <strong>PDF do panorama</strong> descarrega-o em duas páginas para uma reunião, e o Excel da lista traz-o nas folhas <em>Por ano</em>, <em>Reprovado</em> (disciplinas com mais reprovações e estudantes com 2 ou mais disciplinas reprovadas), <em>Disciplinas com mais risco</em> e <em>Evolução</em>. A folha de estudantes traz também as suas disciplinas reprovadas.</p>
+            <p>Ao abrir um estudante, <strong>Voltar à lista</strong> regressa exatamente onde estava: o mesmo separador, filtros, pesquisa e página.</p>
+            <p><strong>Histórico do estudante.</strong> Cada disciplina com Alerta precoce é guardada no histórico dos seus estudantes quando termina (a tarefa noturna atualiza-a durante {{historydays}} dias, caso a nota final chegue tarde) e, de forma definitiva, imediatamente antes de a disciplina ser limpa ou apagada. Guarda o resultado (aprovada ou reprovada, segundo o total da disciplina ou a nota final), as avaliações com reprovação (também as classificadas depois do fim da disciplina), o risco mais alto e as semanas em risco alto, o acompanhamento e o <strong>processo completo</strong>, que pode voltar a ser descarregado em PDF ou Word mesmo que a disciplina já tenha sido limpa. Vê-se na vista do estudante em todas as suas disciplinas, agrupado por ano letivo. A marca e o filtro <strong>Com antecedentes</strong> (nesta lista, em <em>O meu ano</em> e em <em>A minha turma</em>) assinalam quem teve disciplinas reprovadas ou processos; são apenas informativos e não mudam o risco. Na primeira noite depois de instalar o plugin, preenche-se com as disciplinas já terminadas que ainda conservam os seus dados; o que já tinha sido apagado não se pode recuperar.</p>
+            <a class="btn btn-outline-secondary btn-sm" href="{{globalurl}}">Ir para todas as disciplinas</a>
+        </div>
+    </details>
+
+    <details class="lat-help-sec" id="admin-curso">
+        <summary><span class="lat-help-num">6</span><span class="lat-help-stitle">Ao começar um ano letivo</span></summary>
+        <div class="lat-help-body">
+            <ol>
+                <li>Atualize os <strong>grupos globais</strong> de cada ano: membros e, se mudarem, nomes (os processos anteriores conservam o nome que tinham).</li>
+                <li>Reveja os <strong>coordenadores de ano</strong>: termine os que não continuam e nomeie os novos com a sua data de início.</li>
+                <li>Peça a cada coordenador de ano que nomeie os <strong>professores tutores</strong> das suas turmas para o novo período (ou faça-o o próprio).</li>
+                <li>Confirme que as disciplinas têm <strong>data de fim</strong>: sem ela consideram-se sempre em curso.</li>
+                <li>Nas disciplinas reutilizadas, o professor começa um <strong>novo ciclo</strong> (ou acontece sozinho ao limpar a disciplina). Apagam-se também as notas por pergunta da disciplina anterior; a configuração de cada exame conserva-se para voltar a ser usada.</li>
+                <li>Reveja o <strong>Diagnóstico</strong> de algumas disciplinas: turmas, tutores, datas e pauta.</li>
+            </ol>
+        </div>
+    </details>
+
+    <details class="lat-help-sec" id="admin-permisos">
+        <summary><span class="lat-help-num">7</span><span class="lat-help-stitle">Permissões</span></summary>
+        <div class="lat-help-body">
+            <div class="lat-scroll">
+                <table class="lat-table">
+                    <thead><tr><th>Permissão</th><th>O que permite</th><th>Por omissão</th></tr></thead>
+                    <tbody>
+                        <tr><td>Ver o Alerta precoce</td><td>O separador da disciplina e os seus ecrãs.</td><td>Professor, professor sem edição, gestor</td></tr>
+                        <tr><td>Registar acompanhamentos e enviar mensagens a estudantes</td><td>Acompanhamentos, processos, medidas, descartes e avisar o professor tutor.</td><td>Professor, professor sem edição, gestor</td></tr>
+                        <tr><td>Configurar o Alerta precoce na disciplina</td><td>A configuração do plugin na disciplina.</td><td>Professor, gestor</td></tr>
+                        <tr><td>Receber avisos de estudantes que passam a vermelho</td><td>O aviso diário de estudantes que passam a risco alto.</td><td>Professor, professor sem edição</td></tr>
+                        <tr><td>Ver os estudantes em todas as suas disciplinas (relatório global)</td><td>Todas as disciplinas e a vista global de qualquer estudante.</td><td>Gestor</td></tr>
+                        <tr><td>Escrever notas de acompanhamento sobre qualquer estudante</td><td>Escrever em «Avisos e notas de acompanhamento» de qualquer estudante. Sem esta permissão, quem vê todas as disciplinas (por exemplo, a direção) lê-as mas não escreve; o tutor e o coordenador de ano escrevem nos seus pela sua nomeação.</td><td>Gestor</td></tr>
+                        <tr><td>Nomear coordenadores de ano e professores tutores</td><td>Nomear coordenadores de ano e tutores em todo o site.</td><td>Gestor</td></tr>
+                        <tr><td>Ver a utilização do plugin por pessoa</td><td>A página <em>Utilização do Alerta precoce</em>.</td><td>Gestor</td></tr>
+                    </tbody>
+                </table>
+            </div>
+            <p>O professor tutor e o coordenador de ano não precisam de nenhuma permissão: o seu acesso vem da nomeação e limita-se aos seus estudantes.</p>
+            <p>As <strong>notas por pergunta</strong> da análise por item são introduzidas por quem pode editar a pauta da disciplina (permissão do Moodle <em>Editar notas</em>: por omissão, o professor e o gestor). Veem-nas quem vê a análise por item.</p>
+            <a class="btn btn-outline-secondary btn-sm" href="{{permissionsurl}}">Ir para os papéis</a>
+        </div>
+    </details>
+
+    <details class="lat-help-sec" id="admin-tareas">
+        <summary><span class="lat-help-num">8</span><span class="lat-help-stitle">Tarefas agendadas e mensagens</span></summary>
+        <div class="lat-help-body">
+            <ul>
+                <li><strong>Instantâneo diário</strong> (02:30): guarda o risco de cada estudante, avisa os professores de quem passa a risco alto e de revisões e medidas vencidas, e (se for ativado) o professor tutor sobre os da sua turma.</li>
+                <li><strong>Resumo semanal</strong> (segunda-feira, 07:00): a tutores e coordenadores de ano em funções, só se houver algo a contar. Dá o risco alto e a evolução desde o resumo anterior, quem é novo, quantos saíram, quem está sem acompanhamento, as medidas vencidas e os avisos; ao coordenador de ano, também o detalhe por turma. A tarefa noturna também apaga o registo de utilização antigo (ou todo, com a medição desativada).</li>
+                <li>Mensagens do plugin: avisos de risco alto, revisões vencidas, mensagem de apoio ao estudante, aviso de um professor ao tutor, resumo semanal de tutores e coordenadores de ano, e resumo semanal do site. Cada utilizador decide nas suas preferências de notificação se também as recebe por email.</li>
+            </ul>
+            <p>Se o cron do Moodle não for executado, nada disto acontece (o Diagnóstico de cada disciplina avisa).</p>
+            <a class="btn btn-outline-secondary btn-sm" href="{{tasksurl}}">Ver as tarefas agendadas</a>
+        </div>
+    </details>
+
+    <details class="lat-help-sec" id="admin-privacidad">
+        <summary><span class="lat-help-num">9</span><span class="lat-help-stitle">Privacidade e registo</span></summary>
+        <div class="lat-help-body">
+            <ul>
+                <li>O plugin cumpre a API de privacidade do Moodle: os dados de um utilizador (acompanhamentos, processos, nomeações, avisos e notas) podem ser exportados ou apagados a pedido.</li>
+                <li>Ao apagar um utilizador apagam-se os seus dados do plugin e as suas nomeações; o que escreveu sobre outros fica sem autor.</li>
+                <li>Os avisos e notas do tutor só são vistos pelo tutor, pelo coordenador de ano e pela administração; os estudantes não veem nada do plugin.</li>
+                <li>Fica no registo do Moodle quem consulta a ficha ou o processo de um estudante, quem o vê em todas as suas disciplinas, quem consulta uma turma, descarrega um relatório, nomeia um tutor ou escreve, corrige ou apaga um aviso ou uma nota.</li>
+                <li>Com a medição da utilização ativada guarda-se, por pessoa, que páginas do plugin visita e quantas vezes por dia (não que estudante consultou). Entra na exportação e no apagamento de dados de privacidade.</li>
+            </ul>
+        </div>
+    </details>
+
+    <details class="lat-help-sec" id="admin-uso">
+        <summary><span class="lat-help-num">10</span><span class="lat-help-stitle">Utilização do plugin</span></summary>
+        <div class="lat-help-body">
+            <p>A página <em>Utilização do Alerta precoce</em> (Administração do site › Relatórios) mostra quem usa o plugin e com que efeito. Vê-a quem tem a permissão <em>Ver a utilização do plugin por pessoa</em> (por omissão, o gestor).</p>
+            <ul>
+                <li><strong>Pessoas</strong>: professores, tutores e coordenadores de ano com os dias em que entraram, as visitas, o que mais usam e o que registaram (acompanhamentos, processos e medidas, notas e avisos, riscos justificados).</li>
+                <li><strong>Disciplinas</strong>: visitas dos seus professores, ações, risco alto e casos sem acompanhamento hoje.</li>
+                <li><strong>Efeito</strong>: quantos casos novos de risco alto foram atendidos em 7 dias, a mediana de dias até à primeira ação e quantos saíram do risco alto. Dizem o que se fez e o que aconteceu depois, não que o plugin tenha sido a causa.</li>
+            </ul>
+            <p>As visitas só são contadas com a definição <em>Medir a utilização do plugin</em> ativada e a partir desse dia; as ações e o efeito saem do que o plugin já regista e estão completos. Convém informar os professores de que é medida: o objetivo é ver onde falta apoio, não vigiar.</p>
+            <a class="btn btn-outline-secondary btn-sm" href="{{usageurl}}">Abrir Utilização do Alerta precoce</a>
+        </div>
+    </details>
+</div>
+
+{{> local_alertatemprana/help_js}}

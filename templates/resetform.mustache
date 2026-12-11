@@ -1,0 +1,23 @@
+{{!
+    @template local_alertatemprana/resetform
+
+    Alerta temprana: restablecer la configuración del curso.
+
+    Context variables required for this template:
+    * action, sesskey
+
+    Example context (json):
+    {"action": "https://example.com/local/alertatemprana/index.php", "sesskey": "abc123"}
+}}
+<form method="post" action="{{action}}" class="lat-reset">
+    <input type="hidden" name="sesskey" value="{{sesskey}}">
+    <input type="hidden" name="action" value="reset">
+    <button type="submit" class="btn btn-outline-danger btn-sm">{{#str}}cfg_reset, local_alertatemprana{{/str}}</button>
+    <span class="lat-muted">{{#str}}cfg_reset_desc, local_alertatemprana{{/str}}</span>
+</form>
+<form method="post" action="{{action}}" class="lat-reset lat-newcycle">
+    <input type="hidden" name="sesskey" value="{{sesskey}}">
+    <input type="hidden" name="action" value="newcycle">
+    <button type="submit" class="btn btn-outline-danger btn-sm">{{#str}}newcycle_btn, local_alertatemprana{{/str}}</button>
+    <span class="lat-muted">{{#str}}newcycle_desc, local_alertatemprana{{/str}}</span>
+</form>

@@ -1,0 +1,172 @@
+{{!
+    @template local_alertatemprana/help_guide_es
+
+    Alerta temprana: ayuda para el profesor guía y el jefe de año (español).
+
+    Context variables required for this template:
+    * back, roles, hasroles, grace, gradeslevels, gradesfailed, gradesall, digest, iscoordinator, huburl, prefsurl
+
+    Example context (json):
+    {"grace": 15, "gradesfailed": true, "digest": true, "iscoordinator": true, "huburl": "https://example.com/local/alertatemprana/mybrigades.php", "prefsurl": "https://example.com/message/notificationpreferences.php"}
+}}
+<div class="lat-wrap lat-help" id="lat-help">
+    {{> local_alertatemprana/back_link}}
+    {{> local_alertatemprana/help_roles}}
+    <header class="lat-head">
+        <div>
+            <h3 class="lat-title">Ayuda para el profesor guía y el jefe de año</h3>
+            <p class="lat-lead mb-0">Qué ve en <em>Mi brigada</em> o <em>Mi año</em>, cómo leer cada dato, los avisos y notas, los informes y el resumen semanal.</p>
+        </div>
+        <div class="lat-head-actions">
+            <a class="btn btn-outline-secondary btn-sm" href="{{huburl}}">Ir a mis estudiantes</a>
+            <button type="button" class="btn btn-outline-secondary btn-sm" data-lat-help="expand">Expandir todo</button>
+            <button type="button" class="btn btn-outline-secondary btn-sm" data-lat-help="collapse">Contraer todo</button>
+        </div>
+    </header>
+
+    <div class="lat-help-search">
+        <label for="lat-help-q" class="visually-hidden">Buscar en la ayuda</label>
+        <input type="search" id="lat-help-q" class="form-control" placeholder="Buscar en la ayuda (por ejemplo: aviso, informe, sin seguimiento, gráfico)…" autocomplete="off">
+        <p class="lat-muted mb-0 mt-1" id="lat-help-noresults" hidden>No hay ninguna sección que contenga ese texto.</p>
+    </div>
+
+    <nav class="lat-chips lat-help-toc" aria-label="Índice de la ayuda">
+        <a class="lat-chip" href="#guia-papel">Su papel</a>
+        <a class="lat-chip" href="#guia-pantalla">Mi brigada y Mi año</a>
+        <a class="lat-chip" href="#guia-riesgo">Cómo se calcula</a>
+        <a class="lat-chip" href="#guia-estudiante">Un estudiante</a>
+        <a class="lat-chip" href="#guia-avisos">Avisos y notas</a>
+        <a class="lat-chip" href="#guia-informes">Informes</a>
+        <a class="lat-chip" href="#guia-resumen">Resumen semanal</a>
+        <a class="lat-chip" href="#guia-jefe">Jefe de año</a>
+        <a class="lat-chip" href="#guia-periodo">Período y privacidad</a>
+    </nav>
+
+    <details class="lat-help-sec" id="guia-papel" open>
+        <summary><span class="lat-help-num">1</span><span class="lat-help-stitle">Su papel</span></summary>
+        <div class="lat-help-body">
+            <p>El <strong>profesor guía</strong> acompaña a una brigada (una cohorte de su año) y el <strong>jefe de año</strong> a todas las brigadas de su año. Alerta temprana les muestra a sus estudiantes en <strong>todas sus asignaturas</strong> con el plugin activado, aunque no estén matriculados en ellas: no hace falta pedir acceso a cada curso.</p>
+            <ul>
+                <li>Entra por la barra superior de Moodle: <strong>Mi brigada</strong> (guía) o <strong>Mi año</strong> (jefe de año). Si tiene varios papeles verá un solo acceso con una pestaña por papel.</li>
+                <li>Los datos son los mismos que ven los profesores de cada asignatura: usted no calcula nada, reúne lo que pasa en todas.</li>
+                <li>Su trabajo es mirar al estudiante completo: si va mal en varias asignaturas, si alguien lo está atendiendo y si hace falta hablar con él o con su familia.</li>
+            </ul>
+            <div class="lat-help-tip">La ayuda de cómo funciona cada asignatura (cálculo detallado, lista del curso, seguimiento, expediente) está en la pestaña <em>Alerta temprana → Ayuda</em> de cualquier curso en el que sea profesor.</div>
+        </div>
+    </details>
+
+    <details class="lat-help-sec" id="guia-pantalla" open>
+        <summary><span class="lat-help-num">2</span><span class="lat-help-stitle">Mi brigada y Mi año</span></summary>
+        <div class="lat-help-body">
+            <p>Arriba están las <strong>cifras</strong> de la brigada o del año; debajo, el <strong>panorama</strong> y una fila por estudiante, primero los de mayor riesgo. <strong>Pulse una cifra</strong> y la lista muestra exactamente esos estudiantes: por ejemplo, «Con asignaturas desaprobadas».</p>
+            <dl class="lat-help-dl">
+                <dt>Riesgo alto / Riesgo medio</dt><dd>Estudiantes cuyo nivel más alto, entre todas sus asignaturas en marcha, es alto o medio.</dd>
+                <dt>Con expediente</dt><dd>Tienen un expediente de riesgo abierto en alguna asignatura.</dd>
+                {{^gradeslevels}}<dt>Con asignaturas desaprobadas</dt><dd>En alguna asignatura, el <strong>total del curso</strong> del libro de calificaciones está por debajo del aprobado. Es el total que ve el estudiante: la nota ponderada de lo calificado hasta hoy, así que es la mejor estimación de la nota final mientras el curso está en marcha. Se toma la «calificación para aprobar» del total o, si no la tiene, el porcentaje de aprobado configurado en la asignatura. Cuenta a partir de 2 evaluaciones calificadas (con una, el total es esa evaluación) y solo si el estudiante ya puede ver el total tal como está guardado: no cuenta si tiene notas ocultas en esa asignatura (el panorama lo dice: «sin total») ni si el libro está pendiente de recalcular («Pendiente»: Moodle lo recalcula al abrir el libro y Alerta temprana, cada noche) o tiene un error de cálculo («Error en el libro»: el profesor lo ve en el diagnóstico del curso). Si el profesor puso la nota final a mano, dice «Nota final».</dd>
+                <dt>Con evaluaciones desaprobadas</dt><dd>Tienen alguna evaluación desaprobada que ya pueden ver en su libro de calificaciones.</dd>{{/gradeslevels}}
+                <dt>Con medidas vencidas</dt><dd>Alguna medida del plan de un expediente pasó su fecha sin resultado.</dd>
+                <dt>Con antecedentes</dt><dd>En su <strong>historial</strong> hay asignaturas desaprobadas{{#gradeslevels}} (en este sitio el guía no ve notas: solo cuentan los expedientes){{/gradeslevels}} o expedientes de cursos ya cerrados, de este año o de años anteriores. La marca lleva al historial en la vista del estudiante. Es solo informativa: no cambia el riesgo.</dd>
+                <dt>En riesgo alto sin seguimiento</dt><dd>Llevan al menos <strong>7 días seguidos en riesgo alto</strong> en una asignatura y su profesor no ha registrado ningún seguimiento (ni abierto un expediente) desde que empezó ese riesgo alto. La lista lo indica bajo el nivel de riesgo: «Sin seguimiento (7+ días): MET-2026» (al pasar el ratón, los días en riesgo alto de cada asignatura). Es lo primero que conviene mirar. El riesgo medio no cuenta, porque significa «conviene vigilarlo», y quien acaba de entrar en riesgo alto tampoco: su profesor aún no ha tenido tiempo. Un seguimiento anterior a ese riesgo alto no cuenta. Si la asignatura no guarda instantáneas diarias, cuenta el riesgo alto sin ningún seguimiento.</dd>
+                <dt>Cursos en riesgo</dt><dd>Las asignaturas en riesgo medio o alto, con su puntaje (0 a 100; más alto, más riesgo).</dd>
+                <dt>Desaprobado</dt><dd>{{#gradeslevels}}En este sitio no se muestra: solo el nivel.{{/gradeslevels}}{{^gradeslevels}}Lo desaprobado en cada asignatura: junto a su nombre, en un recuadro, el número de evaluaciones desaprobadas, y en rojo, <span class="lat-gtotal">45 %</span>, el total del curso, cuando el total del curso está por debajo del aprobado. «Ver las evaluaciones» dice cuáles. Pulse la cabecera «Desaprobado» para ordenar de más a menos; otra vez, para volver al orden por riesgo.{{/gradeslevels}}</dd>
+                <dt>Caso</dt><dd>Estado del último seguimiento de sus profesores (pendiente, contactado, en seguimiento, resuelto), expedientes, medidas pendientes y vencidas, y avisos recientes que le enviaron.</dd>
+            </dl>
+            <p><strong>Buscar y filtrar la lista:</strong> encima de la lista hay un buscador por nombre; no importan las mayúsculas ni los acentos («perez» encuentra a «Pérez») y se pueden escribir varias palabras en cualquier orden. También se puede filtrar por <strong>asignatura</strong> y por <strong>situación</strong> (riesgo alto o medio, asignaturas desaprobadas, evaluaciones desaprobadas, 3 o más, sin seguimiento, con expediente, medidas vencidas) y, en <em>Mi año</em>, por <strong>brigada</strong>, y combinarlo todo: por ejemplo, la brigada 21, Bioestadística y «Con 3 o más evaluaciones desaprobadas». Con una asignatura elegida, la lista es la de esa asignatura: el riesgo, los cursos en riesgo, el seguimiento, lo desaprobado y las situaciones del filtro se refieren solo a ella (si el estudiante está peor en otra, se indica debajo, por ejemplo «Riesgo alto en PC»). Pulsar el nombre de una brigada en la tabla del panorama muestra en la lista solo esa brigada. Los filtros solo cambian la lista: las cifras de arriba, el panorama y los informes siguen siendo de todo el año o la brigada. Los filtros se recuerdan al abrir un estudiante y volver.</p>
+            <p><strong>Imprimir lista</strong> imprime la lista tal como está filtrada, en una hoja compacta (estudiante, brigada, riesgo y lo desaprobado con sus evaluaciones): sirve para llevarla a una reunión o guardarla en PDF desde el navegador.</p>
+            <p>La marca <span class="lat-pill lat-lv2">1 aviso reciente</span> indica que un profesor le avisó de ese estudiante en las dos últimas semanas: púlsela para leerlo.</p>
+            <p>El <strong>panorama</strong> (se puede plegar) responde a preguntas que la lista no contesta:</p>
+            <ul>
+                <li><strong>Por asignatura:</strong> una fila por asignatura con la barra del porcentaje de estudiantes en riesgo alto y medio (el total, a la derecha). Si una asignatura concentra el riesgo, el problema puede estar más en la asignatura que en los estudiantes: conviene hablar con su profesor. Las asignaturas con muy pocos estudiantes de la brigada o del año (por ejemplo, quien repite una de otro año) no muestran el porcentaje, porque engaña; en los informes están todas.{{^gradeslevels}} En la misma fila, cuántos estudiantes tienen evaluaciones desaprobadas, cuántos 3 o más y cuántos el total del curso desaprobado, y la evaluación que más desaprueba («Clase práctica 2: 11 de 32»). Si una sola evaluación desaprueba a muchos, conviene hablarlo con su profesor. Pulse una cifra para ver a esos estudiantes en la lista, de más a menos desaprobadas.{{/gradeslevels}}</li>
+                <li><strong>Riesgo por brigada</strong> (solo el jefe de año): en porcentaje, porque las brigadas no tienen el mismo tamaño, con su guía, cuántos están en riesgo alto sin seguimiento y con expediente. Sirve para saber dónde hace falta más ayuda, no para calificar a los guías.</li>
+                <li><strong>Evolución de las últimas 12 semanas:</strong> cuántos estudiantes estaban en riesgo alto y medio cada semana, según las instantáneas diarias. Sirve para ver si lo que se hace da resultado. Aquí no se descuentan las alertas descartadas.</li>
+            </ul>
+        </div>
+    </details>
+
+    <details class="lat-help-sec" id="guia-riesgo">
+        <summary><span class="lat-help-num">3</span><span class="lat-help-stitle">Cómo se calcula el riesgo (resumen)</span></summary>
+        <div class="lat-help-body">
+            <p>Cada asignatura calcula cada noche un <strong>puntaje de riesgo</strong> de 0 a 100 para cada estudiante a partir de lo que registra Moodle: acceso y actividad recientes, tendencia, notas, evaluaciones desaprobadas o sin hacer, tareas y foros. Con ese puntaje y unas reglas (por ejemplo, muchos días sin entrar) cada estudiante queda en <span class="lat-pill lat-lv1">Bajo</span>, <span class="lat-pill lat-lv2">Medio</span> o <span class="lat-pill lat-lv3">Alto</span>.</p>
+            <p>Los umbrales y pesos los ajusta el profesor de cada asignatura; por eso un mismo puntaje puede ser medio en una y alto en otra. En su pantalla el nivel del estudiante es el <strong>más alto</strong> entre sus asignaturas en marcha. Los cursos terminados o que aún no empiezan no cuentan.</p>
+            <p>El nivel es una <strong>alerta para mirar</strong>, no un diagnóstico: un estudiante con baja médica o en rotación puede salir en riesgo. Por eso los profesores pueden <strong>descartar una alerta</strong> con su motivo: esa asignatura deja de contar como riesgo y como «sin seguimiento» en su pantalla, y en la columna <em>Caso</em> aparece «Alerta descartada en …» con el motivo.</p>
+        </div>
+    </details>
+
+    <details class="lat-help-sec" id="guia-estudiante">
+        <summary><span class="lat-help-num">4</span><span class="lat-help-stitle">Un estudiante en todas sus asignaturas</span></summary>
+        <div class="lat-help-body">
+            <p>Al pulsar <strong>Ver detalle</strong> se abre el estudiante en todas sus asignaturas:</p>
+            <ul>
+                <li>su nivel, puntaje, motivos y seguimiento <strong>en cada asignatura</strong>, y los factores que se repiten (por ejemplo, la inactividad en todas suele indicar un problema general, no de una asignatura);</li>
+                {{^gradeslevels}}<li>las <strong>evaluaciones {{#gradesall}}calificadas{{/gradesall}}{{^gradesall}}desaprobadas{{/gradesall}}</strong> de cada asignatura: nombre, categoría del libro, nota, nota para aprobar y fecha. Solo aparecen las que el estudiante ya puede ver en su libro de calificaciones: una evaluación o nota oculta por el profesor no se muestra;</li>{{/gradeslevels}}
+                <li>la evolución del riesgo y las últimas actuaciones de sus profesores (seguimientos, expedientes, medidas y alertas descartadas);</li>
+                <li>los <strong>avisos y notas</strong> del profesor guía (sección siguiente).</li>
+            </ul>
+            <p>No ve los contenidos de los cursos ni el libro de calificaciones completo, y no puede editar seguimientos ni expedientes: eso es de cada profesor.</p>
+        </div>
+    </details>
+
+    <details class="lat-help-sec" id="guia-avisos">
+        <summary><span class="lat-help-num">5</span><span class="lat-help-stitle">Avisos y notas</span></summary>
+        <div class="lat-help-body">
+            <ul>
+                <li><strong>Avisos de los profesores:</strong> desde su asignatura, un profesor puede pulsar <em>Avisar al profesor guía</em>. Le llega un mensaje de Moodle con el texto y el enlace al estudiante, y el aviso queda en la historia. Si la brigada no tiene guía, el aviso le llega al jefe de año.</li>
+                <li><strong>Notas:</strong> en la sección <em>Avisos y notas de acompañamiento</em> del estudiante puede escribir lo que hizo o supo (por ejemplo: «Hablé con ella: tiene un familiar enfermo; irá a las consultas del jueves»). Durante las <strong>primeras 24 horas</strong> puede corregir o borrar su nota; después queda fija. Los avisos no se corrigen, porque ya se enviaron.</li>
+                <li><strong>Quién los ve:</strong> el guía (también el que lo sustituya, porque la historia sigue al estudiante), el jefe de año, la dirección y la administración. <strong>No</strong> los ven los demás profesores ni el estudiante. Aun así, escriba solo lo necesario para ayudar.</li>
+                <li><strong>Quién escribe:</strong> el guía y el jefe de año del estudiante. La dirección las lee, pero solo escribe si la administración le da el permiso <em>Escribir notas de acompañamiento en cualquier estudiante</em>.</li>
+                <li><strong>No confundir con el seguimiento:</strong> la nota que un profesor escribe al pulsar <em>Registrar seguimiento</em> es el registro del caso en su asignatura. Usted también la ve, en <em>Últimas actuaciones</em> de la ficha del estudiante.</li>
+            </ul>
+        </div>
+    </details>
+
+    <details class="lat-help-sec" id="guia-informes">
+        <summary><span class="lat-help-num">6</span><span class="lat-help-stitle">Informes en Excel y PDF</span></summary>
+        <div class="lat-help-body">
+            <p>Con los botones <strong>Excel</strong> y <strong>PDF</strong> de su pestaña descarga el informe con los datos de ese momento (la fecha queda impresa):</p>
+            <ul>
+                <li><strong>Informe de la brigada</strong> (guía): cifras, una fila por estudiante (nivel, asignaturas en riesgo, evaluaciones y asignaturas desaprobadas, caso, sin seguimiento, expedientes, medidas y avisos de las dos últimas semanas), el riesgo por asignatura y la evolución semanal y, en el Excel, las hojas de evaluaciones desaprobadas y de medidas pendientes.</li>
+                <li><strong>Informe del año</strong> (jefe de año): una tabla <strong>por brigada</strong> (guía, % en riesgo alto y medio, expedientes, medidas vencidas, sin seguimiento, avisos; las brigadas sin guía en rojo) y otra <strong>por asignatura</strong> (estudiantes del año en riesgo en cada una y las brigadas más afectadas), la evolución semanal y los estudiantes en riesgo alto. Si una asignatura tiene riesgo en todas las brigadas, el problema está más en la asignatura que en las brigadas.</li>
+                {{^gradeslevels}}<li>Los dos traen además <strong>Desaprobado</strong> (hoja del Excel y página del PDF): la tabla por asignatura y la lista de estudiantes con evaluaciones o asignaturas desaprobadas, de más a menos, con el detalle de cada asignatura.</li>{{/gradeslevels}}
+            </ul>
+            <p>Los dos traen el mismo panorama que la pantalla, adaptado al documento: el Excel con sus gráficos y el PDF con barras de color en las tablas. El PDF es un resumen para imprimir o llevar a una reunión; el Excel lo trae todo. Cada descarga queda registrada.</p>
+        </div>
+    </details>
+
+    <details class="lat-help-sec" id="guia-resumen">
+        <summary><span class="lat-help-num">7</span><span class="lat-help-stitle">Resumen semanal</span></summary>
+        <div class="lat-help-body">
+            {{#digest}}
+            <p>Cada <strong>lunes por la mañana</strong> recibe un mensaje con: estudiantes en riesgo alto y cuántos había en el resumen anterior, quiénes son nuevos, cuántos salieron del riesgo alto, quiénes están sin seguimiento de su profesor, con medidas vencidas y los avisos de los profesores de la última semana, con un botón a su pestaña. El jefe de año recibe además el desglose por brigada (riesgo alto y sin seguimiento, con su guía), sin nombres de estudiantes. Nunca lleva notas, puntajes ni textos de seguimiento; según los ajustes del sitio, puede llevar solo cifras. Si no hay nada que contar, recibe una sola línea «sin novedades» con el botón a su pestaña; si aún no hay evaluaciones calificadas (inicio del semestre, cursos terminados), no se envía nada.</p>
+            <p>Puede elegir si le llega también por correo, o desactivarlo, en sus <a href="{{prefsurl}}">preferencias de notificación</a> (<em>Resumen semanal de tu brigada o de tu año</em>).</p>
+            {{/digest}}
+            {{^digest}}<p>El resumen semanal está <strong>desactivado</strong> en este sitio. Consulte su pestaña con regularidad.</p>{{/digest}}
+            <p>Si la administración lo activa, también recibe cada noche un <strong>aviso</strong> con los estudiantes de su brigada que acaban de pasar a riesgo alto en alguna asignatura.</p>
+        </div>
+    </details>
+
+    <details class="lat-help-sec" id="guia-jefe" {{#iscoordinator}}open{{/iscoordinator}}>
+        <summary><span class="lat-help-num">8</span><span class="lat-help-stitle">Para el jefe de año: nombrar a los profesores guía</span></summary>
+        <div class="lat-help-body">
+            <p>En <em>Mi año</em>, el botón <strong>Profesores guía</strong> lleva a las cohortes (brigadas) de su año:</p>
+            <ul>
+                <li><strong>Nombrar profesor guía</strong> o <strong>Cambiar guía</strong>: busque al profesor por nombre, correo o número (cualquier usuario activo, aunque no tenga cursos) e indique desde cuándo y, si se sabe, hasta cuándo. Al cambiar, marque <em>Sustituir</em> para terminar la asignación del anterior.</li>
+                <li><strong>Terminar</strong>: cierra la asignación hoy. Nada se borra: todo queda en la <em>Historia de asignaciones</em> de la página.</li>
+                <li>Desde esa misma página descarga el informe de cada brigada de su año.</li>
+            </ul>
+            <p>Al empezar un nuevo curso académico, revise que cada brigada tenga su guía para el nuevo período. Al jefe de año lo nombra la administración.</p>
+        </div>
+    </details>
+
+    <details class="lat-help-sec" id="guia-periodo">
+        <summary><span class="lat-help-num">9</span><span class="lat-help-stitle">Período, privacidad y registro</span></summary>
+        <div class="lat-help-body">
+            <ul>
+                <li>Su acceso empieza en la fecha de su nombramiento. Al terminar, conserva la consulta <strong>{{grace}} días</strong> para cerrar lo pendiente, pero ya no puede escribir notas.</li>
+                <li>Queda registrado en Moodle quién consulta una brigada, un estudiante, descarga un informe o escribe un aviso o una nota.</li>
+                <li>Los estudiantes no ven nada de esto.</li>
+            </ul>
+        </div>
+    </details>
+</div>
+
+{{> local_alertatemprana/help_js}}

@@ -1,0 +1,136 @@
+{{!
+    @template local_alertatemprana/expediente
+
+    Alerta temprana: expediente de riesgo de un estudiante.
+
+    Context variables required for this template:
+    * faculty, colectivo, curso, student, brigade, number, measures, canedit
+
+    Example context (json):
+    {"canedit": true, "hasmeasures": false}
+}}
+<div class="lat-wrap lat-exp">
+    <nav class="lat-back">
+        <a href="{{listurl}}">&larr; {{#str}}view_expedientes, local_alertatemprana{{/str}}</a>
+        &middot; <a href="{{studenturl}}">{{#str}}exp_see_student, local_alertatemprana{{/str}}</a>
+    </nav>
+
+    <header class="lat-head">
+        <div class="lat-exp-who">
+            {{{picture}}}
+            <div>
+                <h3 class="lat-title mb-1">{{#str}}exp_title, local_alertatemprana{{/str}}</h3>
+                <div><strong>{{student}}</strong> <span class="lat-pill {{levelclass}}">{{levelname}}</span>{{#levelnote}} <span class="lat-muted">{{levelnote}}</span>{{/levelnote}}</div>
+                {{#hasfactors}}<div class="lat-muted">{{#factors}}{{text}}. {{/factors}}</div>{{/hasfactors}}
+            </div>
+        </div>
+        <div class="lat-head-actions">
+            <span class="lat-muted">{{#str}}exp_export, local_alertatemprana{{/str}} {{{help.exp_export}}}</span>
+            <a class="btn btn-outline-secondary btn-sm" href="{{docxurl}}">Word (.docx)</a>
+            <a class="btn btn-outline-secondary btn-sm" href="{{pdfurl}}">PDF</a>
+        </div>
+    </header>
+
+    <div class="lat-fupbar">
+        <strong>{{#str}}exp_followup, local_alertatemprana{{/str}}:</strong>
+        {{#hasfup}}<span class="lat-status {{fupclass}}">{{fupstatus}}</span> <span class="lat-muted">{{fupdate}}</span>{{/hasfup}}
+        {{^hasfup}}<span class="lat-muted">{{#str}}exp_nofollowup, local_alertatemprana{{/str}}</span>{{/hasfup}}
+        {{#canfollow}}<a class="btn btn-outline-primary btn-sm ms-2" href="{{fupurl}}">{{#str}}fup_add, local_alertatemprana{{/str}}</a>{{/canfollow}}
+        <a class="btn btn-link btn-sm" href="{{followupsurl}}">{{#str}}view_followup, local_alertatemprana{{/str}}</a>
+    </div>
+
+    {{^exists}}
+    <div class="alert alert-info">{{#str}}exp_notcreated, local_alertatemprana{{/str}}
+        {{#canedit}}<a class="btn btn-primary btn-sm ms-2" href="{{editurl}}">{{#str}}exp_create, local_alertatemprana{{/str}}</a>{{/canedit}}
+    </div>
+    {{/exists}}
+    {{#over20}}<div class="alert alert-danger">{{#str}}exp_over20, local_alertatemprana, {{abs_total}}{{/str}}</div>{{/over20}}
+
+    <section class="lat-panel lat-exp-sheet">
+        <div class="lat-exp-heading">
+            <div>{{faculty}}</div>
+            <div>{{#str}}exp_colectivo, local_alertatemprana{{/str}} <u>{{colectivo}}</u></div>
+            <div>{{#str}}exp_curso, local_alertatemprana{{/str}} {{curso}}</div>
+        </div>
+        {{#seq}}<div class="lat-exp-line"><strong>{{#str}}exp_l_seq, local_alertatemprana{{/str}}</strong> {{seq}}</div>{{/seq}}
+        <div class="lat-exp-line"><strong>{{#str}}exp_l_student, local_alertatemprana{{/str}}</strong> {{student}}</div>
+        <div class="lat-exp-line"><strong>{{#str}}exp_l_brigade, local_alertatemprana{{/str}}</strong> {{brigade}}
+            &nbsp;&nbsp; <strong>{{#str}}exp_l_number, local_alertatemprana{{/str}}</strong> {{number}}</div>
+        {{#guide}}<div class="lat-exp-line"><strong>{{#str}}exp_l_guide, local_alertatemprana{{/str}}</strong> {{guide}}</div>{{/guide}}
+        <div class="lat-exp-line"><strong>{{#str}}exp_l_datemade, local_alertatemprana{{/str}}</strong> {{datemadetext}}
+            {{#updatedtext}}<span class="lat-muted"> ({{#str}}exp_updated, local_alertatemprana, {{updatedtext}}{{/str}})</span>{{/updatedtext}}</div>
+
+        <h4 class="lat-exp-sec">{{#str}}exp_current, local_alertatemprana{{/str}} {{{help.exp_data}}}
+            {{#canedit}}<a class="btn btn-outline-primary btn-sm ms-2" href="{{editurl}}">{{#str}}exp_edit_btn, local_alertatemprana{{/str}}</a>{{/canedit}}</h4>
+
+        <div class="lat-exp-line"><u>{{#str}}exp_attendance, local_alertatemprana{{/str}}</u></div>
+        <div class="lat-exp-line">{{#str}}exp_l_hours, local_alertatemprana{{/str}} <strong>{{hours_total}}</strong>
+            &nbsp; 20%: <strong>{{hours_20}}</strong></div>
+        <div class="lat-exp-line">{{#str}}exp_l_absences, local_alertatemprana{{/str}} <strong>{{abs_total}}</strong>
+            {{#str}}exp_l_unjust, local_alertatemprana{{/str}} <strong>{{abs_unjust}}</strong></div>
+        <table class="lat-table lat-exp-fod">
+            <thead>
+                <tr><th rowspan="2">{{#str}}exp_l_absencehours, local_alertatemprana{{/str}}</th><th colspan="5" class="text-center">{{#str}}exp_fod_abbr, local_alertatemprana{{/str}}</th></tr>
+                <tr>
+                    <th>{{#str}}exp_fod_conf, local_alertatemprana{{/str}}</th><th>{{#str}}exp_fod_taller, local_alertatemprana{{/str}}</th>
+                    <th>{{#str}}exp_fod_practice, local_alertatemprana{{/str}}</th><th>{{#str}}exp_fod_seminar, local_alertatemprana{{/str}}</th>
+                    <th>{{#str}}exp_fod_et, local_alertatemprana{{/str}}</th>
+                </tr>
+            </thead>
+            <tbody>
+                <tr><td></td><td>{{fod.conf}}</td><td>{{fod.taller}}</td><td>{{fod.practice}}</td><td>{{fod.seminar}}</td><td>{{fod.et}}</td></tr>
+            </tbody>
+        </table>
+
+        <div class="lat-exp-line mt-3"><u>{{#str}}exp_evaluation, local_alertatemprana{{/str}}</u></div>
+        <div class="lat-exp-line">{{#str}}exp_l_evals, local_alertatemprana{{/str}} <strong>{{eval_total}}</strong>
+            {{#str}}exp_l_evalfail, local_alertatemprana{{/str}} <strong>{{eval_fail}}</strong></div>
+        <ul class="lat-exp-list">
+            <li>{{#str}}exp_l_freq, local_alertatemprana{{/str}} <strong>{{freq_total}}</strong> {{#str}}exp_l_with2, local_alertatemprana{{/str}} <strong>{{freq_fail}}</strong></li>
+            <li>{{#str}}exp_l_part, local_alertatemprana{{/str}} <strong>{{part_total}}</strong> {{#str}}exp_l_with2, local_alertatemprana{{/str}} <strong>{{part_fail}}</strong></li>
+        </ul>
+
+        <h4 class="lat-exp-sec">{{#str}}exp_plan, local_alertatemprana{{/str}} {{{help.exp_plan}}}
+            {{#canedit}}<a class="btn btn-primary btn-sm ms-2" href="{{addurl}}">{{#str}}exp_m_add, local_alertatemprana{{/str}}</a>{{/canedit}}</h4>
+        <div class="lat-scroll">
+            <table class="lat-table lat-exp-plan">
+                <thead>
+                    <tr>
+                        <th>{{#str}}exp_p_measure, local_alertatemprana{{/str}}</th>
+                        <th>{{#str}}exp_p_date, local_alertatemprana{{/str}}</th>
+                        <th>{{#str}}exp_p_assessment, local_alertatemprana{{/str}}</th>
+                        <th>{{#str}}exp_p_studentsign, local_alertatemprana{{/str}}</th>
+                        <th>{{#str}}exp_p_teachersign, local_alertatemprana{{/str}}</th>
+                        {{#canedit}}<th></th>{{/canedit}}
+                    </tr>
+                </thead>
+                <tbody>
+                    {{#measures}}
+                    <tr>
+                        <td><span class="lat-muted">{{type}}</span><br>{{measure}}
+                            {{#hasresult}}<div class="lat-muted">{{#str}}exp_m_result, local_alertatemprana{{/str}}: <strong>{{result}}</strong></div>{{/hasresult}}
+                            {{#hasoutcome}}<span class="lat-pill {{outcomeclass}}">{{outcometext}}</span>{{/hasoutcome}}</td>
+                        <td>{{duedatetext}}</td>
+                        <td>{{#hasprogress}}<span class="lat-pill {{progressclass}}">{{progresstext}}</span><br>{{/hasprogress}}{{assessment}}</td>
+                        <td class="lat-sign"></td>
+                        <td class="lat-sign"></td>
+                        {{#canedit}}<td class="text-nowrap">
+                            <a href="{{editurl}}" class="btn btn-link btn-sm p-0">{{#str}}edit{{/str}}</a> &middot;
+                            <a href="{{deleteurl}}" class="btn btn-link btn-sm p-0 text-danger">{{#str}}delete{{/str}}</a>
+                        </td>{{/canedit}}
+                    </tr>
+                    {{/measures}}
+                    {{^hasmeasures}}
+                    <tr><td colspan="{{#canedit}}6{{/canedit}}{{^canedit}}5{{/canedit}}" class="lat-muted">{{#str}}exp_noplan, local_alertatemprana{{/str}}</td></tr>
+                    {{/hasmeasures}}
+                </tbody>
+            </table>
+        </div>
+        <p class="lat-muted lat-exp-foot">{{#str}}exp_footnote, local_alertatemprana{{/str}}</p>
+
+        {{#notes}}
+        <h4 class="lat-exp-sec">{{#str}}exp_f_notes, local_alertatemprana{{/str}}</h4>
+        <p class="lat-exp-notes">{{notes}}</p>
+        {{/notes}}
+    </section>
+</div>

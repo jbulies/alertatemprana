@@ -1,0 +1,151 @@
+{{!
+    @template local_alertatemprana/itemscores
+
+    Alerta temprana: configurar un examen e introducir las notas de cada pregunta (se guardan solas).
+
+    Context variables required for this template:
+    * itemname, backurl, action, courseid, itemid, sesskey, setup (configuración) o grid (planilla), columns, rows
+
+    Example context (json):
+    {"itemname": "Examen final", "backurl": "#", "action": "#", "courseid": 2, "itemid": 5, "sesskey": "x"}
+}}
+<div class="lat-wrap lat-qs">
+    <header class="lat-head">
+        <div>
+            <h3 class="lat-title">{{#str}}qs_title, local_alertatemprana{{/str}}</h3>
+            <p class="lat-lead mb-0">{{itemname}}</p>
+        </div>
+        <div class="lat-head-actions">
+            <a class="btn btn-outline-secondary btn-sm" href="{{backurl}}">{{#str}}qs_back, local_alertatemprana{{/str}}</a>
+        </div>
+    </header>
+
+    {{#setup}}
+    <section class="lat-panel">
+        <h4>{{#isnew}}{{#str}}qs_setup_new, local_alertatemprana{{/str}}{{/isnew}}{{^isnew}}{{#str}}qs_setup_edit, local_alertatemprana{{/str}}{{/isnew}} {{{help.qs_setup}}}</h4>
+        <form method="post" action="{{action}}" class="lat-qs-setup" id="lat-qs-setup" data-hasscores="{{#hasscores}}1{{/hasscores}}">
+            <input type="hidden" name="id" value="{{courseid}}">
+            <input type="hidden" name="view" value="itemscores">
+            <input type="hidden" name="item" value="{{itemid}}">
+            <input type="hidden" name="action" value="qsetup">
+            <input type="hidden" name="sesskey" value="{{sesskey}}">
+
+            <fieldset class="mb-3">
+                <legend class="lat-qs-legend">{{#str}}qs_scale, local_alertatemprana{{/str}}</legend>
+                <div class="form-check">
+                    <input class="form-check-input" type="radio" name="scale" id="lat-scale-grades" value="grades" {{#grades}}checked{{/grades}}>
+                    <label class="form-check-label" for="lat-scale-grades"><strong>{{#str}}qs_scale_grades, local_alertatemprana{{/str}}</strong> — {{#str}}qs_scale_grades_desc, local_alertatemprana{{/str}}</label>
+                </div>
+                <div class="form-check">
+                    <input class="form-check-input" type="radio" name="scale" id="lat-scale-points" value="points" {{#points}}checked{{/points}}>
+                    <label class="form-check-label" for="lat-scale-points"><strong>{{#str}}qs_scale_points, local_alertatemprana{{/str}}</strong> — {{#str}}qs_scale_points_desc, local_alertatemprana{{/str}}</label>
+                </div>
+            </fieldset>
+
+            <div class="mb-3">
+                <label for="lat-numq" class="lat-qs-legend d-block">{{#str}}qs_numq, local_alertatemprana{{/str}}</label>
+                <div class="lat-qs-quick" role="group" aria-label="{{#str}}qs_numq, local_alertatemprana{{/str}}">
+                    {{#quick}}<button type="button" class="btn btn-sm {{#active}}btn-primary{{/active}}{{^active}}btn-outline-primary{{/active}}" data-lat-numq="{{n}}">{{n}}</button>{{/quick}}
+                    <input type="number" id="lat-numq" name="numq" class="form-control form-control-sm lat-qs-numq" min="{{min}}" max="{{maxq}}" value="{{numq}}" required>
+                </div>
+            </div>
+
+            <div class="mb-3 lat-qs-points-only" {{#grades}}hidden{{/grades}}>
+                <label for="lat-maxall" class="lat-qs-legend d-block">{{#str}}qs_maxall, local_alertatemprana{{/str}}</label>
+                <input type="text" inputmode="decimal" id="lat-maxall" class="form-control form-control-sm lat-qs-numq" value="10">
+                <span class="lat-muted small">{{#str}}qs_maxall_desc, local_alertatemprana{{/str}}</span>
+            </div>
+
+            <details class="mb-3 lat-qs-details">
+                <summary>{{#str}}qs_questions_detail, local_alertatemprana{{/str}}</summary>
+                <table class="lat-table lat-qs-qtable mt-2">
+                    <thead><tr>
+                        <th scope="col">{{#str}}qa_col_question, local_alertatemprana{{/str}}</th>
+                        <th scope="col" class="lat-qs-points-only" {{#grades}}hidden{{/grades}}>{{#str}}qs_max, local_alertatemprana{{/str}}</th>
+                        <th scope="col">{{#str}}qs_name, local_alertatemprana{{/str}}</th>
+                    </tr></thead>
+                    <tbody>
+                        {{#rows}}
+                        <tr data-lat-qrow="{{num}}" {{#hidden}}hidden{{/hidden}}>
+                            <th scope="row">{{#str}}qa_q, local_alertatemprana, {{num}}{{/str}}</th>
+                            <td class="lat-qs-points-only" {{#grades}}hidden{{/grades}}><input type="text" inputmode="decimal" name="max{{num}}" value="{{max}}" class="form-control form-control-sm lat-qs-max" aria-label="{{#str}}qs_max, local_alertatemprana{{/str}} {{num}}"></td>
+                            <td><input type="text" name="name{{num}}" value="{{name}}" maxlength="255" class="form-control form-control-sm" aria-label="{{#str}}qs_name, local_alertatemprana{{/str}} {{num}}"></td>
+                        </tr>
+                        {{/rows}}
+                    </tbody>
+                </table>
+            </details>
+
+            {{#hasscores}}<div class="alert alert-info py-2">{{#str}}qs_setup_keep, local_alertatemprana{{/str}}</div>{{/hasscores}}
+            <button type="submit" class="btn btn-primary">{{#isnew}}{{#str}}qs_setup_create, local_alertatemprana{{/str}}{{/isnew}}{{^isnew}}{{#str}}savechanges{{/str}}{{/isnew}}</button>
+            <a href="{{cancelurl}}" class="btn btn-secondary">{{#str}}cancel{{/str}}</a>
+        </form>
+    </section>
+    {{/setup}}
+
+    {{#grid}}
+    <section class="lat-panel">
+        <p class="mb-2">{{intro}} {{{help.qs_grid}}}</p>
+        <p class="lat-muted small mb-2">{{scalelabel}} · {{#str}}qs_numq_n, local_alertatemprana, {{numq}}{{/str}} · <a href="{{setupurl}}">{{#str}}qs_change_setup, local_alertatemprana{{/str}}</a>{{#lastchange}} · {{lastchange}}{{/lastchange}}</p>
+
+        <div class="lat-qs-toolbar">
+            {{#hasgroups}}
+            <div>
+                <label for="lat-qs-group" class="small d-block">{{#str}}item_brigade, local_alertatemprana{{/str}}</label>
+                <select id="lat-qs-group" class="form-select form-select-sm">
+                    <option value="">{{#str}}qa_allbrigades, local_alertatemprana{{/str}}</option>
+                    {{#groups}}<option value="{{value}}">{{label}}</option>{{/groups}}
+                </select>
+            </div>
+            {{/hasgroups}}
+            <div>
+                <label for="lat-qs-sort" class="small d-block">{{#str}}qs_sort, local_alertatemprana{{/str}}</label>
+                <select id="lat-qs-sort" class="form-select form-select-sm">
+                    <option value="last">{{#str}}qs_sort_last, local_alertatemprana{{/str}}</option>
+                    <option value="first">{{#str}}qs_sort_first, local_alertatemprana{{/str}}</option>
+                </select>
+            </div>
+            <div class="form-check lat-qs-check">
+                <input class="form-check-input" type="checkbox" id="lat-qs-incomplete">
+                <label class="form-check-label small" for="lat-qs-incomplete">{{#str}}qs_only_incomplete, local_alertatemprana{{/str}}</label>
+            </div>
+            {{#grades}}
+            <div class="form-check lat-qs-check">
+                <input class="form-check-input" type="checkbox" id="lat-qs-advance" checked>
+                <label class="form-check-label small" for="lat-qs-advance">{{#str}}qs_autoadvance, local_alertatemprana{{/str}}</label>
+            </div>
+            {{/grades}}
+            <div class="lat-qs-status" id="lat-qs-status" role="status" aria-live="polite" data-state="saved">{{#str}}qs_status_saved, local_alertatemprana{{/str}}</div>
+        </div>
+        <p class="lat-muted small mb-1" id="lat-qs-count"></p>
+
+        <div class="lat-scroll lat-qs-scroll">
+            <table class="lat-table lat-qs-grid" id="lat-qs-grid">
+                <thead>
+                    <tr>
+                        <th scope="col" class="lat-qs-n">#</th>
+                        <th scope="col" class="lat-qs-student">{{#str}}student, local_alertatemprana{{/str}}</th>
+                        {{#columns}}<th scope="col" class="lat-qs-qcol" title="{{name}}">{{label}}<span class="lat-qs-range">{{range}}</span></th>{{/columns}}
+                        {{#points}}<th scope="col" class="lat-qs-calc">{{#str}}qs_col_sum, local_alertatemprana{{/str}}</th>{{/points}}
+                        {{#hastable}}<th scope="col" class="lat-qs-calc">{{#str}}qa_col_bytable, local_alertatemprana{{/str}}</th>{{/hastable}}
+                        <th scope="col" class="lat-qs-calc">{{#str}}qa_col_book, local_alertatemprana{{/str}}</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {{#rows}}
+                    <tr data-userid="{{userid}}" data-last="{{last}}" data-first="{{first}}" data-groups="{{groupids}}" data-bookcat="{{bookcat}}">
+                        <td class="lat-qs-n"></td>
+                        <th scope="row" class="lat-qs-student">{{name}}<span class="lat-subject-year">{{groupnames}}</span></th>
+                        {{#cells}}<td class="lat-qs-cell"><input type="text" inputmode="decimal" autocomplete="off" class="lat-qs-in" data-q="{{q}}" value="{{value}}" aria-label="{{name}}, {{#str}}qa_q, local_alertatemprana, {{q}}{{/str}}"></td>{{/cells}}
+                        {{#points}}<td class="lat-qs-calc lat-qs-sum"></td>{{/points}}
+                        {{#hastable}}<td class="lat-qs-calc lat-qs-table"></td>{{/hastable}}
+                        <td class="lat-qs-calc lat-qs-book">{{#grades}}{{bookcat}}{{/grades}}{{^grades}}{{bookvalue}}{{/grades}}</td>
+                    </tr>
+                    {{/rows}}
+                </tbody>
+            </table>
+        </div>
+        <p class="lat-muted small mt-2 mb-0">{{#str}}qs_footer, local_alertatemprana{{/str}}</p>
+    </section>
+    {{/grid}}
+</div>

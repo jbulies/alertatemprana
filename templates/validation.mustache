@@ -1,0 +1,118 @@
+{{!
+    @template local_alertatemprana/validation
+
+    Alerta temprana: validación del modelo contra una evaluación real.
+
+    Context variables required for this template:
+    * hasitems, items, action, courseid, cutoff, threshold, computed
+
+    Example context (json):
+    {}
+}}
+<div class="lat-wrap">
+    <header class="lat-head">
+        <div>
+            <h3 class="lat-title">{{#str}}view_validation, local_alertatemprana{{/str}}</h3>
+            <p class="lat-lead mb-0">{{#str}}val_intro, local_alertatemprana{{/str}}</p>
+        </div>
+    </header>
+
+    {{^hasitems}}
+    <div class="lat-empty"><p class="lat-lead mb-0">{{#str}}val_noitems, local_alertatemprana{{/str}}</p></div>
+    {{/hasitems}}
+
+    {{#hasitems}}
+    <section class="lat-panel">
+        <form method="get" action="{{action}}" class="lat-valform">
+            <input type="hidden" name="id" value="{{courseid}}">
+            <input type="hidden" name="view" value="validation">
+            <div>
+                <label for="lat-item">{{#str}}val_item, local_alertatemprana{{/str}} {{{help.val_item}}}</label>
+                <select id="lat-item" name="item" class="form-select">
+                    {{#items}}<option value="{{value}}" {{#selected}}selected{{/selected}}>{{name}}</option>{{/items}}
+                </select>
+                {{#failrule}}<div class="lat-muted">{{failrule}}</div>{{/failrule}}
+            </div>
+            <div>
+                <label for="lat-cutoff">{{#str}}val_cutoff, local_alertatemprana{{/str}} {{{help.val_cutoff}}}</label>
+                <input id="lat-cutoff" type="date" name="cutoff" value="{{cutoff}}" class="form-control">
+                <div class="lat-muted">{{#str}}val_cutoff_hint, local_alertatemprana{{/str}}{{#suggested}} {{#str}}val_cutoff_suggested, local_alertatemprana, {{suggested}}{{/str}}{{/suggested}}{{#cutoffweek}} <strong>{{cutoffweek}}</strong>{{/cutoffweek}}</div>
+            </div>
+            <div>
+                <label for="lat-threshold">{{#str}}val_threshold, local_alertatemprana{{/str}} {{{help.val_threshold}}}</label>
+                <input id="lat-threshold" type="number" step="0.5" min="0" max="100" name="threshold" value="{{threshold}}" class="form-control">
+                <div class="lat-muted">{{#str}}val_threshold_hint, local_alertatemprana{{/str}}</div>
+            </div>
+            <div>
+                <input type="hidden" name="excludejust" value="0">
+                <div class="form-check">
+                    <input class="form-check-input" type="checkbox" id="lat-excludejust" name="excludejust" value="1" {{#excludejust}}checked{{/excludejust}}>
+                    <label class="form-check-label" for="lat-excludejust">{{#str}}val_excludejust, local_alertatemprana{{/str}}</label>
+                </div>
+                <div class="lat-muted">{{#str}}val_excludejust_hint, local_alertatemprana{{/str}}{{#hasjustified}} <strong>{{#str}}val_justified_n, local_alertatemprana, {{njustified}}{{/str}}</strong>{{/hasjustified}}</div>
+            </div>
+            <div class="lat-valform-go">
+                <button type="submit" class="btn btn-primary">{{#str}}val_run, local_alertatemprana{{/str}}</button>
+            </div>
+        </form>
+    </section>
+    {{/hasitems}}
+
+    {{#toofew}}<div class="alert alert-warning">{{#str}}val_toofew, local_alertatemprana{{/str}}</div>{{/toofew}}
+    {{#onegroup}}<div class="alert alert-warning">{{#str}}val_onegroup, local_alertatemprana, {{n}}{{/str}}</div>{{/onegroup}}
+
+    {{#computed}}
+    <div class="lat-subhead"><span>{{#str}}h_val_kpis, local_alertatemprana{{/str}}</span> {{{help.val_kpis}}}</div>
+    <div class="lat-kpis">
+        <div class="lat-kpi lat-kpi-total"><div class="lat-kpi-value">{{n}}</div><div class="lat-kpi-label">{{#str}}val_n, local_alertatemprana{{/str}}</div></div>
+        <div class="lat-kpi lat-lv3"><div class="lat-kpi-value">{{nfail}}</div><div class="lat-kpi-label">{{#str}}val_failed, local_alertatemprana{{/str}} ({{prevalence}} %)</div></div>
+        <div class="lat-kpi {{aucclass}}"><div class="lat-kpi-value">{{auc}}</div><div class="lat-kpi-label">AUC ({{auc_lo}} – {{auc_hi}})</div></div>
+    </div>
+    {{#hasfa}}<div class="alert alert-info">{{fatext}}</div>{{/hasfa}}
+
+    <div class="lat-cols lat-cols-even">
+        <section class="lat-panel">
+            <h4>{{#str}}val_roc, local_alertatemprana{{/str}} {{{help.val_roc}}}</h4>
+            {{{roc}}}
+            <p class="lat-muted">{{#str}}val_roc_legend, local_alertatemprana, {{besthreshold}}{{/str}}</p>
+        </section>
+
+        <section class="lat-panel">
+            <h4>{{#str}}val_confusion, local_alertatemprana{{/str}} {{{help.val_confusion}}}</h4>
+            <table class="lat-confusion">
+                <thead><tr><td></td><th scope="col">{{#str}}val_failed, local_alertatemprana{{/str}}</th><th scope="col">{{#str}}val_passed, local_alertatemprana{{/str}}</th></tr></thead>
+                <tbody>
+                    <tr><th scope="row">{{#str}}val_cm_alert, local_alertatemprana, {{threshold}}{{/str}}</th><td class="lat-cm-good">{{tp}}</td><td class="lat-cm-bad">{{fp}}</td></tr>
+                    <tr><th scope="row">{{#str}}val_cm_noalert, local_alertatemprana{{/str}}</th><td class="lat-cm-bad">{{fn}}</td><td class="lat-cm-good">{{tn}}</td></tr>
+                </tbody>
+            </table>
+            <table class="lat-table lat-metrics">
+                <tbody>
+                {{#rows}}
+                <tr><th scope="row">{{name}}<div class="lat-muted">{{hint}}</div></th><td><strong>{{value}}</strong></td><td class="lat-muted">{{ci}}</td></tr>
+                {{/rows}}
+                </tbody>
+            </table>
+            <p class="lat-muted">{{#str}}val_best, local_alertatemprana, {"t": "{{besthreshold}}", "se": "{{bestsens}}", "sp": "{{bestspec}}"}{{/str}}</p>
+        </section>
+    </div>
+
+    <section class="lat-panel">
+        <h4>{{#str}}val_distribution, local_alertatemprana{{/str}} {{{help.val_dist}}}</h4>
+        {{{distribution}}}
+    </section>
+
+    <section class="lat-panel">
+        <div class="lat-panel-head">
+            <h4>{{#str}}val_paragraph, local_alertatemprana{{/str}} {{{help.val_text}}}</h4>
+            <span class="lat-btngroup">
+                <a class="btn btn-outline-secondary btn-sm" href="{{exporturl}}">{{#str}}export_csv, local_alertatemprana{{/str}}</a>
+                <a class="btn btn-outline-secondary btn-sm" href="{{xlsxurl}}">{{#str}}export_xlsx, local_alertatemprana{{/str}}</a>
+            </span>
+        </div>
+        <textarea class="form-control lat-paragraph" rows="6" readonly>{{text}}</textarea>
+        <p class="lat-muted">{{#str}}val_caveat, local_alertatemprana{{/str}}</p>
+        {{#cancfg}}<a href="{{cfgurl}}">{{#str}}val_adjust, local_alertatemprana{{/str}}</a>{{/cancfg}}
+    </section>
+    {{/computed}}
+</div>

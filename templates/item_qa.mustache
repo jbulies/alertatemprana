@@ -1,0 +1,181 @@
+{{!
+    @template local_alertatemprana/item_qa
+
+    Alerta temprana: análisis por pregunta de un ítem (dificultad, discriminación, confiabilidad y decisión por pregunta).
+
+    Context variables required for this template:
+    * show, empty, emptytext, canedit, entryurl, isquiz, grades, computed, kpis, questions, chart, matrix, frontier,
+      mismatch, notes, warn, groupoptions, help, shortnote, midnote, midtitle, shortexam, research, researchrows
+
+    Example context (json):
+    {"show": true, "empty": true, "emptytext": "Todavía no hay notas por pregunta.", "canedit": true, "entryurl": "#"}
+}}
+<section class="lat-panel lat-qa" id="lat-qa">
+    <div class="lat-qa-head">
+        <h4 class="mb-0">{{#str}}h_qa, local_alertatemprana{{/str}} {{{help.qa_section}}}</h4>
+        <div class="lat-qa-tools">
+            {{^empty}}{{#hasgroups}}
+            <form method="get" action="{{action}}#lat-qa" class="lat-qa-groupform">
+                <input type="hidden" name="id" value="{{courseid}}">
+                <input type="hidden" name="view" value="item">
+                <input type="hidden" name="item" value="{{itemid}}">
+                <label class="visually-hidden" for="lat-qgroup">{{#str}}item_brigade, local_alertatemprana{{/str}}</label>
+                <select id="lat-qgroup" name="qgroup" class="form-select form-select-sm" data-lat-autosubmit>
+                    {{#groupoptions}}<option value="{{value}}" {{#selected}}selected{{/selected}}>{{label}}</option>{{/groupoptions}}
+                </select>
+                <noscript><button type="submit" class="btn btn-sm btn-secondary">{{#str}}go{{/str}}</button></noscript>
+            </form>
+            {{/hasgroups}}{{/empty}}
+            {{#canedit}}
+            <a class="btn btn-primary btn-sm" href="{{entryurl}}">{{#empty}}{{#str}}qa_btn_start, local_alertatemprana{{/str}}{{/empty}}{{^empty}}{{#str}}qa_btn_edit, local_alertatemprana{{/str}}{{/empty}}</a>
+            {{/canedit}}
+        </div>
+    </div>
+
+    {{#empty}}<p class="lat-muted mt-2 mb-0">{{emptytext}}</p>{{/empty}}
+
+    {{^empty}}
+    <ul class="lat-qa-notes lat-muted">
+        <li>{{analyzed}}</li>
+        {{#notes}}<li>{{text}}</li>{{/notes}}
+    </ul>
+    {{#warn}}<div class="alert alert-warning py-2">{{warn}}</div>{{/warn}}
+
+    {{#computed}}
+    <div class="lat-subhead"><span>{{#str}}h_qa_kpis, local_alertatemprana{{/str}}</span> {{{help.qa_kpis}}}</div>
+    <div class="lat-kpis lat-qa-kpis">
+        {{#kpis}}
+        <div class="lat-kpi {{class}}">
+            <div class="lat-kpi-value">{{value}}</div>
+            <div class="lat-kpi-label">{{label}}</div>
+            {{#note}}<div class="lat-qa-kpinote">{{note}}</div>{{/note}}
+        </div>
+        {{/kpis}}
+    </div>
+    <div class="lat-qa-after">
+    {{#shortnote}}
+    <div class="lat-qa-explain">
+        <p class="lat-qa-explain-title">{{title}}</p>
+        <ul>
+            {{#points}}<li><strong>{{lead}}</strong> {{text}}</li>{{/points}}
+        </ul>
+    </div>
+    {{/shortnote}}
+    {{#midnote}}<p class="lat-qa-midnote"><strong>{{midtitle}}</strong> {{midnote}}</p>{{/midnote}}
+    {{#research}}
+    <details class="lat-qa-research">
+        <summary>{{#str}}qa_research_title, local_alertatemprana{{/str}}</summary>
+        <ul>
+            {{#researchrows}}<li><strong>{{label}}</strong> <span class="lat-muted">{{text}}</span></li>{{/researchrows}}
+        </ul>
+        <p class="lat-muted small mb-0">{{research}}</p>
+    </details>
+    {{/research}}
+    </div>
+    {{#tablenotes}}<p class="lat-muted small mb-1">{{text}}</p>{{/tablenotes}}
+    {{#notablenote}}<p class="lat-muted small mb-1">{{notablenote}}</p>{{/notablenote}}
+
+    <div class="lat-subhead"><span>{{#str}}h_qa_questions, local_alertatemprana{{/str}}</span> {{{help.qa_questions}}}</div>
+    <div class="lat-scroll">
+        <table class="lat-table lat-qa-table">
+            <thead>
+                <tr>
+                    <th scope="col">{{#str}}qa_col_question, local_alertatemprana{{/str}}</th>
+                    {{#bank}}<th scope="col" class="lat-qa-num">{{#str}}qa_col_answered, local_alertatemprana{{/str}}</th>{{/bank}}
+                    {{#grades}}<th scope="col" class="lat-qa-num">5</th><th scope="col" class="lat-qa-num">4</th><th scope="col" class="lat-qa-num">3</th><th scope="col" class="lat-qa-num">2</th>{{/grades}}
+                    <th scope="col" class="lat-qa-num">{{#str}}qa_col_pass, local_alertatemprana{{/str}}</th>
+                    {{^grades}}<th scope="col" class="lat-qa-num">{{#str}}qa_col_mean, local_alertatemprana{{/str}}</th>{{/grades}}
+                    <th scope="col">{{#str}}qa_col_p, local_alertatemprana{{/str}}</th>
+                    <th scope="col">{{#str}}qa_col_d, local_alertatemprana{{/str}}</th>
+                    <th scope="col" class="lat-qa-num">{{#str}}qa_col_r, local_alertatemprana{{/str}}</th>
+                    <th scope="col" class="lat-qa-num">{{#str}}qa_col_var, local_alertatemprana{{/str}}</th>
+                    {{^bank}}<th scope="col" class="lat-qa-num">{{#str}}qa_col_alphadel, local_alertatemprana{{/str}}</th>{{/bank}}
+                    <th scope="col" class="lat-qa-dec">{{#str}}qa_col_decision, local_alertatemprana{{/str}}</th>
+                </tr>
+            </thead>
+            <tbody>
+                {{#questions}}
+                <tr>
+                    <th scope="row" class="lat-qa-qname">
+                        {{label}}
+                        {{#qname}}<span class="lat-qa-bankname">{{qname}}</span>{{/qname}}
+                        {{#name}}<span class="lat-subject-year">{{name}}</span>{{/name}}
+                        {{#random}}<span class="lat-subject-year">{{#str}}item_question_random, local_alertatemprana{{/str}}</span>{{/random}}
+                    </th>
+                    {{#bank}}<td class="lat-qa-num">{{answered}}</td>{{/bank}}
+                    {{#counts}}<td class="lat-qa-num">{{n}}</td>{{/counts}}
+                    <td class="lat-qa-num">{{passrate}}</td>
+                    {{^grades}}<td class="lat-qa-num lat-nowrap">{{mean}}</td>{{/grades}}
+                    <td class="lat-qa-measure"><strong>{{p}}</strong>{{#plabel}}<br><span class="lat-pill {{pclass}}" title="{{#str}}qa_p_title, local_alertatemprana{{/str}}">{{plabel}}</span>{{/plabel}}</td>
+                    <td class="lat-qa-measure"><strong>{{d}}</strong>{{#dlabel}}<br><span class="lat-pill {{dclass}}">{{dlabel}}</span>{{/dlabel}}</td>
+                    <td class="lat-qa-num"><span class="{{rclass}}-text">{{r}}</span></td>
+                    <td class="lat-qa-num">{{var}}</td>
+                    {{^bank}}<td class="lat-qa-num">{{#alphaup}}<strong>{{alphadel}} ▲</strong>{{/alphaup}}{{^alphaup}}{{alphadel}}{{/alphaup}}</td>{{/bank}}
+                    <td class="lat-qa-dec"><span class="lat-pill {{decclass}}">{{decshort}}</span> <span class="lat-qa-dectext">{{decision}}</span></td>
+                </tr>
+                {{/questions}}
+            </tbody>
+        </table>
+    </div>
+
+    <div class="{{^widematrix}}lat-cols lat-cols-even {{/widematrix}}mt-3">
+        {{#chart}}
+        <div class="lat-qa-chart">
+            <h5 class="lat-qhead">{{#str}}h_qa_chart, local_alertatemprana{{/str}}</h5>
+            {{{chart}}}
+        </div>
+        {{/chart}}
+        {{#hasmatrix}}
+        <div>
+            <h5 class="lat-qhead">{{#str}}h_qa_matrix, local_alertatemprana{{/str}} {{{help.qa_matrix}}}</h5>
+            <div class="lat-scroll">
+                <table class="lat-table lat-qa-matrix">
+                    <thead><tr><th scope="col">{{#str}}item_brigade, local_alertatemprana{{/str}}</th>{{#matrixheads}}<th scope="col" class="lat-qa-num">{{label}}</th>{{/matrixheads}}</tr></thead>
+                    <tbody>
+                        {{#matrix}}
+                        <tr><th scope="row">{{name}} <span class="lat-muted small">({{n}})</span></th>{{#cells}}<td class="lat-qa-num"><span class="lat-pill {{class}}">{{pct}} %</span></td>{{/cells}}</tr>
+                        {{/matrix}}
+                    </tbody>
+                </table>
+            </div>
+        </div>
+        {{/hasmatrix}}
+    </div>
+
+    {{#hasmismatch}}
+    <div class="lat-subhead mt-3"><span>{{#str}}h_qa_mismatch, local_alertatemprana{{/str}}</span> {{{help.qa_mismatch}}}</div>
+    <div class="lat-scroll">
+        <table class="lat-table">
+            <thead><tr>
+                <th scope="col">{{#str}}student, local_alertatemprana{{/str}}</th>
+                <th scope="col">{{#str}}item_brigade, local_alertatemprana{{/str}}</th>
+                <th scope="col">{{#str}}qa_col_combo, local_alertatemprana{{/str}}</th>
+                <th scope="col">{{#str}}qa_col_bytable, local_alertatemprana{{/str}}</th>
+                <th scope="col">{{#str}}qa_col_book, local_alertatemprana{{/str}}</th>
+            </tr></thead>
+            <tbody>
+                {{#mismatch}}
+                <tr><td><a href="{{url}}">{{name}}</a></td><td>{{groups}}</td><td class="lat-nowrap">{{combo}}</td><td><strong>{{table}}</strong></td><td>{{book}}</td></tr>
+                {{/mismatch}}
+            </tbody>
+        </table>
+    </div>
+    {{/hasmismatch}}
+
+    {{#hasfrontier}}
+    <div class="lat-subhead mt-3"><span>{{#str}}h_qa_frontier, local_alertatemprana{{/str}}</span> {{{help.qa_frontier}}}</div>
+    <p class="lat-muted small">{{frontierdesc}}</p>
+    <ul class="lat-qa-frontier">
+        {{#frontier}}<li><a href="{{url}}">{{name}}</a> <span class="lat-muted">{{groups}}</span> · <span class="lat-nowrap">{{text}}</span></li>{{/frontier}}
+    </ul>
+    {{/hasfrontier}}
+    {{/computed}}
+    {{/empty}}
+</section>
+{{#js}}
+document.querySelectorAll('#lat-qa [data-lat-autosubmit]').forEach(function(select) {
+    select.addEventListener('change', function() {
+        select.form.submit();
+    });
+});
+{{/js}}

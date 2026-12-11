@@ -1,0 +1,138 @@
+{{!
+    @template local_alertatemprana/usage
+
+    Alerta temprana: uso del plugin por persona y por asignatura (administrador o gestor del sitio).
+
+    Context variables required for this template:
+    * enabled, settingsurl, action, help, periods, roles, inactive, xlsxurl, kpis, people, courses
+
+    Example context (json):
+    {"enabled": true, "settingsurl": "https://example.com/admin/settings.php?section=local_alertatemprana", "action": "https://example.com/local/alertatemprana/usage.php", "help": {"usage": "", "usage_people": "", "usage_courses": "", "usage_effect": ""}, "sincenote": "", "latest": "Última instantánea: 04/12/26", "periods": [{"value": 30, "label": "Últimos 30 días", "selected": true}], "roles": [{"value": "", "label": "Todos", "selected": true}], "inactive": false, "xlsxurl": "https://example.com/local/alertatemprana/usage.php?download=1", "kpis": [{"value": "3 de 5", "label": "Personas que entraron", "class": "lat-lv2"}], "haspeople": true, "people": [{"name": "Ana Pérez", "url": "https://example.com/user/profile.php?id=3", "roles": "Profesor (2 asignaturas)", "days": 4, "hits": 12, "last": "03/12/26", "nouse": false, "pages": "Estudiantes, Seguimiento", "followups": 3, "messages": 1, "expedientes": 0, "notes": 0, "justified": 1, "unattended": 2, "hasunattended": true, "ontime": "3 de 4"}], "hascourses": true, "courses": [{"short": "MET-2026", "fullname": "Metodología", "url": "https://example.com/local/alertatemprana/index.php?id=3", "teachers": "Ana Pérez", "visits": 12, "last": "03/12/26", "nouse": false, "actions": 4, "high": 5, "unattended": 2, "hasunattended": true, "cases": 4, "ontime": "3 de 4", "left": 1}]}
+}}
+<div class="lat-wrap">
+    <header class="lat-head">
+        <div>
+            <h3 class="lat-title">{{#str}}usage_title, local_alertatemprana{{/str}} {{{help.usage}}}</h3>
+            <p class="lat-lead mb-0">{{#str}}usage_intro, local_alertatemprana{{/str}}</p>
+            {{#latest}}<p class="lat-muted mb-0">{{latest}}</p>{{/latest}}
+        </div>
+        {{#enabled}}
+        <div class="lat-head-actions">
+            <a class="btn btn-outline-secondary btn-sm" href="{{xlsxurl}}">{{#pix}}f/spreadsheet, core{{/pix}} Excel</a>
+        </div>
+        {{/enabled}}
+    </header>
+
+    {{^enabled}}
+    <div class="lat-empty">
+        <p class="lat-lead">{{#str}}usage_disabled, local_alertatemprana{{/str}}</p>
+        <a class="btn btn-primary" href="{{settingsurl}}">{{#str}}usage_enable, local_alertatemprana{{/str}}</a>
+    </div>
+    {{/enabled}}
+
+    {{#enabled}}
+    <div class="lat-toolbar">
+        <form method="get" action="{{action}}" class="lat-filter">
+            <label class="visually-hidden" for="lat-ud">{{#str}}usage_period, local_alertatemprana{{/str}}</label>
+            <select id="lat-ud" name="days" class="form-select form-select-sm">
+                {{#periods}}<option value="{{value}}"{{#selected}} selected{{/selected}}>{{label}}</option>{{/periods}}
+            </select>
+            <label class="visually-hidden" for="lat-ur">{{#str}}usage_col_roles, local_alertatemprana{{/str}}</label>
+            <select id="lat-ur" name="role" class="form-select form-select-sm">
+                {{#roles}}<option value="{{value}}"{{#selected}} selected{{/selected}}>{{label}}</option>{{/roles}}
+            </select>
+            <div class="form-check mb-0">
+                <input class="form-check-input" type="checkbox" id="lat-ui" name="inactive" value="1"{{#inactive}} checked{{/inactive}}>
+                <label class="form-check-label" for="lat-ui">{{#str}}usage_onlyinactive, local_alertatemprana{{/str}}</label>
+            </div>
+            <button type="submit" class="btn btn-secondary btn-sm">{{#str}}apply, local_alertatemprana{{/str}}</button>
+        </form>
+    </div>
+    {{#sincenote}}<div class="alert alert-info">{{sincenote}}</div>{{/sincenote}}
+
+    <div class="lat-kpis">
+        {{#kpis}}<div class="lat-kpi {{class}}"><div class="lat-kpi-value">{{value}}</div><div class="lat-kpi-label">{{label}}</div></div>{{/kpis}}
+    </div>
+    <p class="lat-muted">{{#str}}usage_effect_note, local_alertatemprana{{/str}} {{{help.usage_effect}}}</p>
+
+    <section class="lat-panel">
+        <div class="lat-panel-head"><h4>{{#str}}usage_people, local_alertatemprana{{/str}} {{{help.usage_people}}}</h4></div>
+        {{#haspeople}}
+        <div class="lat-scroll">
+            <table class="lat-table lat-usage-table">
+                <thead><tr>
+                    <th scope="col">{{#str}}usage_col_person, local_alertatemprana{{/str}}</th>
+                    <th scope="col">{{#str}}usage_col_days, local_alertatemprana{{/str}}</th>
+                    <th scope="col">{{#str}}usage_col_visits, local_alertatemprana{{/str}}</th>
+                    <th scope="col">{{#str}}usage_col_last, local_alertatemprana{{/str}}</th>
+                    <th scope="col">{{#str}}usage_col_pages, local_alertatemprana{{/str}}</th>
+                    <th scope="col">{{#str}}usage_col_followups, local_alertatemprana{{/str}}</th>
+                    <th scope="col">{{#str}}usage_col_expedientes, local_alertatemprana{{/str}}</th>
+                    <th scope="col">{{#str}}usage_col_notes, local_alertatemprana{{/str}}</th>
+                    <th scope="col">{{#str}}usage_col_justified, local_alertatemprana{{/str}}</th>
+                    <th scope="col">{{#str}}usage_col_unattended, local_alertatemprana{{/str}}</th>
+                    <th scope="col">{{#str}}usage_col_ontime, local_alertatemprana{{/str}}</th>
+                </tr></thead>
+                <tbody>
+                {{#people}}
+                <tr>
+                    <th scope="row"><a href="{{url}}">{{name}}</a><div class="lat-muted small">{{roles}}</div></th>
+                    <td>{{#nouse}}<span class="lat-pill lat-lv2">{{days}}</span>{{/nouse}}{{^nouse}}{{days}}{{/nouse}}</td>
+                    <td>{{hits}}</td>
+                    <td>{{last}}</td>
+                    <td>{{pages}}</td>
+                    <td>{{followups}}{{#messages}}<div class="lat-muted small">{{#str}}usage_messages, local_alertatemprana, {{messages}}{{/str}}</div>{{/messages}}</td>
+                    <td>{{expedientes}}</td>
+                    <td>{{notes}}</td>
+                    <td>{{justified}}</td>
+                    <td>{{#hasunattended}}<span class="lat-pill lat-lv3">{{unattended}}</span>{{/hasunattended}}{{^hasunattended}}{{unattended}}{{/hasunattended}}</td>
+                    <td>{{ontime}}</td>
+                </tr>
+                {{/people}}
+                </tbody>
+            </table>
+        </div>
+        {{/haspeople}}
+        {{^haspeople}}<p class="lat-muted">{{#str}}usage_nopeople, local_alertatemprana{{/str}}</p>{{/haspeople}}
+    </section>
+
+    <section class="lat-panel">
+        <div class="lat-panel-head"><h4>{{#str}}usage_courses, local_alertatemprana{{/str}} {{{help.usage_courses}}}</h4></div>
+        {{#hascourses}}
+        <div class="lat-scroll">
+            <table class="lat-table lat-usage-table">
+                <thead><tr>
+                    <th scope="col">{{#str}}usage_col_course, local_alertatemprana{{/str}}</th>
+                    <th scope="col">{{#str}}usage_col_teachers, local_alertatemprana{{/str}}</th>
+                    <th scope="col">{{#str}}usage_col_visits, local_alertatemprana{{/str}}</th>
+                    <th scope="col">{{#str}}usage_col_last, local_alertatemprana{{/str}}</th>
+                    <th scope="col">{{#str}}usage_col_actions, local_alertatemprana{{/str}}</th>
+                    <th scope="col">{{#str}}usage_col_high, local_alertatemprana{{/str}}</th>
+                    <th scope="col">{{#str}}usage_col_unattended, local_alertatemprana{{/str}}</th>
+                    <th scope="col">{{#str}}usage_col_cases, local_alertatemprana{{/str}}</th>
+                    <th scope="col">{{#str}}usage_col_ontime, local_alertatemprana{{/str}}</th>
+                    <th scope="col">{{#str}}usage_col_left, local_alertatemprana{{/str}}</th>
+                </tr></thead>
+                <tbody>
+                {{#courses}}
+                <tr>
+                    <th scope="row"><a href="{{url}}" title="{{fullname}}">{{short}}</a></th>
+                    <td>{{teachers}}</td>
+                    <td>{{#nouse}}<span class="lat-pill lat-lv2">{{visits}}</span>{{/nouse}}{{^nouse}}{{visits}}{{/nouse}}</td>
+                    <td>{{last}}</td>
+                    <td>{{actions}}</td>
+                    <td>{{high}}</td>
+                    <td>{{#hasunattended}}<span class="lat-pill lat-lv3">{{unattended}}</span>{{/hasunattended}}{{^hasunattended}}{{unattended}}{{/hasunattended}}</td>
+                    <td>{{cases}}</td>
+                    <td>{{ontime}}</td>
+                    <td>{{left}}</td>
+                </tr>
+                {{/courses}}
+                </tbody>
+            </table>
+        </div>
+        {{/hascourses}}
+        {{^hascourses}}<p class="lat-muted">{{#str}}usage_nocourses, local_alertatemprana{{/str}}</p>{{/hascourses}}
+    </section>
+    {{/enabled}}
+</div>

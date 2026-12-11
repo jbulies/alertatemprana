@@ -1,0 +1,152 @@
+{{!
+    @template local_alertatemprana/students
+
+    Alerta temprana: lista de estudiantes.
+
+    Context variables required for this template:
+    * rows, head, levelchips, paging, filter, q, exporturl, total
+
+    Example context (json):
+    {}
+}}
+<div class="lat-wrap">
+    <header class="lat-head">
+        <div>
+            <h3 class="lat-title">{{#str}}view_students, local_alertatemprana{{/str}} {{{help.students}}}</h3>
+            <p class="lat-muted mb-0">{{#str}}students_count, local_alertatemprana, {{total}}{{/str}}</p>
+        </div>
+        <span class="lat-btngroup">
+            <a class="btn btn-outline-secondary btn-sm" href="{{exporturl}}">{{#str}}export_csv, local_alertatemprana{{/str}}</a>
+            <a class="btn btn-outline-secondary btn-sm" href="{{xlsxurl}}">{{#str}}export_xlsx, local_alertatemprana{{/str}}</a>
+        </span>
+    </header>
+
+    {{#banner.has}}
+    <div class="alert {{banner.class}}">{{banner.text}}</div>
+    {{/banner.has}}
+
+    <div class="lat-toolbar">
+        <nav class="lat-chips" aria-label="{{#str}}filter_level, local_alertatemprana{{/str}}">
+            {{#levelchips}}<a class="lat-chip {{class}} {{#active}}is-active{{/active}}" href="{{url}}">{{label}}</a>{{/levelchips}}
+            {{{help.levelchips}}}
+        </nav>
+        {{#filter}}
+        <form method="get" action="{{action}}" class="lat-filter">
+            {{#hidden}}<input type="hidden" name="{{name}}" value="{{value}}">{{/hidden}}
+            <label class="visually-hidden" for="lat-q">{{#str}}search{{/str}}</label>
+            <input id="lat-q" type="search" name="q" value="{{q}}" class="form-control form-control-sm" placeholder="{{#str}}search{{/str}}">
+            {{#hasgroups}}
+            <label class="visually-hidden" for="lat-group">{{#str}}group{{/str}}</label>
+            <select id="lat-group" name="group" class="form-select form-select-sm">
+                {{#groups}}<option value="{{value}}" {{#selected}}selected{{/selected}}>{{name}}</option>{{/groups}}
+            </select>
+            {{/hasgroups}}
+            <button type="submit" class="btn btn-secondary btn-sm">{{#str}}apply, local_alertatemprana{{/str}}</button>
+        </form>
+        {{/filter}}
+    </div>
+
+    {{#hasrows}}
+    <form method="post" action="{{bulkurl}}" id="lat-bulkform">
+    <input type="hidden" name="id" value="{{courseid}}">
+    <input type="hidden" name="sesskey" value="{{sesskey}}">
+    {{#canbulk}}
+    <div class="lat-bulkbar">
+        <span class="lat-muted" id="lat-bulkcount" data-none="{{#str}}bulk_none, local_alertatemprana{{/str}}" data-some="{{#str}}bulk_selected, local_alertatemprana{{/str}}">{{#str}}bulk_none, local_alertatemprana{{/str}}</span>
+        <label class="visually-hidden" for="lat-bulkaction">{{#str}}bulk_action, local_alertatemprana{{/str}}</label>
+        <select id="lat-bulkaction" name="bulkaction" class="form-select form-select-sm">
+            {{#bulkactions}}<option value="{{value}}">{{name}}</option>{{/bulkactions}}
+        </select>
+        <button type="submit" class="btn btn-primary btn-sm" id="lat-bulkgo" disabled>{{#str}}bulk_go, local_alertatemprana{{/str}}</button>
+        {{{help.bulk}}}
+    </div>
+    {{/canbulk}}
+    <div class="lat-scroll">
+        <table class="lat-table">
+            <thead>
+                <tr>
+                    {{#canbulk}}<th scope="col" class="lat-checkcol"><input type="checkbox" id="lat-checkall" aria-label="{{#str}}bulk_all, local_alertatemprana{{/str}}"></th>{{/canbulk}}
+                    {{#head.name}}<th scope="col"><a href="{{url}}">{{label}}</a>{{#asc}} ▲{{/asc}}{{#desc}} ▼{{/desc}}</th>{{/head.name}}
+                    {{#head.score}}<th scope="col"><a href="{{url}}">{{label}}</a>{{#asc}} ▲{{/asc}}{{#desc}} ▼{{/desc}} {{{help.riskcol}}}</th>{{/head.score}}
+                    <th scope="col">{{#str}}col_factors, local_alertatemprana{{/str}} {{{help.whycol}}}</th>
+                    {{#head.access}}<th scope="col"><a href="{{url}}">{{label}}</a>{{#asc}} ▲{{/asc}}{{#desc}} ▼{{/desc}}</th>{{/head.access}}
+                    {{#head.grade}}<th scope="col"><a href="{{url}}">{{label}}</a>{{#asc}} ▲{{/asc}}{{#desc}} ▼{{/desc}}</th>{{/head.grade}}
+                    <th scope="col">{{#str}}col_tasks, local_alertatemprana{{/str}}</th>
+                    {{#head.status}}<th scope="col"><a href="{{url}}">{{label}}</a>{{#asc}} ▲{{/asc}}{{#desc}} ▼{{/desc}}</th>{{/head.status}}
+                    <th scope="col"><span class="visually-hidden">{{#str}}actions, local_alertatemprana{{/str}}</span></th>
+                </tr>
+            </thead>
+            <tbody>
+                {{#rows}}
+                <tr>
+                    {{#canbulk}}<td class="lat-checkcol"><input type="checkbox" class="lat-rowcheck" name="userids[]" value="{{uid}}" aria-label="{{name}}"></td>{{/canbulk}}
+                    <td>
+                        <div class="lat-person">
+                            {{{picture}}}
+                            <div>
+                                <a class="lat-case-name" href="{{url}}">{{name}}</a>
+                                {{#groups}}<div class="lat-muted">{{groups}}</div>{{/groups}}{{#mybrigade}}<span class="lat-pill lat-mine">{{#str}}guide_mine, local_alertatemprana{{/str}}</span>{{/mybrigade}}{{#repeat}} <span class="lat-pill lat-lv2 lat-repeat" title="{{repeat}}" aria-hidden="true">{{#str}}hist_repeat_pill, local_alertatemprana{{/str}}</span><span class="visually-hidden">{{repeat}}</span>{{/repeat}}
+                            </div>
+                        </div>
+                    </td>
+                    <td>
+                        <div class="lat-meter {{levelclass}}">
+                            <div class="lat-bar"><span style="width: {{barpct}}%;"></span></div>
+                            <strong>{{score}}</strong>
+                        </div>
+                        <span class="lat-pill {{levelclass}}">{{levelname}}</span>{{#forced}} <span class="lat-muted" title="{{forcedtext}}">*</span>{{/forced}}
+                        {{#dismissed}}<div><span class="lat-dis" title="{{#disuntil}}{{#str}}dis_until, local_alertatemprana, {{disuntil}}{{/str}}{{/disuntil}}">{{#str}}dis_badge, local_alertatemprana, {{disreason}}{{/str}}</span></div>{{/dismissed}}
+                    </td>
+                    <td class="lat-col-why">{{#factors}}<div class="lat-factor-line">{{text}}</div>{{/factors}}</td>
+                    <td>{{last}}</td>
+                    <td>{{gradeavg}}</td>
+                    <td>{{tasks}}</td>
+                    <td>{{#hasstatus}}<span class="lat-status {{statusclass}}">{{status}}</span>{{/hasstatus}}</td>
+                    <td class="lat-row-actions">
+                        <a class="btn btn-outline-secondary btn-sm" href="{{url}}">{{#str}}detail, local_alertatemprana{{/str}}</a>
+                        {{#canfollow}}<a class="btn btn-outline-primary btn-sm" href="{{followurl}}">{{#str}}fup_add, local_alertatemprana{{/str}}</a>{{/canfollow}}
+                    </td>
+                </tr>
+                {{/rows}}
+            </tbody>
+        </table>
+    </div>
+    </form>
+    {{{paging}}}
+    {{/hasrows}}
+    {{^hasrows}}
+    <div class="lat-empty"><p class="lat-lead mb-0">{{#str}}students_none, local_alertatemprana{{/str}}</p></div>
+    {{/hasrows}}
+</div>
+{{#canbulk}}
+{{#js}}
+(function() {
+    var form = document.getElementById('lat-bulkform');
+    if (!form) {
+        return;
+    }
+    var all = document.getElementById('lat-checkall');
+    var boxes = Array.prototype.slice.call(form.querySelectorAll('.lat-rowcheck'));
+    var go = document.getElementById('lat-bulkgo');
+    var count = document.getElementById('lat-bulkcount');
+    var update = function() {
+        var n = boxes.filter(function(b) {
+            return b.checked;
+        }).length;
+        go.disabled = n === 0;
+        count.textContent = n === 0 ? count.getAttribute('data-none') : count.getAttribute('data-some').replace('{n}', n);
+        all.checked = n > 0 && n === boxes.length;
+        all.indeterminate = n > 0 && n < boxes.length;
+    };
+    all.addEventListener('change', function() {
+        boxes.forEach(function(b) {
+            b.checked = all.checked;
+        });
+        update();
+    });
+    boxes.forEach(function(b) {
+        b.addEventListener('change', update);
+    });
+})();
+{{/js}}
+{{/canbulk}}

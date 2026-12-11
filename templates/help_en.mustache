@@ -1,0 +1,620 @@
+{{!
+    @template local_alertatemprana/help_en
+
+    Early warning: help manual for teachers (English).
+
+    Context variables required for this template:
+    * urls (overview, students, item, followup, expedientes, validation, settings, help)
+    * canconfigure, enabled, notifyteachers, notifystudents, coursename, roles, hasroles
+    * cfg (amber, red, greenlast, amberlast, window, activedays, inactive_amber, inactive_red, passpercent,
+      perf_red, fail_amber, fail_red, fail_min, grace_weeks, appliedpct, forumposts, exp_hours)
+    * weights [{name, weight, share, unused}], rules {inactivity, performance, failures, useweights}
+
+    Example context (json):
+    {"cfg": {"amber": 40, "amberwidth": 30, "redwidth": 30} }
+}}
+<div class="lat-wrap lat-help" id="lat-help">
+    {{> local_alertatemprana/help_roles}}
+    <header class="lat-head">
+        <div>
+            <h3 class="lat-title">Help</h3>
+            <p class="lat-lead mb-0">A short manual for teachers: what Early warning does, how it calculates risk and how to use each screen. Values marked <span class="lat-help-val">this course</span> are those of the current settings of <strong>{{coursename}}</strong>.</p>
+        </div>
+        <div class="lat-head-actions">
+            <button type="button" class="btn btn-outline-secondary btn-sm" data-lat-help="expand">Expand all</button>
+            <button type="button" class="btn btn-outline-secondary btn-sm" data-lat-help="collapse">Collapse all</button>
+        </div>
+    </header>
+
+    {{^enabled}}
+    <div class="alert alert-warning">Early warning is <strong>disabled</strong> in this course: nothing is calculated or stored. {{#canconfigure}}You can enable it in <a href="{{urls.settings}}">Settings</a>.{{/canconfigure}}{{^canconfigure}}Ask a teacher with editing rights to enable it.{{/canconfigure}}</div>
+    {{/enabled}}
+
+    <div class="lat-help-search">
+        <label for="lat-help-q" class="visually-hidden">Search the help</label>
+        <input type="search" id="lat-help-q" class="form-control" placeholder="Search the help (for example: threshold, risk file, Excel, inactivity)…" autocomplete="off">
+        <p class="lat-muted mb-0 mt-1" id="lat-help-noresults" hidden>No section contains that text.</p>
+    </div>
+
+    <nav class="lat-chips lat-help-toc" aria-label="Help contents">
+        <a class="lat-chip" href="#ayuda-que-es">What it is</a>
+        <a class="lat-chip" href="#ayuda-pasos">Getting started</a>
+        <a class="lat-chip" href="#ayuda-calculo">How it is calculated</a>
+        <a class="lat-chip" href="#ayuda-reglas">Rules</a>
+        <a class="lat-chip" href="#ayuda-fechas">Course dates</a>
+        <a class="lat-chip" href="#ayuda-pantallas">Screens</a>
+        <a class="lat-chip" href="#ayuda-descartar">Dismissing alerts</a>
+        <a class="lat-chip" href="#ayuda-diagnostico">Diagnostics</a>
+        <a class="lat-chip" href="#ayuda-global">All their courses</a>
+        <a class="lat-chip" href="#ayuda-avisos">Notifications</a>
+        <a class="lat-chip" href="#ayuda-exportar">Export</a>
+        <a class="lat-chip" href="#ayuda-ciclo">New cycle</a>
+        <a class="lat-chip" href="#ayuda-permisos">Permissions and privacy</a>
+        <a class="lat-chip" href="#ayuda-limites">Limitations</a>
+        <a class="lat-chip" href="#ayuda-faq">FAQ</a>
+        <a class="lat-chip" href="#ayuda-glosario">Glossary</a>
+    </nav>
+
+    {{! ===================== What it is ===================== }}
+    <details class="lat-help-sec" id="ayuda-que-es" open>
+        <summary><span class="lat-help-num">1</span><span class="lat-help-stitle">What is Early warning?</span></summary>
+        <div class="lat-help-body">
+            <p>Every day, Early warning calculates an <strong>academic risk score from 0 to 100</strong> for each student in the course, based on their activity in Moodle and their assessment results. The score places the student in a level:</p>
+            <div class="lat-help-levels">
+                <div class="lat-kpi lat-lv1"><div class="lat-kpi-value">0–{{cfg.greenlast}}</div><div class="lat-kpi-label"><span class="lat-pill lat-lv1">Low</span> No warning signs.</div></div>
+                <div class="lat-kpi lat-lv2"><div class="lat-kpi-value">{{cfg.amber}}–{{cfg.amberlast}}</div><div class="lat-kpi-label"><span class="lat-pill lat-lv2">Medium</span> Worth keeping an eye on.</div></div>
+                <div class="lat-kpi lat-lv3"><div class="lat-kpi-value">{{cfg.red}}–100</div><div class="lat-kpi-label"><span class="lat-pill lat-lv3">High</span> Needs intervention.</div></div>
+                <div class="lat-kpi lat-lv0"><div class="lat-kpi-value">—</div><div class="lat-kpi-label"><span class="lat-pill lat-lv0">No data</span> Not enough information yet.</div></div>
+            </div>
+            <p class="lat-muted">Cut-offs in <span class="lat-help-val">this course</span>: medium from {{cfg.amber}}, high from {{cfg.red}}.</p>
+            <p>Besides the score, the plugin:</p>
+            <ul>
+                <li><strong>explains</strong> the risk indicator by indicator and rule by rule, so you know <em>why</em> a student is at risk;</li>
+                <li>lets you record the <strong>follow-up</strong> of each case and send the student a supportive message;</li>
+                <li>produces the faculty's official <strong>risk file</strong> (Word or PDF);</li>
+                <li>analyses each assessment <strong>by brigade</strong> with the faculty's table model;</li>
+                <li><strong>validates statistically</strong> whether the alert anticipated who failed;</li>
+                <li>exports everything to <strong>Excel</strong> with charts.</li>
+            </ul>
+            <div class="lat-help-tip">
+                <strong>Important:</strong> the alert helps you decide; it is not a verdict. A high score means that student <em>is worth a look</em>; the final judgement is always the teacher's. Students see none of this.
+            </div>
+        </div>
+    </details>
+
+    {{! ===================== Getting started ===================== }}
+    <details class="lat-help-sec" id="ayuda-pasos" open>
+        <summary><span class="lat-help-num">2</span><span class="lat-help-stitle">Getting started</span></summary>
+        <div class="lat-help-body">
+            <ol class="lat-help-steps">
+                <li>
+                    <strong>Check the course dates.</strong>
+                    <span>In the <em>course settings</em>, check the start and end dates. The plugin only reads data from the start date and uses the end date to know how many weeks are left.</span>
+                </li>
+                <li>
+                    <strong>Adjust the settings.</strong>
+                    <span>Set the minimum pass grade, the thresholds and the assessments that should not count.{{#canconfigure}} <a href="{{urls.settings}}">Go to Settings</a>.{{/canconfigure}}</span>
+                </li>
+                <li>
+                    <strong>Look at the Overview.</strong>
+                    <span>At a glance: how many students are in each level and who needs attention. <a href="{{urls.overview}}">Go to the Overview</a>.</span>
+                </li>
+                <li>
+                    <strong>Open each case.</strong>
+                    <span>From the <a href="{{urls.students}}">Students</a> list, click <em>View detail</em> to see why the student is at risk.</span>
+                </li>
+                <li>
+                    <strong>Record the follow-up.</strong>
+                    <span>Note what you did (contact, interview…) and, if needed, create the risk file. <a href="{{urls.followup}}">Go to Follow-up</a>.</span>
+                </li>
+            </ol>
+            <div class="lat-help-tip">The calculation updates itself: grades, submissions, quiz attempts, forum posts and enrolments are reflected immediately. Only the students' last access can take up to 30 minutes; if you want it instantly, click <strong>Refresh</strong> in the top bar.</div>
+        </div>
+    </details>
+
+    {{! ===================== Calculation ===================== }}
+    <details class="lat-help-sec" id="ayuda-calculo">
+        <summary><span class="lat-help-num">3</span><span class="lat-help-stitle">How the risk is calculated</span></summary>
+        <div class="lat-help-body">
+            <p>The score is a <strong>weighted average of eight indicators</strong>. Each indicator ranges from 0 (no risk) to 1 (maximum risk). If an indicator has no data (for example, there are no grades yet), it is left out and the weights of the others are redistributed.</p>
+            <div class="lat-scroll">
+                <table class="lat-table">
+                    <thead><tr><th>Indicator</th><th>Weight in <span class="lat-help-val">this course</span> (and its share of the total)</th></tr></thead>
+                    <tbody>
+                        {{#weights}}
+                        <tr>
+                            <td><strong>{{name}}</strong></td>
+                            <td>
+                                {{#unused}}<span class="lat-muted">0 · does not count</span>{{/unused}}
+                                {{^unused}}
+                                <div class="lat-meter"><div class="lat-bar"><span style="width: {{share}}%;"></span></div><span>{{weight}} <span class="lat-muted">({{share}} %)</span></span></div>
+                                {{/unused}}
+                            </td>
+                        </tr>
+                        {{/weights}}
+                    </tbody>
+                </table>
+            </div>
+            <dl class="lat-help-dl" id="lat-help-dl">
+                <dt>Inactivity</dt><dd>Days since the last access to the course. It is 0 with one day or less and reaches 1 at the days for high risk ({{cfg.inactive_red}} in <span class="lat-help-val">this course</span>).</dd>
+                <dt>Access frequency</dt><dd>Distinct days with activity in the recent window ({{cfg.window}} days) compared with the expected ones ({{cfg.activedays}}).</dd>
+                <dt>Activity trend</dt><dd>Whether active days dropped compared with the previous period of the same length.</dd>
+                <dt>Assessment performance</dt><dd>Weighted average (in %) compared with the minimum pass grade ({{cfg.passpercent}} %).</dd>
+                <dt>Failed assessments</dt><dd>Share, by weight, of the assessments already graded that are below the pass grade.</dd>
+                <dt>Assessments without a result</dt><dd>Share of the assessments already held in which the student has no grade. A gradebook assessment counts as «held» for a student when at least {{cfg.appliedpct}} % of <strong>their brigade</strong> (or of the whole course, if they have no brigade) has a grade: this way, grading one brigade first does not leave the others «without a result». A quiz counts when its closing date has passed without an attempt; a quiz with no closing date never counts. Assignments with online submission go to the assignments indicator. Grades marked as <em>excluded</em> in the gradebook do not count, nor do assessments first graded before the student enrolled. On the student page, each assessment shows as «No result» or «Pending».</dd>
+                <dt>Assignments not submitted</dt><dd>Overdue assignments not submitted. Late submissions count half.</dd>
+                <dt>Forum participation</dt><dd>Posts in the recent window compared with the expected ones ({{cfg.forumposts}}). If nobody in the course uses the forums, it is not taken into account.</dd>
+            </dl>
+
+            <h5 class="lat-help-h">Which assessments count</h5>
+            <ul>
+                <li><strong>Quizzes</strong> (the best attempt is used), <strong>manual items</strong> in the gradebook (exams, seminars, face-to-face assessments) and any other <strong>graded activity</strong>.</li>
+                <li><strong>Assignments</strong> are looked at separately, by their submission.</li>
+                <li>Each assessment is compared with <strong>its own pass grade</strong> (the one set in the gradebook or, if there is none, {{cfg.passpercent}} %). On a 0 to 5 scale, passing with 3 equals 60 %.</li>
+                <li>{{#rules.useweights}}In <span class="lat-help-val">this course</span> the <strong>gradebook weights are respected</strong>{{/rules.useweights}}{{^rules.useweights}}In <span class="lat-help-val">this course</span> all assessments weigh <strong>the same</strong> (the gradebook weights are not used){{/rules.useweights}}: nested categories, weighted mean, natural, etc. Items with weight 0 and extra credit do not count.</li>
+                <li>In Settings you can <strong>exclude</strong> activities or assessments that should not have an influence (for example, an initial diagnostic test).</li>
+            </ul>
+
+            <h5 class="lat-help-h">Reading an example</h5>
+            <div class="lat-help-example">
+                <div class="lat-thermo-wrap">
+                    <div class="lat-thermo">
+                        <span class="lat-zone lat-lv1" style="width: {{cfg.amber}}%;"></span>
+                        <span class="lat-zone lat-lv2" style="width: {{cfg.amberwidth}}%;"></span>
+                        <span class="lat-zone lat-lv3" style="width: {{cfg.redwidth}}%;"></span>
+                    </div>
+                    <div class="lat-marker" style="left: 68%;"><span>68</span></div>
+                </div>
+                <p class="mb-0">A student with <strong>68 points</strong> is in the red zone. On their page, the <em>Why this score</em> section shows how many points each indicator contributes; for example: 22 for inactivity, 18 for performance, 12 for assignments not submitted… The contributions add up to the score.</p>
+            </div>
+        </div>
+    </details>
+
+    {{! ===================== Rules ===================== }}
+    <details class="lat-help-sec" id="ayuda-reglas">
+        <summary><span class="lat-help-num">4</span><span class="lat-help-stitle">Minimum level rules</span></summary>
+        <div class="lat-help-body">
+            <p>Some situations justify an alert on their own even if the overall score is low. Three rules set a <strong>minimum level</strong> for them. They are evaluated <strong>separately</strong> and every rule met appears as a reason on the student page.</p>
+            <div class="lat-scroll">
+                <table class="lat-table">
+                    <thead><tr><th>Rule</th><th><span class="lat-pill lat-lv2">Medium</span> when…</th><th><span class="lat-pill lat-lv3">High</span> when…</th><th>In <span class="lat-help-val">this course</span></th></tr></thead>
+                    <tbody>
+                        <tr>
+                            <td><strong>Inactivity</strong></td>
+                            <td>{{cfg.inactive_amber}} days without logging in{{#rules.inactivecap}}, or {{cfg.inactive_red}} if grades are fine{{/rules.inactivecap}}</td>
+                            <td>{{#rules.inactivecap}}{{cfg.inactive_red}} days without logging in plus an academic signal (performance or failed assessments), or {{cfg.inactive_long}} days without logging in{{/rules.inactivecap}}{{^rules.inactivecap}}{{cfg.inactive_red}} days without logging in{{/rules.inactivecap}}</td>
+                            <td>{{#rules.inactivity}}<span class="lat-status lat-st-resolved">On</span>{{/rules.inactivity}}{{^rules.inactivity}}<span class="lat-status lat-st-none">Off</span>{{/rules.inactivity}}</td>
+                        </tr>
+                        <tr>
+                            <td><strong>Performance</strong></td>
+                            <td>Weighted average below {{cfg.passpercent}} % (with at least 2 grades)</td>
+                            <td>Average at or below {{cfg.perf_red}} %</td>
+                            <td>{{#rules.performance}}<span class="lat-status lat-st-resolved">On</span>{{/rules.performance}}{{^rules.performance}}<span class="lat-status lat-st-none">Off</span>{{/rules.performance}}</td>
+                        </tr>
+                        <tr>
+                            <td><strong>Failed assessments</strong></td>
+                            <td>{{cfg.fail_amber}} % or more (by weight) of the graded assessments</td>
+                            <td>{{cfg.fail_red}} % or more and at least 2 failed</td>
+                            <td>{{#rules.failures}}<span class="lat-status lat-st-resolved">On</span>{{/rules.failures}}{{^rules.failures}}<span class="lat-status lat-st-none">Off</span>{{/rules.failures}}</td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+            <ul>
+                <li>The failed assessments rule needs at least {{cfg.fail_min}} graded assessments.</li>
+                {{#rules.inactivecap}}<li><strong>Inactivity alone does not reach high</strong> until {{cfg.inactive_long}} days: where Moodle supports face-to-face teaching, not logging in is not dropping out if grades are fine. Red is kept for students who, besides not logging in, are doing badly in their assessments, or who have disappeared altogether. It is changed in Settings (<em>Inactivity alone reaches at most medium risk</em>); in an online course, where the platform is the classroom, it is better to turn it off. The score does not reach high from activity alone either: if the student has no grades or overdue assignments in the subject yet, it is capped at medium risk (note «activity only»).</li>{{/rules.inactivecap}}
+                <li><strong>Without assessments in Moodle the risk is not calculated.</strong> If the subject has nothing in the gradebook and no assignments with a due date, only activity would be left, which is not enough to tell who is at risk: its students show «No data» («no assessments in Moodle»), a notice explains it and the subject does not count in My year, My brigade or the management view. Creating the assessments is enough, face-to-face ones too as manual items.</li>
+                <li><strong>Signals add up</strong>: if the inactivity rule and an academic one (performance or failed assessments) are met at the same time, the level goes up to <span class="lat-pill lat-lv3">High</span>. Performance and failed assessments together do not add up: both come from the grades.</li>
+                <li>In the tables, below the level label you see the score («score 42») or, if the level is set by a rule, the reason («due to failed assessments»): in that case the number would only be the rule's threshold. In case lists the reason is already in the bullets.</li>
+                <li>The <strong>final level</strong> is the highest of the score's level and the rules' minimums. If a rule raises the level, the student page says so with a «forced level» note.</li>
+                <li>Because the rules act on the score itself, the alert you see is exactly the one validated statistically in the Validation tab.</li>
+            </ul>
+        </div>
+    </details>
+
+    {{! ===================== Dates ===================== }}
+    <details class="lat-help-sec" id="ayuda-fechas">
+        <summary><span class="lat-help-num">5</span><span class="lat-help-stitle">Course dates, initial weeks and short courses</span></summary>
+        <div class="lat-help-body">
+            <ul>
+                <li><strong>Nothing before the start date counts</strong>: no accesses, quizzes, assignments, grades or forum posts. A reused course does not carry over data from the previous year.</li>
+                <li><strong>Initial preliminary weeks</strong> ({{cfg.grace_weeks}} in <span class="lat-help-val">this course</span>): at the beginning students are still joining, so the inactivity rule does not apply and no notifications are sent. The grade rules do apply.</li>
+                <li><strong>Short courses and rotations</strong>: if the course has an end date, the preliminary weeks shorten automatically (one per five weeks of length: 3–4 weeks, none; 5–9, one) and the activity window shrinks to a third of the length, with a minimum of 7 days.</li>
+                <li><strong>Urgent cases</strong>: when 4 weeks or fewer are left, high-risk students are marked as <span class="lat-urgent">Urgent</span>.</li>
+                <li><strong>When the course ends</strong>, the calculation is frozen at the end date, no more notifications are sent and the daily snapshots stop after 14 days. If teaching ended earlier (for example, the last week only had a face-to-face presentation and the grade), it is frozen when the activity ended: the day by which half of the students had logged in for the last time, if that leaves at least one week before the end. Those weeks without classes do not count as «no access»; a student who stopped logging in long before their classmates is still flagged. The course banner says so.</li>
+            </ul>
+            <div class="lat-help-tip lat-help-warn">If the course has no end date, the plugin works the same, but it cannot show the weeks left or mark urgent cases. The Overview warns about it.</div>
+        </div>
+    </details>
+
+    {{! ===================== Screens ===================== }}
+    <div class="lat-subhead" id="ayuda-pantallas"><span>The screens, one by one</span></div>
+
+    <details class="lat-help-sec">
+        <summary><span class="lat-help-num">6</span><span class="lat-help-stitle">Overview</span></summary>
+        <div class="lat-help-body">
+            <p>A snapshot of the group at a glance. With the <strong>brigade</strong> selector you can see a single brigade.</p>
+            <div class="lat-help-tip"><strong>Where the brigade comes from.</strong> If the course category (or a parent one, for example the year) has <strong>cohorts</strong>, each student's brigade is their cohort in that category: there is no need to create groups in the course. If there are no cohorts, the <strong>course groups</strong> are used. The risk file keeps the brigade the student had when it was opened, even if the cohort is renamed later.</div>
+            <div class="lat-triage lat-help-mini" role="img" aria-label="Example of a triage bar">
+                <div class="lat-seg lat-lv1" style="width: 60%;">18 Low</div>
+                <div class="lat-seg lat-lv2" style="width: 25%;">7 Medium</div>
+                <div class="lat-seg lat-lv3" style="width: 15%;">5 High</div>
+            </div>
+            <ul>
+                <li><strong>Course calendar</strong>: current week, progress and weeks left.</li>
+                <li><strong>Distribution by level</strong> (the coloured bar) and <strong>key figures</strong>. Click a figure to go to the filtered list. The <strong>average score</strong> is the mean risk score (0 to 100) of the whole group; do not confuse it with the <span class="lat-pill lat-lv2">Medium risk</span> level.</li>
+                <li><strong>Need attention</strong>: medium and high-risk students with their main factors and the follow-up status.</li>
+                <li><strong>Group activity</strong>: heat map by day and week of the course. Light gaps show days with little activity.</li>
+                <li><strong>Most frequent risk factors</strong>: which problem repeats most in the group.</li>
+                <li>Charts of <strong>risk trend</strong> (from the daily snapshots) and <strong>average score by brigade</strong>.</li>
+            </ul>
+            <a class="btn btn-outline-secondary btn-sm" href="{{urls.overview}}">Go to the Overview</a>
+        </div>
+    </details>
+
+    <details class="lat-help-sec">
+        <summary><span class="lat-help-num">7</span><span class="lat-help-stitle">Students</span></summary>
+        <div class="lat-help-body">
+            <p>The full list, with filters by <strong>level</strong>, <strong>brigade</strong> and <strong>name</strong>. Click a column heading to sort.</p>
+            <ul>
+                <li><strong>Factors</strong>: each student's most important access factor and academic factor.</li>
+                <li><strong>Assignments</strong> and <strong>last access</strong>.</li>
+                <li><strong>Actions</strong>: <em>View detail</em> opens the student page; <em>Record follow-up</em> opens the follow-up form.</li>
+                <li>The <span class="lat-dis">Alert dismissed</span> pill shows that a teacher dismissed the alert; the <em>Dismissed alerts</em> filter shows them all.</li>
+            </ul>
+            <h5 class="lat-help-h">Bulk actions</h5>
+            <p>Tick the boxes of several students (or the one in the header for the whole page), choose an action and click <strong>Apply to selected</strong>:</p>
+            <ul>
+                <li><strong>Record follow-up</strong> for all of them at once (status, note, next review and, if you wish, a message).</li>
+                <li><strong>Send message</strong>: the course's supportive message in each student's language, or your own text with <code>{name}</code> and <code>{course}</code>.</li>
+                <li><strong>Create risk files</strong> for those who do not have one yet, with the assessments suggested from the gradebook.</li>
+                <li><strong>Dismiss alert</strong>, for example for a whole group on rotation.</li>
+            </ul>
+            <p>Before the action is applied you will see the list of students and a form to fill in the details.</p>
+            <a class="btn btn-outline-secondary btn-sm" href="{{urls.students}}">Go to Students</a>
+        </div>
+    </details>
+
+    <details class="lat-help-sec">
+        <summary><span class="lat-help-num">8</span><span class="lat-help-stitle">Student page</span></summary>
+        <div class="lat-help-body">
+            <p>Opened with <em>View detail</em> from the list. It is the screen that best explains each case:</p>
+            <ol>
+                <li><strong>Header</strong>: photo, brigade, last access, course week and the large score with its level.</li>
+                <li><strong>Why at risk</strong>: the rules met, each with its level.</li>
+                <li><strong>Thermometer</strong>: where the score falls between the green, amber and red zones.</li>
+                <li><strong>Why this score</strong>: each indicator with the points it contributes, its weight and a sentence explaining it. Indicators with weight 0 show as «does not count».</li>
+                <li><strong>Weekly trend</strong> of the risk and of each indicator's contribution. The <em>Interventions</em> points mark the weeks in which action was taken (follow-up, risk file or measure), so you can see how the risk changed afterwards.</li>
+                <li><strong>Heat map</strong> of their activity.</li>
+                <li><strong>Case history</strong>: in a single timeline, the follow-ups, the opening of the risk file, the measures with their result and assessment, and the alerts dismissed or reactivated.</li>
+                <li><strong>Assessments</strong> (their result compared with the group average, weight and status) and <strong>assignments</strong> (due date and status).</li>
+            </ol>
+            <p>From the student page you can also <strong>Dismiss alert</strong> (see the next section) and open <strong>View in all their courses</strong>.</p>
+            <div class="lat-help-tip">Before talking to the student, look at <em>Why this score</em>: it tells you whether the problem is platform attendance, grades or submissions.</div>
+        </div>
+    </details>
+
+    <details class="lat-help-sec" id="ayuda-descartar">
+        <summary><span class="lat-help-num">9</span><span class="lat-help-stitle">Dismissing an alert (false alarm or justified risk)</span></summary>
+        <div class="lat-help-body">
+            <p>When you know a student does not need intervention, click <strong>Dismiss alert</strong> on their page (or use the bulk action) and choose the reason:</p>
+            <ul>
+                <li><strong>False alarm</strong>: the alert is wrong.</li>
+                <li><strong>Medical leave, rotation, repeating student, leave or other</strong>: the risk is real but has an explanation.</li>
+            </ul>
+            <p>You can set a <strong>Valid until</strong> date (for example, the end of the leave): after it the alert comes back by itself. Otherwise it stays dismissed until someone clicks <strong>Reactivate alert</strong>.</p>
+            <p>While it is dismissed, the score is still calculated and shown, but the student is <strong>removed</strong> from <em>Need attention</em>, from the cases without follow-up, from the risk file candidates, from the new-red notifications and from the review notifications.</p>
+            <div class="lat-help-tip">The reason also <strong>feeds the validation</strong>: justified risks can be excluded from the analysis and false alarms are compared with the student's actual result.</div>
+        </div>
+    </details>
+
+    <details class="lat-help-sec">
+        <summary><span class="lat-help-num">10</span><span class="lat-help-stitle">Follow-up</span></summary>
+        <div class="lat-help-body">
+            <p>So that no case is lost from sight. Each record keeps the date, the author, a note and the score and level the student had at that moment.</p>
+            <p class="lat-help-statuses">
+                <span class="lat-status lat-st-none">No follow-up</span>
+                <span class="lat-status lat-st-pending">Pending</span>
+                <span class="lat-status lat-st-contacted">Contacted</span>
+                <span class="lat-status lat-st-monitoring">Monitoring</span>
+                <span class="lat-status lat-st-resolved">Resolved</span>
+            </p>
+            <ul>
+                <li><strong>Follow-up status</strong>: how many cases are in each status and what share of the students at risk is covered.</li>
+                <li><strong>Students under follow-up</strong>: last record, whether they have a risk file (and its pending measures) and shortcuts. A student with an open risk file counts as attended even without follow-ups of their own (shown as «Monitoring», because of the risk file). When the measures plan ends with progress, <em>Close the case</em> is suggested.</li>
+                <li><strong>At risk with no follow-up</strong>: the list of cases nobody has attended yet. Start here.</li>
+                <li><strong>Case history</strong> of the course: follow-ups, risk files, measures and dismissed alerts, newest first.</li>
+            </ul>
+            <p><strong>Next review</strong>: when recording a follow-up you can set when you want to review the case again. The <strong>Pending reviews and measures</strong> panel shows the reviews of the next 7 days and the risk file measures still pending after their date; overdue ones appear in red and, on the day they fall due, you receive a notification.</p>
+            <p><strong>Message to the student</strong>: when recording a follow-up you can tick <em>Send a message to the student</em>. It is sent through Moodle messaging, in the student's language (English, Spanish or Portuguese), with a template edited in Settings. In the text you can use <code>{name}</code> (name) and <code>{course}</code> (course).</p>
+            <div class="lat-help-tip"><strong>Follow-up and risk file go together.</strong> Follow-up is the day-to-day support (contacts, agreements, reviews); the risk file is the faculty's formal document, with its measures plan. There is no need to record the same thing twice: the risk file measures appear in the case history. If you mark a case as <em>Resolved</em> while measures are still pending, the plugin warns you.</div>
+            <a class="btn btn-outline-secondary btn-sm" href="{{urls.followup}}">Go to Follow-up</a>
+        </div>
+    </details>
+
+    <details class="lat-help-sec">
+        <summary><span class="lat-help-num">11</span><span class="lat-help-stitle">Item analysis</span></summary>
+        <div class="lat-help-body">
+            <p>Choose <strong>any assessment in the gradebook</strong> and you get the table by brigade with the faculty's model: <em>Enrolment, Sat, 5, 4, 3, 2, Pass rate and Quality</em>.</p>
+            <div class="lat-kpis lat-help-formulas">
+                <div class="lat-kpi"><div class="lat-kpi-label">Quality</div><div class="lat-help-formula">(5 + 4) ÷ sat × 100</div></div>
+                <div class="lat-kpi"><div class="lat-kpi-label">Pass rate / Enrolment</div><div class="lat-help-formula">(5 + 4 + 3) ÷ enrolment × 100</div></div>
+                <div class="lat-kpi"><div class="lat-kpi-label">Pass rate / Sat</div><div class="lat-help-formula">(5 + 4 + 3) ÷ sat × 100</div></div>
+            </div>
+            <ul>
+                <li>Grade 3 is the pass; the cut-offs for 4 and 5 (by default 75 % and 90 %) are changed in Settings.</li>
+                <li><strong>Item figures</strong>, <strong>highlights</strong> and charts of grades by brigade, pass rate and quality, and distribution of results.</li>
+                <li>In quizzes: <strong>hardest and easiest questions</strong>, with their name in the question bank and the beginning of the question text to find them there. In assignments: submission statistics.</li>
+                <li><strong>List of students</strong> with their result, their grade and their current risk.</li>
+            </ul>
+            <h5 class="lat-help-h">Question analysis</h5>
+            <p>Below it you see how <strong>each question</strong> of the exam worked. In a quiz it is calculated automatically from the Moodle responses (one attempt per student, according to the quiz grading method). For other items Moodle only stores the final grade: click <strong>Enter question grades</strong> (anyone who can edit the gradebook can do it).</p>
+            <ol>
+                <li><strong>Set up the exam</strong>: how each question is graded (<em>from 2 to 5</em>, as in Instruction No. 3, or <em>with points</em>), how many questions it has (3, 5, 7, 10 or another number) and, if you wish, the name or topic of each one.</li>
+                <li><strong>Choose the brigade and sort</strong> by surname or by first name, like your paper list: the number on the left matches the one on the list.</li>
+                <li><strong>Fill in each student's row</strong>: with the 2 to 5 scale, each digit is saved and the cursor moves to the next question by itself; at the end of the row, to the next student. With points, Enter does the same. The up and down arrows move along the column, for corrections. You can also paste a block copied from a spreadsheet.</li>
+                <li><strong>There is no save button</strong>: each grade saves itself. It is first copied on the computer; if the page is reloaded, closed by mistake or the connection drops, anything pending is sent when you come back. The indicator on the right says «All saved».</li>
+            </ol>
+            <p>To the right of each student you see the gradebook grade and, with the 2 to 5 scale, the one given by the <strong>decision table</strong>. If they do not match, the row turns yellow: it is almost always a typing error. Combinations the table leaves to the teaching team are marked with *: the team decides between that grade and 2, and either of them in the gradebook matches. In the analysis, those students count with the gradebook grade.</p>
+            <div class="lat-scroll">
+                <table class="lat-table">
+                    <thead><tr><th>Measure</th><th>What it says</th><th>How to read it</th></tr></thead>
+                    <tbody>
+                        <tr><td><strong>Difficulty (p)</strong></td><td>The question's mean over its range (the lowest grade counts as 0 and the highest as 1). Higher means easier. It is not the % of passes.</td><td>Below 0.32 very difficult · 0.32–0.52 somewhat difficult (a few are normal) · 0.53–0.73 appropriate · 0.74–0.86 easy · above, very easy.</td></tr>
+                        <tr><td><strong>Discrimination (D)</strong></td><td>How much better the 27 % with the best total grade answer it than the 27 % with the worst.</td><td>0.40 or more excellent · 0.30–0.39 good · 0.20–0.29 fair · 0–0.19 poor · negative: those doing worst answer it better.</td></tr>
+                        <tr><td><strong>Correlation (r)</strong></td><td>Whether the question goes in the same direction as the rest of the exam.</td><td>0.30 or more good · 0.20–0.29 acceptable · below 0.20 low.</td></tr>
+                        <tr><td><strong>Reliability (α)</strong></td><td>Whether the exam measures consistently. «α without it»: how it would be without that question.</td><td>0.90 or more excellent · 0.80–0.89 good · 0.70–0.79 acceptable · 0.60–0.69 questionable · 0.50–0.59 low · below, unacceptable.</td></tr>
+                    </tbody>
+                </table>
+            </div>
+            <p>Each question comes with a <strong>recommended decision</strong> (keep, could be improved, rephrase, replace, review, review now; «not enough data» if there are not enough students for discrimination). The size of the exam matters: with fewer than 5 questions, reliability is not rated on the usual scale and D and r are shown without colour, because they are only indicative; from 5 to 9 questions, a note explains how the size affects them. In addition: each question's mean by brigade, the students whose gradebook grade does not match the table and those who are <strong>one step from passing</strong>. With fewer than 20 students the results are indicative; with fewer than 10, discrimination is not calculated.</p>
+            <a class="btn btn-outline-secondary btn-sm" href="{{urls.item}}">Go to Item analysis</a>
+        </div>
+    </details>
+
+    <details class="lat-help-sec">
+        <summary><span class="lat-help-num">12</span><span class="lat-help-stitle">Risk files</span></summary>
+        <div class="lat-help-body">
+            <p>The faculty's official risk file, largely filled in by the plugin.</p>
+            <ul>
+                <li><strong>List of risk files</strong>: student, brigade, risk, absences, failed assessments, measures, pending items and last follow-up.</li>
+                <li><strong>Medium or high risk without a risk file</strong>: candidates with a link to create it. The form comes with suggestions.</li>
+                <li><strong>Content of the risk file</strong>: student details; <strong>attendance</strong> (hours of absence, unjustified ones and breakdown by form of teaching organisation: lecture, workshop, practical, seminar, work-based education); <strong>assessment</strong> (total and failed, frequent and partial); <strong>measures plan</strong> with date, result, status and assessment; remarks and signatures.</li>
+                <li>If absences exceed <strong>20 % of the hours</strong> of the subject ({{cfg.exp_hours}} h in <span class="lat-help-val">this course</span>), the risk file warns about it.</li>
+                <li>It can always be edited and is downloaded as <strong>editable Word</strong> or <strong>PDF</strong>.</li>
+            </ul>
+            <div class="lat-help-tip">The faculty name is set by the site administrator; the subject team, the academic year and the total hours are set in the course Settings.</div>
+            <a class="btn btn-outline-secondary btn-sm" href="{{urls.expedientes}}">Go to Risk files</a>
+        </div>
+    </details>
+
+    <details class="lat-help-sec">
+        <summary><span class="lat-help-num">13</span><span class="lat-help-stitle">Validation</span></summary>
+        <div class="lat-help-body">
+            <p>Answers the question: <em>would the alert have warned in time about who was going to fail?</em> It is useful for research and for tuning the thresholds.</p>
+            <ol>
+                <li>Choose an <strong>assessment already graded</strong> (a quiz, an assignment or a manual item such as the final test).</li>
+                <li>Choose a <strong>cut-off date before</strong> that assessment (one week before is suggested).</li>
+                <li>Choose the <strong>threshold</strong> from which an alert is considered to have been raised (by default, the medium risk one: {{cfg.amber}}).</li>
+            </ol>
+            <p>The plugin recalculates the risk <strong>as if it were that date</strong>, with the data that existed then, and compares it with who actually failed. You get:</p>
+            <ul>
+                <li>the <strong>confusion matrix</strong>, <strong>sensitivity</strong>, <strong>specificity</strong>, <strong>PPV</strong>, <strong>NPV</strong> and likelihood ratios, with 95 % confidence intervals;</li>
+                <li>the <strong>ROC curve</strong> with the <strong>AUC</strong> and the optimal threshold (Youden index);</li>
+                <li>a <strong>paragraph ready for the report</strong> and downloads in CSV (for R, SPSS or Excel) and Excel.</li>
+            </ul>
+            <p>The <strong>Exclude justified risks</strong> box (ticked by default) leaves out students whose alert was dismissed for medical leave, rotation, etc. between the cut-off date and the assessment. If any alerted student was marked as a <strong>false alarm</strong>, it shows how many actually passed.</p>
+            <div class="lat-help-tip lat-help-warn">With few students the intervals are wide. If you tune the thresholds with one course, validate with <strong>another</strong> course: validating on the same course gives optimistic results.</div>
+            <a class="btn btn-outline-secondary btn-sm" href="{{urls.validation}}">Go to Validation</a>
+        </div>
+    </details>
+
+    <details class="lat-help-sec" id="ayuda-diagnostico">
+        <summary><span class="lat-help-num">14</span><span class="lat-help-stitle">Diagnostics</span></summary>
+        <div class="lat-help-body">
+            <p>Answers the question <em>«why does it show this?»</em>. It checks what makes the calculation fail or drift from reality without anyone noticing:</p>
+            <ul>
+                <li>Moodle activity logging switched off, logs deleted before the course ends or no activity in the last week;</li>
+                <li>a nightly task that does not run;</li>
+                <li>a course without an end date, not started yet or already finished;</li>
+                <li>students without a brigade or in two, and brigades without a tutor (only if some have already been appointed in the category);</li>
+                <li>a gradebook without manual items (the face-to-face assessments);</li>
+                <li>assessments without grades when later ones already have them;</li>
+                <li>assessments without a pass grade or with one other than {{cfg.diagpass}} (scale from 0 to {{cfg.diagmax}});</li>
+                <li>different scales or scales not starting at 0, grades before the course start;</li>
+                <li>a course total that cannot be used to know who has failed the subject: a gradebook with a calculation error, pending recalculation or with hidden grades (with them, Moodle does not show the total to the student);</li>
+                <li>assignments without a due date or in teams, which do not count;</li>
+                <li>snapshots or notifications switched off and subject hours not set.</li>
+            </ul>
+            <p>Each check shows its status (<span class="lat-pill lat-lv3">Error</span> <span class="lat-pill lat-lv2">Warning</span> <span class="lat-pill lat-diag-info">Information</span> <span class="lat-pill lat-lv1">OK</span>), the items affected, why it matters and a link to fix it. If a check does not apply to your course, click <strong>Do not check again</strong> (or turn it off in Settings → Diagnostics). When there are important problems, the Overview shows a warning.</p>
+            <a class="btn btn-outline-secondary btn-sm" href="{{urls.diagnostics}}">Go to Diagnostics</a>
+        </div>
+    </details>
+
+    <details class="lat-help-sec" id="ayuda-global">
+        <summary><span class="lat-help-num">15</span><span class="lat-help-stitle">A student in all their courses</span></summary>
+        <div class="lat-help-body">
+            <p>Each course is analysed separately, but a student at risk in several subjects needs a broader view. From the student page click <strong>View in all their courses</strong>, or from their Moodle profile, <em>Early warning in all courses</em>. You will see:</p>
+            <ul>
+                <li>their level, score, reasons, grades, assignments and follow-up <strong>in each course</strong>. In the <em>Why</em> column, the coloured label (for example <span class="lat-pill lat-lv3">Access</span>) is a <strong>rule met</strong> that raises the level; the grey label (for example <span class="lat-pill lat-lv0">Access frequency</span>) is <strong>another indicator</strong> that adds points to the score;</li>
+                <li>the <strong>factors repeated</strong> across several courses (for example, inactivity, which usually points to a general problem);</li>
+                <li>the risk <strong>trend</strong> in each course and the <strong>latest actions</strong> by any teacher (follow-ups, risk files, measures and dismissed alerts).</li>
+            </ul>
+            <p>Only <strong>running courses</strong> count, with the same criterion as Moodle's <em>My courses</em>. Finished courses (end date passed or course completed) appear separately, collapsed, with the risk they ended with, only as history. Courses not started yet are not shown. A course without an end date is always considered running, so it is worth giving it one (Diagnostics warns about it).</p>
+            <p>Below is the student's <strong>history</strong> (their subjects already closed from every year, with their result, the risk they had and the risk file) for the management, the year coordinator and the tutor; the subject teacher sees it only if the administration enables it.</p>
+            <p>A teacher only sees the courses where they can use Early warning. Coordinators and managers with the <em>View students across all their courses (global report)</em> permission see every course and also the site-wide list of students at risk in <em>Site administration → Reports → Early warning: students across all courses</em>. That list shows, for each student, the subjects they are at risk in with their score and level in each one, and it can be <strong>exported to Excel</strong> with the filter or search applied.</p>
+            <h5>Tutor</h5>
+            <p>If the student's brigade has a <strong>tutor</strong>, the student page says so, and in the list their tutees carry the <span class="lat-pill lat-mine">Your brigade</span> mark when you are the tutor. With the <strong>Notify the tutor</strong> button on the student page you send them a notice (if the brigade has no tutor, to the year coordinator): it arrives as a message and stays in the student's history, which the tutor and the year coordinator see but not the other teachers or the student. The student page shows the last notice sent.</p>
+            <p>The <span class="lat-pill lat-lv2">Repeating</span> mark shows a student who already took and failed this subject in a previous cycle (the same course reset, another course with the same ID number or with the same name in the same year). The student page says in which academic year. It is information to support them from the start; it does not change their risk.</p>
+            <p>The tutor and the year coordinator see the student in all their subjects from <em>My brigade</em> and <em>My year</em>; they have their own help, with the buttons at the top if you also have that role.</p>
+        </div>
+    </details>
+
+    <details class="lat-help-sec">
+        <summary><span class="lat-help-num">16</span><span class="lat-help-stitle">Settings</span></summary>
+        <div class="lat-help-body">
+            <p>Only teachers with editing rights see it. Each field has its <strong>?</strong> icon with the explanation.</p>
+            <div class="lat-scroll">
+                <table class="lat-table">
+                    <thead><tr><th>Section</th><th>What is set</th></tr></thead>
+                    <tbody>
+                        <tr><td><strong>General</strong></td><td>Enable or disable the plugin in the course, daily snapshots, automatic reset, use of the course dates and preliminary weeks. The administrator can enable it by default across the site or only in certain categories (and their subcategories); what you decide in your course takes precedence.</td></tr>
+                        <tr><td><strong>Indicators and window</strong></td><td>Days of the recent window, expected active days, expected forum posts, minimum pass grade and share of the class needed to consider an assessment «held».</td></tr>
+                        <tr><td><strong>Weights</strong></td><td>Importance of each indicator (0–100; shared out proportionally).</td></tr>
+                        <tr><td><strong>Thresholds and rules</strong></td><td>Medium and high risk cut-offs, and the three minimum level rules with their values.</td></tr>
+                        <tr><td><strong>Exclusions</strong></td><td>Activities and assessments that should not count, and which ones are partial assessments.</td></tr>
+                        <tr><td><strong>Item analysis</strong></td><td>Cut-offs for grades 4 and 5.</td></tr>
+                        <tr><td><strong>Notifications</strong></td><td>Notify teachers, send a supportive message to the student, the message text and notify overdue reviews and measures.</td></tr>
+                        <tr><td><strong>Diagnostics</strong></td><td>Maximum grade of the scale and the faculty's pass grade (5 and 3), and which checks are run in this course.</td></tr>
+                        <tr><td><strong>Risk file</strong></td><td>Subject team, academic year and total hours of the subject.</td></tr>
+                    </tbody>
+                </table>
+            </div>
+            <p>At the bottom are <strong>Restore default values</strong> and <strong>Start a new cycle</strong>.</p>
+            {{#canconfigure}}<a class="btn btn-outline-secondary btn-sm" href="{{urls.settings}}">Go to Settings</a>{{/canconfigure}}
+        </div>
+    </details>
+
+    {{! ===================== Notifications ===================== }}
+    <details class="lat-help-sec" id="ayuda-avisos">
+        <summary><span class="lat-help-num">17</span><span class="lat-help-stitle">Notifications and messages</span></summary>
+        <div class="lat-help-body">
+            <p>Every night (at 02:30) the plugin saves a snapshot of each student's risk and detects who has moved to <span class="lat-pill lat-lv3">High</span>.</p>
+            <ul>
+                <li><strong>Notification to teachers</strong> ({{#notifyteachers}}on{{/notifyteachers}}{{^notifyteachers}}off{{/notifyteachers}} in <span class="lat-help-val">this course</span>): a summary with the students who have just moved to high risk and their main factor.</li>
+                <li><strong>Automatic supportive message to the student</strong> ({{#notifystudents}}on{{/notifystudents}}{{^notifystudents}}off{{/notifystudents}} in <span class="lat-help-val">this course</span>): a friendly message, in their language, inviting them to catch up.</li>
+                <li>Notifications arrive through Moodle messaging; each user decides in their <em>Notification preferences</em> whether they also get them by email.</li>
+                <li><strong>Notification of overdue reviews and measures</strong> ({{#notifyreviews}}on{{/notifyreviews}}{{^notifyreviews}}off{{/notifyreviews}} in <span class="lat-help-val">this course</span>): when the date of a follow-up's next review arrives or a risk file measure falls due, whoever recorded it receives a notification (only once).</li>
+                <li><strong>Notify the tutor</strong> (from the student page): a message to the tutor of their brigade or, if there is none, to the year coordinator.</li>
+                <li>No notifications are sent during the preliminary weeks or after the end of the course, nor about students whose alert is dismissed.</li>
+            </ul>
+        </div>
+    </details>
+
+    {{! ===================== Export ===================== }}
+    <details class="lat-help-sec" id="ayuda-exportar">
+        <summary><span class="lat-help-num">18</span><span class="lat-help-stitle">Export to Excel, CSV, Word and PDF</span></summary>
+        <div class="lat-help-body">
+            <p>Almost every screen has an <strong>Export to Excel</strong> button. The workbooks include editable charts, filters, frozen headers, colours by level and links to the student page or the risk file in Moodle. If students have a tutor, the list, the student page and the risk files include them (in the risk file, the one they had when it was opened).</p>
+            <div class="lat-scroll">
+                <table class="lat-table">
+                    <thead><tr><th>From</th><th>What it contains</th></tr></thead>
+                    <tbody>
+                        <tr><td>Overview</td><td>Figures and parameters, priorities, levels, indicators, groups, activity, assessments, trend and all students.</td></tr>
+                        <tr><td>Students</td><td>Full table, assessment matrix with formulas (average, median, maximum, minimum, fails and weighted average with an editable row of weights) and assignment status. Also in CSV.</td></tr>
+                        <tr><td>Student page</td><td>Student page, indicators compared with the group, trend, activity, assessments, assignments, follow-up, risk file and rules met.</td></tr>
+                        <tr><td>Follow-up</td><td>Statuses, cases and history.</td></tr>
+                        <tr><td>Item analysis</td><td>The faculty model table with formulas, charts, statistics by brigade, questions or submissions and list of students. If there is a question analysis, also its measures and each student's grades per question.</td></tr>
+                        <tr><td>Risk files</td><td>All risk files, the measures plan with the overdue ones, a summary and the candidates without a risk file. Each risk file, also in Word or PDF.</td></tr>
+                        <tr><td>Validation</td><td>Parameters, weights, matrix, curve by threshold and data in CSV (the student is only identified by their user number).</td></tr>
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </details>
+
+    {{! ===================== Cycle ===================== }}
+    <details class="lat-help-sec" id="ayuda-ciclo">
+        <summary><span class="lat-help-num">19</span><span class="lat-help-stitle">Starting a new cycle</span></summary>
+        <div class="lat-help-body">
+            <p>When a course is reused in a new period, it is best to start from scratch. A new cycle <strong>deletes the plugin's snapshots, follow-ups, risk files and measures</strong> in that course. It <strong>does not touch</strong> any Moodle data (grades, submissions, logs).</p>
+            <ul>
+                <li><strong>Automatic</strong>: when Moodle's <em>Reset course</em> is used (removing enrolments or grades) or when the start date is moved by 30 days or more.</li>
+                <li><strong>Manual</strong>: if the automatic reset is off, the plugin warns you and you click <strong>Start a new cycle</strong> in Settings.</li>
+            </ul>
+            <div class="lat-help-tip lat-help-warn">Before starting a new cycle, export to Excel whatever you want to keep (follow-up and risk files): the deletion cannot be undone.</div>
+        </div>
+    </details>
+
+    {{! ===================== Permissions ===================== }}
+    <details class="lat-help-sec" id="ayuda-permisos">
+        <summary><span class="lat-help-num">20</span><span class="lat-help-stitle">Permissions, groups and privacy</span></summary>
+        <div class="lat-help-body">
+            <ul>
+                <li>Only teachers and managers see the <strong>Early warning</strong> tab. <strong>Students do not see</strong> the tab and cannot open the pages even if they know the address.</li>
+                <li><strong>Settings</strong> are only available to teachers with editing rights and to managers.</li>
+                <li>With <strong>separate groups</strong>, each teacher only sees the students in their groups.</li>
+                <li>Only <strong>active students</strong> enrolled with the student role are analysed. Each course is analysed separately.</li>
+                <li>The plugin complies with the Moodle privacy API: a student's data can be exported or deleted on request. If a course or a user is deleted, their plugin data is deleted too.</li>
+                <li>If the plugin is <strong>disabled</strong> in a course, nothing is calculated or stored.</li>
+                <li>The <strong>tutor</strong> and the <strong>year coordinator</strong> see their students in every subject with the plugin enabled (level, reasons, follow-up and the assessments the student can already see), without being enrolled; they do not see content or edit anything in the course. Notices to the tutor are only seen by the tutor, the year coordinator and the administration.</li>
+                <li><strong>Access log</strong>: Moodle's logs record who opens a student's page, who views or downloads their risk file and who views them in all their courses. It can be reviewed in the course's <em>Reports → Logs</em>.</li>
+            </ul>
+        </div>
+    </details>
+
+    {{! ===================== Limitations ===================== }}
+    <details class="lat-help-sec" id="ayuda-limites">
+        <summary><span class="lat-help-num">21</span><span class="lat-help-stitle">Limitations worth knowing</span></summary>
+        <div class="lat-help-body">
+            <ul>
+                <li>Activity is taken from the <strong>standard Moodle log</strong>. If the administrator has turned it off or deleted old logs, there will be no frequency or trend (the plugin warns and uses the last access).</li>
+                <li>The plugin only sees what happens <strong>in Moodle</strong>: face-to-face attendance or a grade on paper do not count until they are recorded in the gradebook.</li>
+                <li>These do not count: team assignments, assignments without a due date, date changes by group and calculated items (totals and categories). Individual extensions are taken into account.</li>
+                <li>Scales must start at 0, or the activity must have its <em>Grade to pass</em> set.</li>
+                <li>Moodle shows at most 5 tabs in the course bar; if you do not see <em>Early warning</em>, look for it under <strong>More</strong>.</li>
+            </ul>
+        </div>
+    </details>
+
+    {{! ===================== FAQ ===================== }}
+    <div class="lat-subhead" id="ayuda-faq"><span>Frequently asked questions</span></div>
+
+    <details class="lat-help-sec lat-help-faq">
+        <summary><span class="lat-help-stitle">A student has good grades and shows medium risk. Why?</span></summary>
+        <div class="lat-help-body"><p>Probably because of their activity: they have not logged in for days or log in much less than before. Open their page and look at <em>Why this score</em> and <em>Why at risk</em>. If the inactivity rule is on, {{cfg.inactive_amber}} days without logging in are enough for the medium level.</p></div>
+    </details>
+    <details class="lat-help-sec lat-help-faq">
+        <summary><span class="lat-help-stitle">Something does not add up. Where do I start?</span></summary>
+        <div class="lat-help-body"><p>Open <strong>Diagnostics</strong>: it checks the activity logs, the dates, assessments without grades, pass grades and scales, which explain most odd results.</p></div>
+    </details>
+    <details class="lat-help-sec lat-help-faq">
+        <summary><span class="lat-help-stitle">A student is on medical leave and still shows in red.</span></summary>
+        <div class="lat-help-body"><p>Dismiss their alert with the reason <em>Medical leave</em> and, if you know it, the end date. You will still see their score, but they will not appear among the cases to attend or generate notifications.</p></div>
+    </details>
+    <details class="lat-help-sec lat-help-faq">
+        <summary><span class="lat-help-stitle">I have just entered grades and the risk does not change.</span></summary>
+        <div class="lat-help-body"><p>Grades are reflected immediately: as soon as they are saved in the gradebook, the plugin discards the previous calculation and recalculates. If the score does not change, check on the student page (<em>Assessments</em> section) whether that assessment counts: it may be excluded in Settings, have weight 0 in the gradebook or not yet be considered «held» (less than half the class with a grade). <strong>Diagnostics</strong> also warns about assessments without grades. The <strong>Refresh</strong> button recalculates everything at once.</p></div>
+    </details>
+    <details class="lat-help-sec lat-help-faq">
+        <summary><span class="lat-help-stitle">Everyone shows «No data» or green at the start of the course.</span></summary>
+        <div class="lat-help-body"><p>It is normal in the first weeks: there are no grades yet and the inactivity rule does not apply during the preliminary weeks. As assessments and activity build up, the calculation becomes more reliable.</p></div>
+    </details>
+    <details class="lat-help-sec lat-help-faq">
+        <summary><span class="lat-help-stitle">A diagnostic test is lowering everyone's score.</span></summary>
+        <div class="lat-help-body"><p>Exclude it in Settings → <em>Gradebook assessments that do not count</em> (or <em>Activities that do not count</em>, if it is an activity), or give it weight 0 in the gradebook if the gradebook weights are respected.</p></div>
+    </details>
+    <details class="lat-help-sec lat-help-faq">
+        <summary><span class="lat-help-stitle">Why is the risk trend empty?</span></summary>
+        <div class="lat-help-body"><p>It is built from the snapshots saved every night. A recently enabled course has none yet; if you have permission, you can click <strong>Save snapshot now</strong> in the Overview. Each student page does recalculate its trend backwards.</p></div>
+    </details>
+    <details class="lat-help-sec lat-help-faq">
+        <summary><span class="lat-help-stitle">Does the student find out they are at risk?</span></summary>
+        <div class="lat-help-body"><p>They see nothing of the plugin. They only receive a message if you send it when recording a follow-up, or if the course has the automatic supportive message turned on. That message is encouraging and does not mention scores.</p></div>
+    </details>
+    <details class="lat-help-sec lat-help-faq">
+        <summary><span class="lat-help-stitle">Which threshold should I use?</span></summary>
+        <div class="lat-help-body"><p>The default values ({{cfg.amber}} and {{cfg.red}}) are a good starting point. At the end of the course, use the <strong>Validation</strong> tab: the optimal Youden threshold tells you which cut-off best separated those who passed from those who failed. Apply it in the next course.</p></div>
+    </details>
+
+    {{! ===================== Glossary ===================== }}
+    <details class="lat-help-sec" id="ayuda-glosario">
+        <summary><span class="lat-help-num">22</span><span class="lat-help-stitle">Glossary</span></summary>
+        <div class="lat-help-body">
+            <dl class="lat-help-dl">
+                <dt>Snapshot</dt><dd>Daily copy of each student's score and level. Used to see the trend.</dd>
+                <dt>Recent window</dt><dd>The last days ({{cfg.window}} in <span class="lat-help-val">this course</span>) over which activity is measured.</dd>
+                <dt>Held assessment</dt><dd>One that at least {{cfg.appliedpct}} % of the student's brigade (or of the course, if they have no brigade) already has a grade for.</dd>
+                <dt>Forced level</dt><dd>Level raised by a rule even though the score is lower.</dd>
+                <dt>Sensitivity</dt><dd>Of those who failed, what share had been alerted.</dd>
+                <dt>Specificity</dt><dd>Of those who passed, what share had not been alerted.</dd>
+                <dt>PPV (positive predictive value)</dt><dd>Of those alerted, what share failed.</dd>
+                <dt>NPV (negative predictive value)</dt><dd>Of those not alerted, what share passed.</dd>
+                <dt>ROC curve and AUC</dt><dd>The curve shows sensitivity against 1 − specificity at every threshold; the AUC (from 0.5 to 1) sums up the ability to discriminate: 0.5 is chance; above 0.8, good.</dd>
+                <dt>Youden index</dt><dd>Sensitivity + specificity − 1. The threshold with the highest value is the «optimal» one.</dd>
+            </dl>
+        </div>
+    </details>
+</div>
+
+{{> local_alertatemprana/help_js}}
