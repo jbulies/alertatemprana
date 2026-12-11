@@ -14,6 +14,7 @@ authors:
     orcid: "https://orcid.org/0009-0001-2226-6630"
 version: "0.27.0"
 date-released: "2026-12-11"
+doi: "10.5281/zenodo.25108437"
 license: GPL-3.0-or-later
 repository-code: "https://github.com/jbulies/alertatemprana"
 keywords:

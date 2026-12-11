@@ -274,6 +274,4 @@ Si usas Alerta temprana en un trabajo académico, cítalo con los datos de [CITA
 
 If you use Alerta temprana in academic work, please cite it using the metadata in [CITATION.cff](CITATION.cff). GitHub shows them under *Cite this repository*.
 
-<!-- DOI de Zenodo / Zenodo DOI badge:
-[![DOI](https://zenodo.org/badge/DOI/10.5281/zenodo.XXXXXXX.svg)](https://doi.org/10.5281/zenodo.XXXXXXX)
--->
+[![DOI](https://zenodo.org/badge/DOI/10.5281/zenodo.25108437.svg)](https://doi.org/10.5281/zenodo.25108437)
