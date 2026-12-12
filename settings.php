@@ -71,7 +71,11 @@ if ($hassiteconfig) {
                 '',
                 html_writer::div(get_string('set_cubanterms', 'local_alertatemprana', (object) [
                     'download' => (new moodle_url('/local/alertatemprana/terms.php'))->out(),
-                    'import' => (new moodle_url('/admin/tool/customlang/import.php', ['lng' => 'es']))->out(),
+                    // Like Moodle's own "Import custom strings" button: refresh the language pack copy first, so that
+                    // the strings added by the last upgrade are found, then open the import.
+                    'import' => (new moodle_url('/admin/tool/customlang/index.php', [
+                        'action' => 'checkout', 'lng' => 'es', 'next' => 'import', 'sesskey' => sesskey(),
+                    ]))->out(),
                 ]), 'alert alert-warning')
             ));
         }

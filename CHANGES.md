@@ -8,6 +8,9 @@ In brackets, the internal version number that each upgrade step applies.
 - **Fix:** downloading the Cuban terms file from the plugin settings failed with "Call to undefined function
   send_file()" on some servers. The pages that send files (terms file, risk record export, global view and Excel
   exports) now load Moodle's file library themselves.
+- **Fix:** the import link of the Cuban terms notice now refreshes Moodle's copy of the language pack before opening
+  the import, like Moodle's own "Import custom strings" button. Before, after an upgrade, the new strings were reported
+  as "not found" and not imported.
 
 ## 0.30.0 (2026121300)
 
