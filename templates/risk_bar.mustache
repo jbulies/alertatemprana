@@ -1,0 +1,25 @@
+{{!
+    @template local_alertatemprana/risk_bar
+
+    Early warning: horizontal bar with the percentage at high and medium risk, the total at risk and its breakdown.
+
+    Context variables required for this template:
+    * barhigh, barmedium (widths in %), high, medium (rounded percentages), bartotal (high + medium, with "%"),
+      bartext (for screen readers)
+    * riskurl (optional): the total links to those students; showtitle, title of the link
+    * riskiest (optional): the row with the highest percentage at risk
+    * nobar (optional): with few students the percentage is not shown; nobartitle explains why
+
+    Example context (json):
+    {"barhigh": 28.1, "barmedium": 9.4, "high": 28, "medium": 9, "bartotal": "37 %", "bartext": "28 % at high risk and 9 % at medium risk"}
+}}
+{{#nobar}}<span class="lat-muted" title="{{nobartitle}}">—</span>{{/nobar}}
+{{^nobar}}
+<div class="lat-riskbar-row">
+    <div class="lat-riskbar" role="img" aria-label="{{bartext}}" title="{{bartext}}">
+        <span class="lat-riskbar-high" style="width: {{barhigh}}%"></span><span class="lat-riskbar-medium" style="width: {{barmedium}}%"></span>
+    </div>
+    <span class="lat-riskbar-total">{{#riskurl}}<a href="{{riskurl}}" title="{{showtitle}}">{{bartotal}}</a>{{/riskurl}}{{^riskurl}}{{bartotal}}{{/riskurl}}</span>
+</div>
+<div class="lat-riskbar-text"><span class="lat-riskbar-dot lat-riskbar-high"></span> {{high}} % <span class="lat-riskbar-dot lat-riskbar-medium"></span> {{medium}} %{{#riskiest}} · <span class="lat-urgent">{{#str}}site_riskiest, local_alertatemprana{{/str}}</span>{{/riskiest}}</div>
+{{/nobar}}

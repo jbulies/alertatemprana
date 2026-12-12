@@ -1,0 +1,9 @@
+# Auto detect text files and perform LF normalization
+* text=auto
+
+# Left out of the plugin ZIP (GitHub downloads and releases): kept in the repository, never installed in Moodle.
+/.github export-ignore
+/docs export-ignore
+/.gitattributes export-ignore
+/.gitignore export-ignore
+/tests/e2e export-ignore

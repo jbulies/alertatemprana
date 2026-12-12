@@ -1,0 +1,44 @@
+# Installation packages: publishing a release on GitHub attaches two ZIP files.
+# - alertatemprana_<version>.zip: the complete plugin (English, Spanish and Portuguese), to install from GitHub.
+# - alertatemprana_<version>_moodle.zip: English only, for the Moodle plugins directory (translations
+#   come through AMOS, lang.moodle.org).
+# It can also be run by hand (Actions → Packages → Run workflow): the ZIP files are kept as artifacts of the run.
+name: Packages
+
+on:
+  release:
+    types: [published]
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  zips:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v5
+
+      - name: Build the ZIP files
+        run: |
+          name="${GITHUB_REF_NAME//\//-}"
+          # git archive honours export-ignore from .gitattributes (docs, .github, e2e tests).
+          git archive --format=zip --prefix=alertatemprana/ -o "alertatemprana_${name}.zip" HEAD
+          mkdir -p tmp
+          git archive --prefix=alertatemprana/ HEAD | tar -x -C tmp
+          rm -rf tmp/alertatemprana/lang/es tmp/alertatemprana/lang/pt
+          (cd tmp && zip -rq "../alertatemprana_${name}_moodle.zip" alertatemprana)
+          ls -l ./*.zip
+
+      - name: Attach to the release
+        if: github.event_name == 'release'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: gh release upload "${GITHUB_REF_NAME}" ./*.zip --clobber
+
+      - name: Keep as artifacts
+        if: github.event_name != 'release'
+        uses: actions/upload-artifact@v4
+        with:
+          name: packages
+          path: ./*.zip

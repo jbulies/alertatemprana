@@ -1,0 +1,150 @@
+<?php
+// This file is part of Moodle - http://moodle.org/
+//
+// Moodle is free software: you can redistribute it and/or modify
+// it under the terms of the GNU General Public License as published by
+// the Free Software Foundation, either version 3 of the License, or
+// (at your option) any later version.
+//
+// Moodle is distributed in the hope that it will be useful,
+// but WITHOUT ANY WARRANTY; without even the implied warranty of
+// MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
+// GNU General Public License for more details.
+//
+// You should have received a copy of the GNU General Public License
+// along with Moodle.  If not, see <http://www.gnu.org/licenses/>.
+
+namespace local_alertatemprana\local;
+
+/**
+ * Course cycles: when a course is reset or reused, the plugin starts from scratch.
+ *
+ * @package    local_alertatemprana
+ * @copyright  2026 jbulies
+ * @license    http://www.gnu.org/copyleft/gpl.html GNU GPL v3 or later
+ */
+class cycle {
+    /** @var int Minimum shift of the start date (in days) to consider it a new cycle and not a correction. */
+    public const NEWCYCLE_DAYS = 30;
+
+    /**
+     * Deletes everything the plugin stored for the course: snapshots, follow-ups, risk files and measures.
+     *
+     * The course settings (weights, thresholds, switch) are kept.
+     *
+     * @param int $courseid
+     */
+    public static function purge(int $courseid): void {
+        global $DB;
+        // Before deleting, the closing of the ending cycle goes to the history of its students (if it was already saved when the
+        // course was reset, it stays as it was).
+        self::archive($courseid);
+        foreach (['snap', 'fup', 'exp', 'med', 'dis'] as $table) {
+            $DB->delete_records('local_alertatemprana_' . $table, ['courseid' => $courseid]);
+        }
+        qexam::purge_scores($courseid);
+        config::purge_results($courseid);
+        expedientes::reset_seq($courseid);
+        self::remember($courseid);
+    }
+
+    /**
+     * Saves in the history the closing of the ending cycle, with its own dates: the start date with which the data
+     * were stored and, as end, the day before the new start (or today, if the new one has not started yet). It covers the
+     * ways of starting a cycle that do not go through "Reset course": moving the start date or the "New cycle" button.
+     * It never prevents the deletion.
+     *
+     * @param int $courseid
+     */
+    private static function archive(int $courseid): void {
+        try {
+            $course = clone get_course($courseid);
+            $old = self::recorded($courseid);
+            $newstart = (int) $course->startdate;
+            if ($old > 0 && $old !== $newstart) {
+                $course->startdate = $old;
+                $limit = min($newstart, time()) - 1;
+                if ((int) $course->enddate <= $old || (int) $course->enddate > $limit) {
+                    $course->enddate = $limit;
+                }
+            }
+            history::capture($course, true);
+        } catch (\Throwable $e) {
+            debugging('local_alertatemprana: historial no guardado en el ciclo nuevo: ' . $e->getMessage(), DEBUG_DEVELOPER);
+        }
+    }
+
+    /**
+     * Records the start date of the current cycle.
+     *
+     * @param int $courseid
+     * @return int
+     */
+    public static function remember(int $courseid): int {
+        global $DB;
+        $start = (int) $DB->get_field('course', 'startdate', ['id' => $courseid]);
+        set_config('cyclestart_' . $courseid, $start, 'local_alertatemprana');
+        return $start;
+    }
+
+    /**
+     * Start date with which the data were stored (the first time, the course one).
+     *
+     * @param int $courseid
+     * @return int
+     */
+    public static function recorded(int $courseid): int {
+        $value = get_config('local_alertatemprana', 'cyclestart_' . $courseid);
+        return $value === false ? self::remember($courseid) : (int) $value;
+    }
+
+    /**
+     * Removes the cycle mark of a course (when it is deleted).
+     *
+     * @param int $courseid
+     */
+    public static function forget(int $courseid): void {
+        unset_config('cyclestart_' . $courseid, 'local_alertatemprana');
+    }
+
+    /**
+     * Compares the current start date with the recorded one.
+     *
+     * @param int $courseid
+     * @return array ['changed' => bool, 'newcycle' => bool, 'old' => int, 'new' => int]
+     */
+    public static function check(int $courseid): array {
+        global $DB;
+        $old = self::recorded($courseid);
+        $new = (int) $DB->get_field('course', 'startdate', ['id' => $courseid]);
+        $changed = $new !== $old;
+        return [
+            'changed' => $changed,
+            'newcycle' => $changed && $new - $old >= self::NEWCYCLE_DAYS * DAYSECS,
+            'old' => $old,
+            'new' => $new,
+        ];
+    }
+
+    /**
+     * The course was updated: if the start date moved a month or more, it is a new cycle and everything starts from scratch.
+     * Small changes are considered corrections and only update the reference date.
+     *
+     * @param int $courseid
+     * @return bool Whether data were deleted.
+     */
+    public static function on_course_updated(int $courseid): bool {
+        $state = self::check($courseid);
+        if (!$state['changed']) {
+            return false;
+        }
+        if ($state['newcycle'] && config::get($courseid)['autoreset']) {
+            self::purge($courseid);
+            return true;
+        }
+        if (!$state['newcycle']) {
+            self::remember($courseid);
+        }
+        return false;
+    }
+}

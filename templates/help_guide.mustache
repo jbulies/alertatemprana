@@ -1,0 +1,165 @@
+{{!
+    @template local_alertatemprana/help_guide
+
+    Early warning: help for the class tutor and the year coordinator.
+
+    Context variables required for this template:
+    * s: texts of the manual (helpviews::render)
+    * back, roles, hasroles, grace, gradeslevels, gradesfailed, gradesall, digest, iscoordinator, huburl, prefsurl
+
+    Example context (json):
+    {"grace": 15, "gradesfailed": true, "digest": true, "iscoordinator": true, "huburl": "https://example.com/local/alertatemprana/mybrigades.php", "prefsurl": "https://example.com/message/notificationpreferences.php"}
+}}
+<div class="lat-wrap lat-help" id="lat-help">
+    {{> local_alertatemprana/back_link}}
+    {{> local_alertatemprana/help_roles}}
+    <header class="lat-head">
+        <div>
+            <h3 class="lat-title">{{{s.man_guide_001}}}</h3>
+            <p class="lat-lead mb-0">{{{s.man_guide_002}}}</p>
+        </div>
+        <div class="lat-head-actions">
+            {{{s.man_guide_003}}}
+            <button type="button" class="btn btn-outline-secondary btn-sm" data-lat-help="expand">{{{s.man_guide_004}}}</button>
+            <button type="button" class="btn btn-outline-secondary btn-sm" data-lat-help="collapse">{{{s.man_guide_005}}}</button>
+        </div>
+    </header>
+
+    <div class="lat-help-search">
+        <label for="lat-help-q" class="visually-hidden">{{{s.man_guide_006}}}</label>
+        <input type="search" id="lat-help-q" class="form-control" placeholder="{{s.man_guide_007}}" autocomplete="off">
+        <p class="lat-muted mb-0 mt-1" id="lat-help-noresults" hidden>{{{s.man_guide_008}}}</p>
+    </div>
+
+    <nav class="lat-chips lat-help-toc" aria-label="{{s.man_guide_009}}">
+        {{{s.man_guide_010}}}
+    </nav>
+
+    <details class="lat-help-sec" id="guia-papel" open>
+        <summary>{{{s.man_guide_011}}}</summary>
+        <div class="lat-help-body">
+            <p>{{{s.man_guide_012}}}</p>
+            <ul>
+                <li>{{{s.man_guide_013}}}</li>
+                <li>{{{s.man_guide_014}}}</li>
+                <li>{{{s.man_guide_015}}}</li>
+            </ul>
+            <div class="lat-help-tip">{{{s.man_guide_016}}}</div>
+        </div>
+    </details>
+
+    <details class="lat-help-sec" id="guia-pantalla" open>
+        <summary>{{{s.man_guide_017}}}</summary>
+        <div class="lat-help-body">
+            <p>{{{s.man_guide_018}}}</p>
+            <dl class="lat-help-dl">
+                <dt>{{{s.man_guide_019}}}</dt><dd>{{{s.man_guide_020}}}</dd>
+                <dt>{{{s.man_guide_021}}}</dt><dd>{{{s.man_guide_022}}}</dd>
+                {{^gradeslevels}}<dt>{{{s.man_guide_023}}}</dt><dd>{{{s.man_guide_024}}}</dd>
+                <dt>{{{s.man_guide_025}}}</dt><dd>{{{s.man_guide_026}}}</dd>{{/gradeslevels}}
+                <dt>{{{s.man_guide_027}}}</dt><dd>{{{s.man_guide_028}}}</dd>
+                <dt>{{{s.man_guide_029}}}</dt><dd>{{{s.man_guide_030}}}{{#gradeslevels}} {{{s.man_guide_031}}}{{/gradeslevels}} {{{s.man_guide_032}}}</dd>
+                <dt>{{{s.man_guide_033}}}</dt><dd>{{{s.man_guide_034}}}</dd>
+                <dt>{{{s.man_guide_035}}}</dt><dd>{{{s.man_guide_036}}}</dd>
+                <dt>{{{s.man_guide_037}}}</dt><dd>{{#gradeslevels}}{{{s.man_guide_038}}}{{/gradeslevels}}{{^gradeslevels}}{{{s.man_guide_039}}}{{/gradeslevels}}</dd>
+                <dt>{{{s.man_guide_040}}}</dt><dd>{{{s.man_guide_041}}}</dd>
+            </dl>
+            <p>{{{s.man_guide_042}}}</p>
+            <p>{{{s.man_guide_043}}}</p>
+            <p>{{{s.man_guide_044}}}</p>
+            <p>{{{s.man_guide_045}}}</p>
+            <ul>
+                <li>{{{s.man_guide_046}}}{{^gradeslevels}} {{{s.man_guide_047}}}{{/gradeslevels}}</li>
+                <li>{{{s.man_guide_048}}}</li>
+                <li>{{{s.man_guide_049}}}</li>
+            </ul>
+        </div>
+    </details>
+
+    <details class="lat-help-sec" id="guia-riesgo">
+        <summary>{{{s.man_guide_050}}}</summary>
+        <div class="lat-help-body">
+            <p>{{{s.man_guide_051}}}</p>
+            <p>{{{s.man_guide_052}}}</p>
+            <p>{{{s.man_guide_053}}}</p>
+        </div>
+    </details>
+
+    <details class="lat-help-sec" id="guia-estudiante">
+        <summary>{{{s.man_guide_054}}}</summary>
+        <div class="lat-help-body">
+            <p>{{{s.man_guide_055}}}</p>
+            <ul>
+                <li>{{{s.man_guide_056}}}</li>
+                {{^gradeslevels}}<li>{{{s.man_guide_057}}}{{#gradesall}}{{{s.man_guide_058}}}{{/gradesall}}{{^gradesall}}{{{s.man_guide_059}}}{{/gradesall}}{{{s.man_guide_060}}}</li>{{/gradeslevels}}
+                <li>{{{s.man_guide_061}}}</li>
+                <li>{{{s.man_guide_062}}}</li>
+            </ul>
+            <p>{{{s.man_guide_063}}}</p>
+        </div>
+    </details>
+
+    <details class="lat-help-sec" id="guia-avisos">
+        <summary>{{{s.man_guide_064}}}</summary>
+        <div class="lat-help-body">
+            <ul>
+                <li>{{{s.man_guide_065}}}</li>
+                <li>{{{s.man_guide_066}}}</li>
+                <li>{{{s.man_guide_067}}}</li>
+                <li>{{{s.man_guide_068}}}</li>
+                <li>{{{s.man_guide_069}}}</li>
+            </ul>
+        </div>
+    </details>
+
+    <details class="lat-help-sec" id="guia-informes">
+        <summary>{{{s.man_guide_070}}}</summary>
+        <div class="lat-help-body">
+            <p>{{{s.man_guide_071}}}</p>
+            <ul>
+                <li>{{{s.man_guide_072}}}</li>
+                <li>{{{s.man_guide_073}}}</li>
+                {{^gradeslevels}}<li>{{{s.man_guide_074}}}</li>{{/gradeslevels}}
+            </ul>
+            <p>{{{s.man_guide_075}}}</p>
+        </div>
+    </details>
+
+    <details class="lat-help-sec" id="guia-resumen">
+        <summary>{{{s.man_guide_076}}}</summary>
+        <div class="lat-help-body">
+            {{#digest}}
+            <p>{{{s.man_guide_077}}}</p>
+            <p>{{{s.man_guide_078}}}</p>
+            {{/digest}}
+            {{^digest}}<p>{{{s.man_guide_079}}}</p>{{/digest}}
+            <p>{{{s.man_guide_080}}}</p>
+        </div>
+    </details>
+
+    <details class="lat-help-sec" id="guia-jefe" {{#iscoordinator}}open{{/iscoordinator}}>
+        <summary>{{{s.man_guide_081}}}</summary>
+        <div class="lat-help-body">
+            <p>{{{s.man_guide_082}}}</p>
+            <ul>
+                <li>{{{s.man_guide_083}}}</li>
+                <li>{{{s.man_guide_084}}}</li>
+                <li>{{{s.man_guide_085}}}</li>
+            </ul>
+            <p>{{{s.man_guide_086}}}</p>
+        </div>
+    </details>
+
+    <details class="lat-help-sec" id="guia-periodo">
+        <summary>{{{s.man_guide_087}}}</summary>
+        <div class="lat-help-body">
+            <ul>
+                <li>{{{s.man_guide_088}}}</li>
+                <li>{{{s.man_guide_089}}}</li>
+                <li>{{{s.man_guide_090}}}</li>
+            </ul>
+        </div>
+    </details>
+</div>
+
+{{> local_alertatemprana/help_js}}

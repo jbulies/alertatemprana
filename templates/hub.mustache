@@ -1,0 +1,28 @@
+{{!
+    @template local_alertatemprana/hub
+
+    Early warning outside the courses: tabs per role (all courses, my year, my group) and their content.
+
+    Context variables required for this template:
+    * tabs, hastabs, buttons, hasbuttons, content
+
+    Example context (json):
+    {"tabs": [{"label": "All courses", "url": "https://example.com/local/alertatemprana/mybrigades.php", "active": true}], "hastabs": false, "content": "<p>Content</p>"}
+}}
+<div class="lat-hub">
+    {{#hastabs}}
+    <nav class="lat-hub-tabs" aria-label="{{#str}}pluginname, local_alertatemprana{{/str}}">
+        <ul class="nav nav-tabs">
+            {{#tabs}}
+            <li class="nav-item"><a class="nav-link {{#active}}active{{/active}}" href="{{url}}"{{#active}} aria-current="page"{{/active}}>{{label}}</a></li>
+            {{/tabs}}
+        </ul>
+    </nav>
+    {{/hastabs}}
+    {{#hasbuttons}}
+    <div class="lat-hub-actions">
+        {{#buttons}}<a class="btn {{#secondary}}btn-outline-secondary{{/secondary}}{{^secondary}}btn-primary{{/secondary}} btn-sm" href="{{url}}">{{label}}</a>{{/buttons}}
+    </div>
+    {{/hasbuttons}}
+    {{{content}}}
+</div>

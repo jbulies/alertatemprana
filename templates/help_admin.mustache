@@ -1,0 +1,217 @@
+{{!
+    @template local_alertatemprana/help_admin
+
+    Early warning: help for the site administration.
+
+    Context variables required for this template:
+    * s: texts of the manual (helpviews::render)
+    * back, roles, hasroles, grace, digest, sitedigest, sourceauto, sourcecohorts, sourcegroups, gradeslevels, gradesfailed, gradesall,
+      canconfig, settingsurl, guidesurl, globalurl, cohortsurl, tasksurl, permissionsurl, usage, usageurl
+
+    Example context (json):
+    {"grace": 15, "digest": true, "sitedigest": true, "sourceauto": true, "gradesfailed": true, "canconfig": true, "settingsurl": "https://example.com/admin/settings.php", "guidesurl": "https://example.com/local/alertatemprana/guides.php"}
+}}
+<div class="lat-wrap lat-help" id="lat-help">
+    {{> local_alertatemprana/back_link}}
+    {{> local_alertatemprana/help_roles}}
+    <header class="lat-head">
+        <div>
+            <h3 class="lat-title">{{{s.man_admin_001}}}</h3>
+            <p class="lat-lead mb-0">{{{s.man_admin_002}}}</p>
+        </div>
+        <div class="lat-head-actions">
+            {{#canconfig}}{{{s.man_admin_003}}}{{/canconfig}}
+            <button type="button" class="btn btn-outline-secondary btn-sm" data-lat-help="expand">{{{s.man_admin_004}}}</button>
+            <button type="button" class="btn btn-outline-secondary btn-sm" data-lat-help="collapse">{{{s.man_admin_005}}}</button>
+        </div>
+    </header>
+
+    <div class="lat-help-search">
+        <label for="lat-help-q" class="visually-hidden">{{{s.man_admin_006}}}</label>
+        <input type="search" id="lat-help-q" class="form-control" placeholder="{{s.man_admin_007}}" autocomplete="off">
+        <p class="lat-muted mb-0 mt-1" id="lat-help-noresults" hidden>{{{s.man_admin_008}}}</p>
+    </div>
+
+    <nav class="lat-chips lat-help-toc" aria-label="{{s.man_admin_009}}">
+        {{{s.man_admin_010}}}
+    </nav>
+
+    <details class="lat-help-sec" id="admin-brigadas" open>
+        <summary>{{{s.man_admin_011}}}</summary>
+        <div class="lat-help-body">
+            <p>{{{s.man_admin_012}}}</p>
+            <ul>
+                <li>{{{s.man_admin_013}}}</li>
+                <li>{{{s.man_admin_014}}}</li>
+                <li>{{{s.man_admin_015}}}</li>
+                <li>{{{s.man_admin_016}}} {{#sourceauto}}{{{s.man_admin_017}}}{{/sourceauto}}{{#sourcecohorts}}{{{s.man_admin_018}}}{{/sourcecohorts}}{{#sourcegroups}}{{{s.man_admin_019}}}{{/sourcegroups}} {{{s.man_admin_020}}}</li>
+                <li>{{{s.man_admin_021}}}</li>
+            </ul>
+            <p>{{{s.man_admin_022}}}</p>
+            {{{s.man_admin_023}}}
+        </div>
+    </details>
+
+    <details class="lat-help-sec" id="admin-activar">
+        <summary>{{{s.man_admin_024}}}</summary>
+        <div class="lat-help-body">
+            <p>{{{s.man_admin_025}}}</p>
+            <p>{{{s.man_admin_026}}}</p>
+        </div>
+    </details>
+
+    <details class="lat-help-sec" id="admin-ajustes">
+        <summary>{{{s.man_admin_027}}}</summary>
+        <div class="lat-help-body">
+            <div class="lat-scroll">
+                <table class="lat-table">
+                    <thead><tr><th>{{{s.man_admin_028}}}</th><th>{{{s.man_admin_029}}}</th></tr></thead>
+                    <tbody>
+                        <tr><td>{{{s.man_admin_030}}}</td><td>{{{s.man_admin_031}}}</td></tr>
+                        <tr><td>{{{s.man_admin_032}}}</td><td>{{{s.man_admin_033}}}</td></tr>
+                        <tr><td>{{{s.man_admin_034}}}</td><td>{{{s.man_admin_035}}}</td></tr>
+                        <tr><td>{{{s.man_admin_036}}}</td><td>{{{s.man_admin_037}}}</td></tr>
+                        <tr><td>{{{s.man_admin_038}}}</td><td>{{{s.man_admin_039}}} {{#gradeslevels}}{{{s.man_admin_040}}}{{/gradeslevels}}{{#gradesfailed}}{{{s.man_admin_041}}}{{/gradesfailed}}{{#gradesall}}{{{s.man_admin_042}}}{{/gradesall}}{{{s.man_admin_043}}}</td></tr>
+                        <tr><td>{{{s.man_admin_044}}}</td><td>{{{s.man_admin_045}}}</td></tr>
+                        <tr><td>{{{s.man_admin_046}}}</td><td>{{{s.man_admin_047}}}</td></tr>
+                        <tr><td>{{{s.man_admin_048}}}</td><td>{{{s.man_admin_049}}}{{#digest}}{{{s.man_admin_050}}}{{/digest}}{{^digest}}{{{s.man_admin_051}}}{{/digest}}).</td></tr>
+                        <tr><td>{{{s.man_admin_052}}}</td><td>{{{s.man_admin_053}}}{{#sitedigest}}{{{s.man_admin_054}}}{{/sitedigest}}{{^sitedigest}}{{{s.man_admin_055}}}{{/sitedigest}}{{{s.man_admin_056}}}</td></tr>
+                        <tr><td>{{{s.man_admin_057}}}</td><td>{{{s.man_admin_058}}}</td></tr>
+                        <tr><td>{{{s.man_admin_059}}}</td><td>{{{s.man_admin_060}}}{{#usage}}{{{s.man_admin_061}}}{{/usage}}{{^usage}}{{{s.man_admin_062}}}{{/usage}}{{{s.man_admin_063}}}</td></tr>
+                        <tr><td>{{{s.man_admin_064}}}</td><td>{{{s.man_admin_065}}}</td></tr>
+                        <tr><td>{{{s.man_admin_066}}}</td><td>{{{s.man_admin_067}}}</td></tr>
+                        <tr><td>{{{s.man_admin_068}}}</td><td>{{{s.man_admin_069}}}</td></tr>
+                        <tr><td>{{{s.man_admin_070}}}</td><td>{{{s.man_admin_071}}}</td></tr>
+{{#cuba}}
+                        <tr><td>{{{s.man_admin_072}}}</td><td>{{{s.man_admin_073}}}</td></tr>
+{{/cuba}}{{^cuba}}
+                        <tr><td>{{{s.man_admin_074}}}</td><td>{{{s.man_admin_075}}}</td></tr>
+{{/cuba}}
+{{#cuba}}
+                        <tr><td>{{{s.man_admin_076}}}</td><td>{{{s.man_admin_077}}}</td></tr>
+{{/cuba}}
+                    </tbody>
+                </table>
+            </div>
+            {{#canconfig}}{{{s.man_admin_078}}}{{/canconfig}}
+        </div>
+    </details>
+
+    <details class="lat-help-sec" id="admin-guias" open>
+        <summary>{{{s.man_admin_079}}}</summary>
+        <div class="lat-help-body">
+            <p>{{{s.man_admin_080}}}</p>
+            <ul>
+                <li>{{{s.man_admin_081}}}</li>
+                <li>{{{s.man_admin_082}}}</li>
+                <li>{{{s.man_admin_083}}}</li>
+                <li>{{{s.man_admin_084}}}</li>
+                <li>{{{s.man_admin_085}}}</li>
+                <li>{{{s.man_admin_086}}}</li>
+            </ul>
+            {{{s.man_admin_087}}}
+        </div>
+    </details>
+
+    <details class="lat-help-sec" id="admin-global">
+        <summary>{{{s.man_admin_088}}}</summary>
+        <div class="lat-help-body">
+            <p>{{{s.man_admin_089}}}</p>
+            <p>{{{s.man_admin_090}}}</p>
+            <ul>
+                <li>{{{s.man_admin_091}}}</li>
+                <li>{{{s.man_admin_092}}}</li>
+                <li>{{{s.man_admin_093}}}</li>
+                <li>{{{s.man_admin_094}}}</li>
+                <li>{{{s.man_admin_095}}}</li>
+                <li>{{{s.man_admin_096}}}</li>
+                <li>{{{s.man_admin_097}}}</li>
+            </ul>
+            <p>{{{s.man_admin_098}}}</p>
+            <p>{{{s.man_admin_099}}}</p>
+            <p>{{{s.man_admin_100}}}</p>
+            <p>{{{s.man_admin_101}}}</p>
+            {{{s.man_admin_102}}}
+        </div>
+    </details>
+
+    <details class="lat-help-sec" id="admin-curso">
+        <summary>{{{s.man_admin_103}}}</summary>
+        <div class="lat-help-body">
+            <ol>
+                <li>{{{s.man_admin_104}}}</li>
+                <li>{{{s.man_admin_105}}}</li>
+                <li>{{{s.man_admin_106}}}</li>
+                <li>{{{s.man_admin_107}}}</li>
+                <li>{{{s.man_admin_108}}}</li>
+                <li>{{{s.man_admin_109}}}</li>
+            </ol>
+        </div>
+    </details>
+
+    <details class="lat-help-sec" id="admin-permisos">
+        <summary>{{{s.man_admin_110}}}</summary>
+        <div class="lat-help-body">
+            <div class="lat-scroll">
+                <table class="lat-table">
+                    <thead><tr><th>{{{s.man_admin_111}}}</th><th>{{{s.man_admin_112}}}</th><th>{{{s.man_admin_113}}}</th></tr></thead>
+                    <tbody>
+                        <tr><td>{{{s.man_admin_114}}}</td><td>{{{s.man_admin_115}}}</td><td>{{{s.man_admin_116}}}</td></tr>
+                        <tr><td>{{{s.man_admin_117}}}</td><td>{{{s.man_admin_118}}}</td><td>{{{s.man_admin_119}}}</td></tr>
+                        <tr><td>{{{s.man_admin_120}}}</td><td>{{{s.man_admin_121}}}</td><td>{{{s.man_admin_122}}}</td></tr>
+                        <tr><td>{{{s.man_admin_123}}}</td><td>{{{s.man_admin_124}}}</td><td>{{{s.man_admin_125}}}</td></tr>
+                        <tr><td>{{{s.man_admin_126}}}</td><td>{{{s.man_admin_127}}}</td><td>{{{s.man_admin_128}}}</td></tr>
+                        <tr><td>{{{s.man_admin_129}}}</td><td>{{{s.man_admin_130}}}</td><td>{{{s.man_admin_131}}}</td></tr>
+                        <tr><td>{{{s.man_admin_132}}}</td><td>{{{s.man_admin_133}}}</td><td>{{{s.man_admin_134}}}</td></tr>
+                        <tr><td>{{{s.man_admin_135}}}</td><td>{{{s.man_admin_136}}}</td><td>{{{s.man_admin_137}}}</td></tr>
+                    </tbody>
+                </table>
+            </div>
+            <p>{{{s.man_admin_138}}}</p>
+            <p>{{{s.man_admin_139}}}</p>
+            {{{s.man_admin_140}}}
+        </div>
+    </details>
+
+    <details class="lat-help-sec" id="admin-tareas">
+        <summary>{{{s.man_admin_141}}}</summary>
+        <div class="lat-help-body">
+            <ul>
+                <li>{{{s.man_admin_142}}}</li>
+                <li>{{{s.man_admin_143}}}</li>
+                <li>{{{s.man_admin_144}}}</li>
+            </ul>
+            <p>{{{s.man_admin_145}}}</p>
+            {{{s.man_admin_146}}}
+        </div>
+    </details>
+
+    <details class="lat-help-sec" id="admin-privacidad">
+        <summary>{{{s.man_admin_147}}}</summary>
+        <div class="lat-help-body">
+            <ul>
+                <li>{{{s.man_admin_148}}}</li>
+                <li>{{{s.man_admin_149}}}</li>
+                <li>{{{s.man_admin_150}}}</li>
+                <li>{{{s.man_admin_151}}}</li>
+                <li>{{{s.man_admin_152}}}</li>
+            </ul>
+        </div>
+    </details>
+
+    <details class="lat-help-sec" id="admin-uso">
+        <summary>{{{s.man_admin_153}}}</summary>
+        <div class="lat-help-body">
+            <p>{{{s.man_admin_154}}}</p>
+            <ul>
+                <li>{{{s.man_admin_155}}}</li>
+                <li>{{{s.man_admin_156}}}</li>
+                <li>{{{s.man_admin_157}}}</li>
+            </ul>
+            <p>{{{s.man_admin_158}}}</p>
+            {{{s.man_admin_159}}}
+        </div>
+    </details>
+</div>
+
+{{> local_alertatemprana/help_js}}

@@ -1,0 +1,12 @@
+{{!
+    @template local_alertatemprana/item_question
+
+    Early warning: number, name in the question bank and text of a quiz question.
+
+    Context variables required for this template:
+    * slot (0 if it came out at random), name (name in the bank), text (start of the question text), random (came out at random from the bank)
+
+    Example context (json):
+    {"slot": 3, "text": "What is the main function of the kidney?", "name": "Kidney 01", "random": false}
+}}
+{{#slot}}<strong>{{#str}}item_question_n, local_alertatemprana, {{slot}}{{/str}}</strong>{{#name}} · <span class="lat-qname">{{name}}</span>{{/name}}{{/slot}}{{^slot}}<strong>{{name}}</strong>{{/slot}} — {{text}}{{#random}} <span class="lat-muted">({{#str}}item_question_random, local_alertatemprana{{/str}})</span>{{/random}}

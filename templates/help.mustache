@@ -1,0 +1,659 @@
+{{!
+    @template local_alertatemprana/help
+
+    Early warning: help manual for teachers.
+
+    Context variables required for this template:
+    * s: texts of the manual (helpviews::render)
+    * urls (overview, students, item, followup, expedientes, validation, settings, help)
+    * canconfigure, enabled, notifyteachers, notifystudents, coursename, roles, hasroles
+    * cfg (amber, red, greenlast, amberlast, window, activedays, inactive_amber, inactive_red, passpercent,
+      perf_red, fail_amber, fail_red, fail_min, grace_weeks, appliedpct, forumposts, exp_hours)
+    * weights [{name, weight, share, unused}], rules {inactivity, performance, failures, useweights}
+
+    Example context (json):
+    {"cfg": {"amber": 40, "amberwidth": 30, "redwidth": 30} }
+}}
+<div class="lat-wrap lat-help" id="lat-help">
+    {{> local_alertatemprana/help_roles}}
+    <header class="lat-head">
+        <div>
+            <h3 class="lat-title">{{{s.man_teacher_001}}}</h3>
+            <p class="lat-lead mb-0">{{{s.man_teacher_002}}}</p>
+        </div>
+        <div class="lat-head-actions">
+            <button type="button" class="btn btn-outline-secondary btn-sm" data-lat-help="expand">{{{s.man_teacher_003}}}</button>
+            <button type="button" class="btn btn-outline-secondary btn-sm" data-lat-help="collapse">{{{s.man_teacher_004}}}</button>
+        </div>
+    </header>
+
+    {{^enabled}}
+    <div class="alert alert-warning">{{{s.man_teacher_005}}} {{#canconfigure}}{{{s.man_teacher_006}}}{{/canconfigure}}{{^canconfigure}}{{{s.man_teacher_007}}}{{/canconfigure}}</div>
+    {{/enabled}}
+
+    <div class="lat-help-search">
+        <label for="lat-help-q" class="visually-hidden">{{{s.man_teacher_008}}}</label>
+        <input type="search" id="lat-help-q" class="form-control" placeholder="{{s.man_teacher_009}}" autocomplete="off">
+        <p class="lat-muted mb-0 mt-1" id="lat-help-noresults" hidden>{{{s.man_teacher_010}}}</p>
+    </div>
+
+    <nav class="lat-chips lat-help-toc" aria-label="{{s.man_teacher_011}}">
+        {{{s.man_teacher_012}}}
+    </nav>
+
+    {{! ===================== What it is ===================== }}
+    <details class="lat-help-sec" id="ayuda-que-es" open>
+        <summary>{{{s.man_teacher_013}}}</summary>
+        <div class="lat-help-body">
+            <p>{{{s.man_teacher_014}}}</p>
+            <div class="lat-help-levels">
+                <div class="lat-kpi lat-lv1"><div class="lat-kpi-value">0–{{cfg.greenlast}}</div><div class="lat-kpi-label">{{{s.man_teacher_015}}}</div></div>
+                <div class="lat-kpi lat-lv2"><div class="lat-kpi-value">{{cfg.amber}}–{{cfg.amberlast}}</div><div class="lat-kpi-label">{{{s.man_teacher_016}}}</div></div>
+                <div class="lat-kpi lat-lv3"><div class="lat-kpi-value">{{cfg.red}}–100</div><div class="lat-kpi-label">{{{s.man_teacher_017}}}</div></div>
+                <div class="lat-kpi lat-lv0"><div class="lat-kpi-value">—</div><div class="lat-kpi-label">{{{s.man_teacher_018}}}</div></div>
+            </div>
+            <p class="lat-muted">{{{s.man_teacher_019}}}</p>
+            <p>{{{s.man_teacher_020}}}</p>
+            <ul>
+                <li>{{{s.man_teacher_021}}}</li>
+                <li>{{{s.man_teacher_022}}}</li>
+{{#cuba}}
+                <li>{{{s.man_teacher_023}}}</li>
+{{/cuba}}{{^cuba}}
+                <li>{{{s.man_teacher_024}}}</li>
+{{/cuba}}
+{{#cuba}}
+                <li>{{{s.man_teacher_025}}}</li>
+{{/cuba}}{{^cuba}}
+                <li>{{{s.man_teacher_026}}}</li>
+{{/cuba}}
+                <li>{{{s.man_teacher_027}}}</li>
+                <li>{{{s.man_teacher_028}}}</li>
+            </ul>
+            <div class="lat-help-tip">
+                {{{s.man_teacher_029}}}
+            </div>
+        </div>
+    </details>
+
+    {{! ===================== Getting started ===================== }}
+    <details class="lat-help-sec" id="ayuda-pasos" open>
+        <summary>{{{s.man_teacher_030}}}</summary>
+        <div class="lat-help-body">
+            <ol class="lat-help-steps">
+                <li>
+                    {{{s.man_teacher_031}}}
+                </li>
+                <li>
+                    {{{s.man_teacher_032}}}{{#canconfigure}} {{{s.man_teacher_033}}}{{/canconfigure}}
+                </li>
+                <li>
+                    {{{s.man_teacher_034}}}
+                </li>
+                <li>
+                    {{{s.man_teacher_035}}}
+                </li>
+                <li>
+                    {{{s.man_teacher_036}}}
+                </li>
+            </ol>
+            <div class="lat-help-tip">{{{s.man_teacher_037}}}</div>
+        </div>
+    </details>
+
+    {{! ===================== Calculation ===================== }}
+    <details class="lat-help-sec" id="ayuda-calculo">
+        <summary>{{{s.man_teacher_038}}}</summary>
+        <div class="lat-help-body">
+            <p>{{{s.man_teacher_039}}}</p>
+            <div class="lat-scroll">
+                <table class="lat-table">
+                    <thead><tr><th>{{{s.man_teacher_040}}}</th><th>{{{s.man_teacher_041}}}</th></tr></thead>
+                    <tbody>
+                        {{#weights}}
+                        <tr>
+                            <td><strong>{{name}}</strong></td>
+                            <td>
+                                {{#unused}}{{{s.man_teacher_042}}}{{/unused}}
+                                {{^unused}}
+                                <div class="lat-meter"><div class="lat-bar"><span style="width: {{share}}%;"></span></div><span>{{weight}} <span class="lat-muted">({{share}} %)</span></span></div>
+                                {{/unused}}
+                            </td>
+                        </tr>
+                        {{/weights}}
+                    </tbody>
+                </table>
+            </div>
+            <dl class="lat-help-dl" id="lat-help-dl">
+                <dt>{{{s.man_teacher_043}}}</dt><dd>{{{s.man_teacher_044}}}</dd>
+                <dt>{{{s.man_teacher_045}}}</dt><dd>{{{s.man_teacher_046}}}</dd>
+                <dt>{{{s.man_teacher_047}}}</dt><dd>{{{s.man_teacher_048}}}</dd>
+                <dt>{{{s.man_teacher_049}}}</dt><dd>{{{s.man_teacher_050}}}</dd>
+                <dt>{{{s.man_teacher_051}}}</dt><dd>{{{s.man_teacher_052}}}</dd>
+                <dt>{{{s.man_teacher_053}}}</dt><dd>{{{s.man_teacher_054}}}</dd>
+                <dt>{{{s.man_teacher_055}}}</dt><dd>{{{s.man_teacher_056}}}</dd>
+                <dt>{{{s.man_teacher_057}}}</dt><dd>{{{s.man_teacher_058}}}</dd>
+            </dl>
+
+            <h5 class="lat-help-h">{{{s.man_teacher_059}}}</h5>
+            <ul>
+                <li>{{{s.man_teacher_060}}}</li>
+                <li>{{{s.man_teacher_061}}}</li>
+                <li>{{{s.man_teacher_062}}}</li>
+                <li>{{{s.man_teacher_063}}}{{#cuba}}{{{s.man_teacher_064}}}{{/cuba}}{{^cuba}}{{{s.man_teacher_065}}}{{/cuba}}{{{s.man_teacher_066}}}</li>
+                <li>{{#rules.useweights}}{{{s.man_teacher_067}}}{{/rules.useweights}}{{^rules.useweights}}{{{s.man_teacher_068}}}{{/rules.useweights}}{{{s.man_teacher_069}}}</li>
+                <li>{{{s.man_teacher_070}}}</li>
+            </ul>
+
+            <h5 class="lat-help-h">{{{s.man_teacher_071}}}</h5>
+            <div class="lat-help-example">
+                <div class="lat-thermo-wrap">
+                    <div class="lat-thermo">
+                        <span class="lat-zone lat-lv1" style="width: {{cfg.amber}}%;"></span>
+                        <span class="lat-zone lat-lv2" style="width: {{cfg.amberwidth}}%;"></span>
+                        <span class="lat-zone lat-lv3" style="width: {{cfg.redwidth}}%;"></span>
+                    </div>
+                    <div class="lat-marker" style="left: 68%;"><span>68</span></div>
+                </div>
+                <p class="mb-0">{{{s.man_teacher_072}}}</p>
+            </div>
+        </div>
+    </details>
+
+    {{! ===================== Rules ===================== }}
+    <details class="lat-help-sec" id="ayuda-reglas">
+        <summary>{{{s.man_teacher_073}}}</summary>
+        <div class="lat-help-body">
+            <p>{{{s.man_teacher_074}}}</p>
+            <div class="lat-scroll">
+                <table class="lat-table">
+                    <thead><tr><th>{{{s.man_teacher_075}}}</th><th>{{{s.man_teacher_076}}}</th><th>{{{s.man_teacher_077}}}</th><th>{{{s.man_teacher_078}}}</th></tr></thead>
+                    <tbody>
+                        <tr>
+                            <td>{{{s.man_teacher_079}}}</td>
+                            <td>{{{s.man_teacher_080}}}{{#rules.inactivecap}}{{{s.man_teacher_081}}}{{/rules.inactivecap}}</td>
+                            <td>{{#rules.inactivecap}}{{{s.man_teacher_082}}}{{/rules.inactivecap}}{{^rules.inactivecap}}{{{s.man_teacher_083}}}{{/rules.inactivecap}}</td>
+                            <td>{{#rules.inactivity}}{{{s.man_teacher_084}}}{{/rules.inactivity}}{{^rules.inactivity}}{{{s.man_teacher_085}}}{{/rules.inactivity}}</td>
+                        </tr>
+                        <tr>
+                            <td>{{{s.man_teacher_086}}}</td>
+                            <td>{{{s.man_teacher_087}}}</td>
+                            <td>{{{s.man_teacher_088}}}</td>
+                            <td>{{#rules.performance}}{{{s.man_teacher_089}}}{{/rules.performance}}{{^rules.performance}}{{{s.man_teacher_090}}}{{/rules.performance}}</td>
+                        </tr>
+                        <tr>
+                            <td>{{{s.man_teacher_091}}}</td>
+                            <td>{{{s.man_teacher_092}}}</td>
+                            <td>{{{s.man_teacher_093}}}</td>
+                            <td>{{#rules.failures}}{{{s.man_teacher_094}}}{{/rules.failures}}{{^rules.failures}}{{{s.man_teacher_095}}}{{/rules.failures}}</td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+            <ul>
+                <li>{{{s.man_teacher_096}}}</li>
+                {{#rules.inactivecap}}<li>{{{s.man_teacher_097}}}</li>{{/rules.inactivecap}}
+                <li>{{{s.man_teacher_098}}}</li>
+                <li>{{{s.man_teacher_099}}}</li>
+                <li>{{{s.man_teacher_100}}}</li>
+                <li>{{{s.man_teacher_101}}}</li>
+                <li>{{{s.man_teacher_102}}}</li>
+            </ul>
+        </div>
+    </details>
+
+    {{! ===================== Dates ===================== }}
+    <details class="lat-help-sec" id="ayuda-fechas">
+        <summary>{{{s.man_teacher_103}}}</summary>
+        <div class="lat-help-body">
+            <ul>
+                <li>{{{s.man_teacher_104}}}</li>
+                <li>{{{s.man_teacher_105}}}</li>
+                <li>{{{s.man_teacher_106}}}</li>
+                <li>{{{s.man_teacher_107}}}</li>
+                <li>{{{s.man_teacher_108}}}</li>
+            </ul>
+            <div class="lat-help-tip lat-help-warn">{{{s.man_teacher_109}}}</div>
+        </div>
+    </details>
+
+    {{! ===================== Screens ===================== }}
+    <div class="lat-subhead" id="ayuda-pantallas">{{{s.man_teacher_110}}}</div>
+
+    <details class="lat-help-sec">
+        <summary>{{{s.man_teacher_111}}}</summary>
+        <div class="lat-help-body">
+            <p>{{{s.man_teacher_112}}}</p>
+            <div class="lat-help-tip">{{{s.man_teacher_113}}}</div>
+            <div class="lat-triage lat-help-mini" role="img" aria-label="{{s.man_teacher_114}}">
+                <div class="lat-seg lat-lv1" style="width: 60%;">{{{s.man_teacher_115}}}</div>
+                <div class="lat-seg lat-lv2" style="width: 25%;">{{{s.man_teacher_116}}}</div>
+                <div class="lat-seg lat-lv3" style="width: 15%;">{{{s.man_teacher_117}}}</div>
+            </div>
+            <ul>
+                <li>{{{s.man_teacher_118}}}</li>
+                <li>{{{s.man_teacher_119}}}</li>
+                <li>{{{s.man_teacher_120}}}</li>
+                <li>{{{s.man_teacher_121}}}</li>
+                <li>{{{s.man_teacher_122}}}</li>
+                <li>{{{s.man_teacher_123}}}</li>
+            </ul>
+            {{{s.man_teacher_124}}}
+        </div>
+    </details>
+
+    <details class="lat-help-sec">
+        <summary>{{{s.man_teacher_125}}}</summary>
+        <div class="lat-help-body">
+            <p>{{{s.man_teacher_126}}}</p>
+            <ul>
+                <li>{{{s.man_teacher_127}}}</li>
+                <li>{{{s.man_teacher_128}}}</li>
+                <li>{{{s.man_teacher_129}}}</li>
+                <li>{{{s.man_teacher_130}}}</li>
+            </ul>
+            <h5 class="lat-help-h">{{{s.man_teacher_131}}}</h5>
+            <p>{{{s.man_teacher_132}}}</p>
+            <ul>
+                <li>{{{s.man_teacher_133}}}</li>
+                <li>{{{s.man_teacher_134}}}</li>
+                <li>{{{s.man_teacher_135}}}</li>
+                <li>{{{s.man_teacher_136}}}</li>
+            </ul>
+            <p>{{{s.man_teacher_137}}}</p>
+            {{{s.man_teacher_138}}}
+        </div>
+    </details>
+
+    <details class="lat-help-sec">
+        <summary>{{{s.man_teacher_139}}}</summary>
+        <div class="lat-help-body">
+            <p>{{{s.man_teacher_140}}}</p>
+            <ol>
+                <li>{{{s.man_teacher_141}}}</li>
+                <li>{{{s.man_teacher_142}}}</li>
+                <li>{{{s.man_teacher_143}}}</li>
+                <li>{{{s.man_teacher_144}}}</li>
+                <li>{{{s.man_teacher_145}}}</li>
+                <li>{{{s.man_teacher_146}}}</li>
+                <li>{{{s.man_teacher_147}}}</li>
+                <li>{{{s.man_teacher_148}}}</li>
+            </ol>
+            <p>{{{s.man_teacher_149}}}</p>
+            <div class="lat-help-tip">{{{s.man_teacher_150}}}</div>
+        </div>
+    </details>
+
+    <details class="lat-help-sec" id="ayuda-descartar">
+        <summary>{{{s.man_teacher_151}}}</summary>
+        <div class="lat-help-body">
+            <p>{{{s.man_teacher_152}}}</p>
+            <ul>
+                <li>{{{s.man_teacher_153}}}</li>
+                <li>{{{s.man_teacher_154}}}</li>
+            </ul>
+            <p>{{{s.man_teacher_155}}}</p>
+            <p>{{{s.man_teacher_156}}}</p>
+            <div class="lat-help-tip">{{{s.man_teacher_157}}}</div>
+        </div>
+    </details>
+
+    <details class="lat-help-sec">
+        <summary>{{{s.man_teacher_158}}}</summary>
+        <div class="lat-help-body">
+            <p>{{{s.man_teacher_159}}}</p>
+            <p class="lat-help-statuses">
+                {{{s.man_teacher_160}}}
+            </p>
+            <ul>
+                <li>{{{s.man_teacher_161}}}</li>
+                <li>{{{s.man_teacher_162}}}</li>
+                <li>{{{s.man_teacher_163}}}</li>
+                <li>{{{s.man_teacher_164}}}</li>
+            </ul>
+            <p>{{{s.man_teacher_165}}}</p>
+            <p>{{{s.man_teacher_166}}}</p>
+            <div class="lat-help-tip">{{{s.man_teacher_167}}}</div>
+            {{{s.man_teacher_168}}}
+        </div>
+    </details>
+
+    <details class="lat-help-sec">
+        <summary>{{{s.man_teacher_169}}}</summary>
+        <div class="lat-help-body">
+{{#cuba}}
+            <p>{{{s.man_teacher_170}}}</p>
+{{/cuba}}{{^cuba}}
+            <p>{{{s.man_teacher_171}}}</p>
+{{/cuba}}
+{{#cuba}}
+            <div class="lat-kpis lat-help-formulas">
+                <div class="lat-kpi"><div class="lat-kpi-label">{{{s.man_teacher_172}}}</div><div class="lat-help-formula">{{{s.man_teacher_173}}}</div></div>
+                <div class="lat-kpi"><div class="lat-kpi-label">{{{s.man_teacher_174}}}</div><div class="lat-help-formula">{{{s.man_teacher_175}}}</div></div>
+                <div class="lat-kpi"><div class="lat-kpi-label">{{{s.man_teacher_176}}}</div><div class="lat-help-formula">{{{s.man_teacher_177}}}</div></div>
+            </div>
+{{/cuba}}
+            <ul>
+{{#cuba}}
+                <li>{{{s.man_teacher_178}}}</li>
+{{/cuba}}
+{{#cuba}}
+                <li>{{{s.man_teacher_179}}}</li>
+{{/cuba}}{{^cuba}}
+                <li>{{{s.man_teacher_180}}}</li>
+{{/cuba}}
+                <li>{{{s.man_teacher_181}}}</li>
+                <li>{{{s.man_teacher_182}}}</li>
+            </ul>
+            <h5 class="lat-help-h">{{{s.man_teacher_183}}}</h5>
+            <p>{{{s.man_teacher_184}}}</p>
+            <ol>
+{{#cuba}}
+                <li>{{{s.man_teacher_185}}}</li>
+{{/cuba}}{{^cuba}}
+                <li>{{{s.man_teacher_186}}}</li>
+{{/cuba}}
+                <li>{{{s.man_teacher_187}}}</li>
+{{#cuba}}
+                <li>{{{s.man_teacher_188}}}</li>
+{{/cuba}}{{^cuba}}
+                <li>{{{s.man_teacher_189}}}</li>
+{{/cuba}}
+                <li>{{{s.man_teacher_190}}}</li>
+            </ol>
+{{#cuba}}
+            <p>{{{s.man_teacher_191}}}</p>
+{{/cuba}}{{^cuba}}
+            <p>{{{s.man_teacher_192}}}</p>
+{{/cuba}}
+            <div class="lat-scroll">
+                <table class="lat-table">
+                    <thead><tr><th>{{{s.man_teacher_193}}}</th><th>{{{s.man_teacher_194}}}</th><th>{{{s.man_teacher_195}}}</th></tr></thead>
+                    <tbody>
+                        <tr><td>{{{s.man_teacher_196}}}</td><td>{{{s.man_teacher_197}}}</td><td>{{{s.man_teacher_198}}}</td></tr>
+                        <tr><td>{{{s.man_teacher_199}}}</td><td>{{{s.man_teacher_200}}}</td><td>{{{s.man_teacher_201}}}</td></tr>
+                        <tr><td>{{{s.man_teacher_202}}}</td><td>{{{s.man_teacher_203}}}</td><td>{{{s.man_teacher_204}}}</td></tr>
+                        <tr><td>{{{s.man_teacher_205}}}</td><td>{{{s.man_teacher_206}}}</td><td>{{{s.man_teacher_207}}}</td></tr>
+                    </tbody>
+                </table>
+            </div>
+            <p>{{{s.man_teacher_208}}}</p>
+            {{{s.man_teacher_209}}}
+        </div>
+    </details>
+
+    <details class="lat-help-sec">
+        <summary>{{{s.man_teacher_210}}}</summary>
+        <div class="lat-help-body">
+{{#cuba}}
+            <p>{{{s.man_teacher_211}}}</p>
+{{/cuba}}{{^cuba}}
+            <p>{{{s.man_teacher_212}}}</p>
+{{/cuba}}
+            <ul>
+                <li>{{{s.man_teacher_213}}}</li>
+                <li>{{{s.man_teacher_214}}}</li>
+{{#cuba}}
+                <li>{{{s.man_teacher_215}}}</li>
+{{/cuba}}{{^cuba}}
+                <li>{{{s.man_teacher_216}}}</li>
+{{/cuba}}
+                <li>{{{s.man_teacher_217}}}</li>
+                <li>{{{s.man_teacher_218}}}</li>
+            </ul>
+{{#cuba}}
+            <div class="lat-help-tip">{{{s.man_teacher_219}}}</div>
+{{/cuba}}{{^cuba}}
+            <div class="lat-help-tip">{{{s.man_teacher_220}}}</div>
+{{/cuba}}
+            {{{s.man_teacher_221}}}
+        </div>
+    </details>
+
+    <details class="lat-help-sec">
+        <summary>{{{s.man_teacher_222}}}</summary>
+        <div class="lat-help-body">
+            <p>{{{s.man_teacher_223}}}</p>
+            <ol>
+                <li>{{{s.man_teacher_224}}}</li>
+                <li>{{{s.man_teacher_225}}}</li>
+                <li>{{{s.man_teacher_226}}}</li>
+            </ol>
+            <p>{{{s.man_teacher_227}}}</p>
+            <ul>
+                <li>{{{s.man_teacher_228}}}</li>
+                <li>{{{s.man_teacher_229}}}</li>
+                <li>{{{s.man_teacher_230}}}</li>
+            </ul>
+            <p>{{{s.man_teacher_231}}}</p>
+            <div class="lat-help-tip lat-help-warn">{{{s.man_teacher_232}}}</div>
+            {{{s.man_teacher_233}}}
+        </div>
+    </details>
+
+    <details class="lat-help-sec" id="ayuda-diagnostico">
+        <summary>{{{s.man_teacher_234}}}</summary>
+        <div class="lat-help-body">
+            <p>{{{s.man_teacher_235}}}</p>
+            <ul>
+                <li>{{{s.man_teacher_236}}}</li>
+                <li>{{{s.man_teacher_237}}}</li>
+                <li>{{{s.man_teacher_238}}}</li>
+                <li>{{{s.man_teacher_239}}}</li>
+                <li>{{{s.man_teacher_240}}}</li>
+                <li>{{{s.man_teacher_241}}}</li>
+{{#cuba}}
+                <li>{{{s.man_teacher_242}}}</li>
+{{/cuba}}{{^cuba}}
+                <li>{{{s.man_teacher_243}}}</li>
+{{/cuba}}
+                <li>{{{s.man_teacher_244}}}</li>
+                <li>{{{s.man_teacher_245}}}</li>
+                <li>{{{s.man_teacher_246}}}</li>
+                <li>{{{s.man_teacher_247}}}</li>
+                <li>{{{s.man_teacher_248}}}</li>
+            </ul>
+            <p>{{{s.man_teacher_249}}}</p>
+            {{{s.man_teacher_250}}}
+        </div>
+    </details>
+
+    <details class="lat-help-sec" id="ayuda-global">
+        <summary>{{{s.man_teacher_251}}}</summary>
+        <div class="lat-help-body">
+            <p>{{{s.man_teacher_252}}}</p>
+            <ul>
+                <li>{{{s.man_teacher_253}}}</li>
+                <li>{{{s.man_teacher_254}}}</li>
+                <li>{{{s.man_teacher_255}}}</li>
+            </ul>
+            <p>{{{s.man_teacher_256}}}</p>
+            <p>{{{s.man_teacher_257}}}</p>
+            <p>{{{s.man_teacher_258}}}</p>
+            <h5>{{{s.man_teacher_259}}}</h5>
+            <p>{{{s.man_teacher_260}}}</p>
+            <p>{{{s.man_teacher_261}}}</p>
+            <p>{{{s.man_teacher_262}}}</p>
+        </div>
+    </details>
+
+    <details class="lat-help-sec">
+        <summary>{{{s.man_teacher_263}}}</summary>
+        <div class="lat-help-body">
+            <p>{{{s.man_teacher_264}}}</p>
+            <div class="lat-scroll">
+                <table class="lat-table">
+                    <thead><tr><th>{{{s.man_teacher_265}}}</th><th>{{{s.man_teacher_266}}}</th></tr></thead>
+                    <tbody>
+                        <tr><td>{{{s.man_teacher_267}}}</td><td>{{{s.man_teacher_268}}}</td></tr>
+                        <tr><td>{{{s.man_teacher_269}}}</td><td>{{{s.man_teacher_270}}}</td></tr>
+                        <tr><td>{{{s.man_teacher_271}}}</td><td>{{{s.man_teacher_272}}}</td></tr>
+                        <tr><td>{{{s.man_teacher_273}}}</td><td>{{{s.man_teacher_274}}}</td></tr>
+                        <tr><td>{{{s.man_teacher_275}}}</td><td>{{{s.man_teacher_276}}}</td></tr>
+                        <tr><td>{{{s.man_teacher_277}}}</td><td>{{{s.man_teacher_278}}}</td></tr>
+                        <tr><td>{{{s.man_teacher_279}}}</td><td>{{{s.man_teacher_280}}}</td></tr>
+{{#cuba}}
+                        <tr><td>{{{s.man_teacher_281}}}</td><td>{{{s.man_teacher_282}}}</td></tr>
+{{/cuba}}{{^cuba}}
+                        <tr><td>{{{s.man_teacher_283}}}</td><td>{{{s.man_teacher_284}}}</td></tr>
+{{/cuba}}
+{{#cuba}}
+                        <tr><td>{{{s.man_teacher_285}}}</td><td>{{{s.man_teacher_286}}}</td></tr>
+{{/cuba}}{{^cuba}}
+                        <tr><td>{{{s.man_teacher_287}}}</td><td>{{{s.man_teacher_288}}}</td></tr>
+{{/cuba}}
+                    </tbody>
+                </table>
+            </div>
+            <p>{{{s.man_teacher_289}}}</p>
+            {{#canconfigure}}{{{s.man_teacher_290}}}{{/canconfigure}}
+        </div>
+    </details>
+
+    {{! ===================== Notifications ===================== }}
+    <details class="lat-help-sec" id="ayuda-avisos">
+        <summary>{{{s.man_teacher_291}}}</summary>
+        <div class="lat-help-body">
+            <p>{{{s.man_teacher_292}}}</p>
+            <ul>
+                <li>{{{s.man_teacher_293}}}{{#notifyteachers}}{{{s.man_teacher_294}}}{{/notifyteachers}}{{^notifyteachers}}{{{s.man_teacher_295}}}{{/notifyteachers}} {{{s.man_teacher_296}}}</li>
+                <li>{{{s.man_teacher_297}}}{{#notifystudents}}{{{s.man_teacher_298}}}{{/notifystudents}}{{^notifystudents}}{{{s.man_teacher_299}}}{{/notifystudents}} {{{s.man_teacher_300}}}</li>
+                <li>{{{s.man_teacher_301}}}</li>
+                <li>{{{s.man_teacher_302}}}{{#notifyreviews}}{{{s.man_teacher_303}}}{{/notifyreviews}}{{^notifyreviews}}{{{s.man_teacher_304}}}{{/notifyreviews}} {{{s.man_teacher_305}}}</li>
+                <li>{{{s.man_teacher_306}}}</li>
+                <li>{{{s.man_teacher_307}}}</li>
+            </ul>
+        </div>
+    </details>
+
+    {{! ===================== Export ===================== }}
+    <details class="lat-help-sec" id="ayuda-exportar">
+        <summary>{{{s.man_teacher_308}}}</summary>
+        <div class="lat-help-body">
+            <p>{{{s.man_teacher_309}}}</p>
+            <div class="lat-scroll">
+                <table class="lat-table">
+                    <thead><tr><th>{{{s.man_teacher_310}}}</th><th>{{{s.man_teacher_311}}}</th></tr></thead>
+                    <tbody>
+                        <tr><td>{{{s.man_teacher_312}}}</td><td>{{{s.man_teacher_313}}}</td></tr>
+                        <tr><td>{{{s.man_teacher_314}}}</td><td>{{{s.man_teacher_315}}}</td></tr>
+                        <tr><td>{{{s.man_teacher_316}}}</td><td>{{{s.man_teacher_317}}}</td></tr>
+                        <tr><td>{{{s.man_teacher_318}}}</td><td>{{{s.man_teacher_319}}}</td></tr>
+{{#cuba}}
+                        <tr><td>{{{s.man_teacher_320}}}</td><td>{{{s.man_teacher_321}}}</td></tr>
+{{/cuba}}{{^cuba}}
+                        <tr><td>{{{s.man_teacher_322}}}</td><td>{{{s.man_teacher_323}}}</td></tr>
+{{/cuba}}
+                        <tr><td>{{{s.man_teacher_324}}}</td><td>{{{s.man_teacher_325}}}</td></tr>
+                        <tr><td>{{{s.man_teacher_326}}}</td><td>{{{s.man_teacher_327}}}</td></tr>
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </details>
+
+    {{! ===================== Cycle ===================== }}
+    <details class="lat-help-sec" id="ayuda-ciclo">
+        <summary>{{{s.man_teacher_328}}}</summary>
+        <div class="lat-help-body">
+            <p>{{{s.man_teacher_329}}}</p>
+            <ul>
+                <li>{{{s.man_teacher_330}}}</li>
+                <li>{{{s.man_teacher_331}}}</li>
+            </ul>
+            <div class="lat-help-tip lat-help-warn">{{{s.man_teacher_332}}}</div>
+        </div>
+    </details>
+
+    {{! ===================== Permissions ===================== }}
+    <details class="lat-help-sec" id="ayuda-permisos">
+        <summary>{{{s.man_teacher_333}}}</summary>
+        <div class="lat-help-body">
+            <ul>
+                <li>{{{s.man_teacher_334}}}</li>
+                <li>{{{s.man_teacher_335}}}</li>
+                <li>{{{s.man_teacher_336}}}</li>
+                <li>{{{s.man_teacher_337}}}</li>
+                <li>{{{s.man_teacher_338}}}</li>
+                <li>{{{s.man_teacher_339}}}</li>
+                <li>{{{s.man_teacher_340}}}</li>
+                <li>{{{s.man_teacher_341}}}</li>
+            </ul>
+        </div>
+    </details>
+
+    {{! ===================== Limitations ===================== }}
+    <details class="lat-help-sec" id="ayuda-limites">
+        <summary>{{{s.man_teacher_342}}}</summary>
+        <div class="lat-help-body">
+            <ul>
+                <li>{{{s.man_teacher_343}}}</li>
+                <li>{{{s.man_teacher_344}}}</li>
+                <li>{{{s.man_teacher_345}}}</li>
+                <li>{{{s.man_teacher_346}}}</li>
+                <li>{{{s.man_teacher_347}}}</li>
+            </ul>
+        </div>
+    </details>
+
+    {{! ===================== FAQ ===================== }}
+    <div class="lat-subhead" id="ayuda-faq">{{{s.man_teacher_348}}}</div>
+
+    <details class="lat-help-sec lat-help-faq">
+        <summary>{{{s.man_teacher_349}}}</summary>
+        <div class="lat-help-body"><p>{{{s.man_teacher_350}}}</p></div>
+    </details>
+    <details class="lat-help-sec lat-help-faq">
+        <summary>{{{s.man_teacher_351}}}</summary>
+        <div class="lat-help-body"><p>{{{s.man_teacher_352}}}</p></div>
+    </details>
+    <details class="lat-help-sec lat-help-faq">
+        <summary>{{{s.man_teacher_353}}}</summary>
+        <div class="lat-help-body"><p>{{{s.man_teacher_354}}}</p></div>
+    </details>
+    <details class="lat-help-sec lat-help-faq">
+        <summary>{{{s.man_teacher_355}}}</summary>
+        <div class="lat-help-body"><p>{{{s.man_teacher_356}}}</p></div>
+    </details>
+    <details class="lat-help-sec lat-help-faq">
+        <summary>{{{s.man_teacher_357}}}</summary>
+        <div class="lat-help-body"><p>{{{s.man_teacher_358}}}</p></div>
+    </details>
+    <details class="lat-help-sec lat-help-faq">
+        <summary>{{{s.man_teacher_359}}}</summary>
+        <div class="lat-help-body"><p>{{{s.man_teacher_360}}}</p></div>
+    </details>
+    <details class="lat-help-sec lat-help-faq">
+        <summary>{{{s.man_teacher_361}}}</summary>
+        <div class="lat-help-body"><p>{{{s.man_teacher_362}}}</p></div>
+    </details>
+    <details class="lat-help-sec lat-help-faq">
+        <summary>{{{s.man_teacher_363}}}</summary>
+        <div class="lat-help-body"><p>{{{s.man_teacher_364}}}</p></div>
+    </details>
+    <details class="lat-help-sec lat-help-faq">
+        <summary>{{{s.man_teacher_365}}}</summary>
+        <div class="lat-help-body"><p>{{{s.man_teacher_366}}}</p></div>
+    </details>
+
+    {{! ===================== Glossary ===================== }}
+    <details class="lat-help-sec" id="ayuda-glosario">
+        <summary>{{{s.man_teacher_367}}}</summary>
+        <div class="lat-help-body">
+            <dl class="lat-help-dl">
+                <dt>{{{s.man_teacher_368}}}</dt><dd>{{{s.man_teacher_369}}}</dd>
+                <dt>{{{s.man_teacher_370}}}</dt><dd>{{{s.man_teacher_371}}}</dd>
+                <dt>{{{s.man_teacher_372}}}</dt><dd>{{{s.man_teacher_373}}}</dd>
+                <dt>{{{s.man_teacher_374}}}</dt><dd>{{{s.man_teacher_375}}}</dd>
+                <dt>{{{s.man_teacher_376}}}</dt><dd>{{{s.man_teacher_377}}}</dd>
+                <dt>{{{s.man_teacher_378}}}</dt><dd>{{{s.man_teacher_379}}}</dd>
+                <dt>{{{s.man_teacher_380}}}</dt><dd>{{{s.man_teacher_381}}}</dd>
+                <dt>{{{s.man_teacher_382}}}</dt><dd>{{{s.man_teacher_383}}}</dd>
+                <dt>{{{s.man_teacher_384}}}</dt><dd>{{{s.man_teacher_385}}}</dd>
+                <dt>{{{s.man_teacher_386}}}</dt><dd>{{{s.man_teacher_387}}}</dd>
+            </dl>
+        </div>
+    </details>
+</div>
+
+{{> local_alertatemprana/help_js}}
