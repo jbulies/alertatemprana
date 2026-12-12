@@ -11,7 +11,7 @@
   <img alt="Version 0.30.0" src="https://img.shields.io/badge/version-0.30.0%20beta-0e7c7b">
   <a href="https://github.com/jbulies/alertatemprana/actions/workflows/ci.yml"><img alt="Tests" src="https://github.com/jbulies/alertatemprana/actions/workflows/ci.yml/badge.svg"></a>
   <img alt="License GPL v3" src="https://img.shields.io/badge/license-GPL%20v3-6b7c8a">
-  <a href="https://doi.org/10.5281/zenodo.25108437"><img alt="DOI" src="https://zenodo.org/badge/DOI/10.5281/zenodo.25108437.svg"></a>
+  <a href="https://doi.org/10.5281/zenodo.25128498"><img alt="DOI" src="https://zenodo.org/badge/DOI/10.5281/zenodo.25128498.svg"></a>
 </p>
 
 <p align="center"><b>English</b> · <a href="docs/es/README.md">Español</a></p>
@@ -261,6 +261,6 @@ In a disabled course nothing is calculated or stored and the nightly task skips 
 
 If you use Early warning (Alerta temprana) in academic work, please cite it using the metadata in [CITATION.cff](CITATION.cff). GitHub shows them under *Cite this repository*.
 
-[![DOI](https://zenodo.org/badge/DOI/10.5281/zenodo.25108437.svg)](https://doi.org/10.5281/zenodo.25108437)
+[![DOI](https://zenodo.org/badge/DOI/10.5281/zenodo.25128498.svg)](https://doi.org/10.5281/zenodo.25128498)
 
 <p align="center"><sub>License GNU GPL v3 or later · Developed by jbulies</sub></p>
