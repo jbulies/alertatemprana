@@ -1,7 +1,7 @@
 cff-version: 1.2.0
 message: "If you use this software, please cite it using the metadata from this file."
 type: software
-title: "Alerta temprana (local_alertatemprana)"
+title: "Alerta temprana"
 abstract: >-
   Moodle local plugin for the early detection of academic risk. It computes an
   explainable 0-100 risk score per student and course from data Moodle already
