@@ -28,6 +28,7 @@
 
 require_once(__DIR__ . '/../../config.php');
 require_once($CFG->libdir . '/adminlib.php');
+require_once($CFG->libdir . '/filelib.php');
 
 use local_alertatemprana\local\helper;
 use local_alertatemprana\local\views;

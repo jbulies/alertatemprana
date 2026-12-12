@@ -467,6 +467,8 @@ class xlsx {
      * @return void
      */
     public function send(string $filename): void {
+        global $CFG;
+        require_once($CFG->libdir . '/filelib.php');
         send_file(
             $this->content(),
             clean_filename($filename) . '.xlsx',

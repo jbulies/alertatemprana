@@ -3,6 +3,12 @@
 To upgrade, copy the plugin folder over the previous one and visit *Site administration → Notifications*.
 In brackets, the internal version number that each upgrade step applies.
 
+## 0.30.1 (2026121301)
+
+- **Fix:** downloading the Cuban terms file from the plugin settings failed with "Call to undefined function
+  send_file()" on some servers. The pages that send files (terms file, risk record export, global view and Excel
+  exports) now load Moodle's file library themselves.
+
 ## 0.30.0 (2026121300)
 
 First version published on GitHub.
