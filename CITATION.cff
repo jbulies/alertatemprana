@@ -12,7 +12,7 @@ authors:
   - given-names: "José Ramón"
     family-names: "Bulies Cruz"
     orcid: "https://orcid.org/0009-0001-2226-6630"
-version: "0.31.1"
+version: "0.31.2"
 date-released: "2026-12-18"
 doi: "10.5281/zenodo.25128498"
 license: GPL-3.0-or-later

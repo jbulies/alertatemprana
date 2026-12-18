@@ -22,7 +22,7 @@ body.lat-page {
     --lat-line-strong: #c9d0d8;
     --lat-grid: #e5e9ef;
     --lat-axis: #9aa5b4;
-    --lat-link: #0f6cbf;
+    --lat-link: var(--bs-link-color, currentcolor);
     --lat-info-bg: #eef5fc;
     --lat-ok-ink: #2b8454;
     --lat-ok-ink2: #14633f;
@@ -495,10 +495,6 @@ body.lat-page {
 }
 .lat-table th a:hover {
     text-decoration: underline;
-}
-/* The name that heads a row (year, course, group) opens or filters something: it looks like a link. */
-.lat-table th[scope="row"] a {
-    color: var(--lat-link);
 }
 .lat-table td {
     padding: .6rem;
@@ -2129,11 +2125,43 @@ a.lat-kpi-filter.lat-kpi-on .lat-kpi-label {
 .lat-wrap p a:not(.btn):not(.lat-pill):not(.lat-chip),
 .lat-wrap li a:not(.btn):not(.lat-pill):not(.lat-chip),
 .lat-wrap dd a:not(.btn):not(.lat-pill),
-.lat-gcourse a:not(.lat-pill):not(.lat-gtotal),
 .lat-yearfail a,
 .lat-case-hint a {
     text-decoration: underline;
     text-underline-offset: 2px;
+}
+
+/* Links to data (names of students, courses, years and groups, figures that filter the list) keep the colour of the
+   text around them, which comes from the theme, with a thin grey underline: with many of them, the theme colour would
+   fill the page. On hover or focus they take the link colour of the theme. Actions (buttons, filters, links inside a
+   sentence) keep the theme colour, and a colour with meaning (the red figures) stays. */
+body.lat-page .lat-table > tbody a:not(.btn):not(.lat-pill):not(.lat-chip):not(.lat-gfail-red),
+body.lat-page a.lat-case-name,
+body.lat-page .lat-gcourse a:not(.lat-pill):not(.lat-gtotal),
+body.lat-page .lat-noevals-list a,
+body.lat-page .lat-qa-frontier a {
+    color: inherit;
+    text-decoration: underline;
+    text-decoration-color: var(--lat-line-strong);
+    text-decoration-thickness: 1px;
+    text-underline-offset: 3px;
+}
+body.lat-page .lat-table > tbody a:not(.btn):not(.lat-pill):not(.lat-chip):not(.lat-gfail-red):hover,
+body.lat-page .lat-table > tbody a:not(.btn):not(.lat-pill):not(.lat-chip):not(.lat-gfail-red):focus-visible,
+body.lat-page a.lat-case-name:hover,
+body.lat-page a.lat-case-name:focus-visible,
+body.lat-page .lat-gcourse a:not(.lat-pill):not(.lat-gtotal):hover,
+body.lat-page .lat-gcourse a:not(.lat-pill):not(.lat-gtotal):focus-visible,
+body.lat-page .lat-noevals-list a:hover,
+body.lat-page .lat-noevals-list a:focus-visible,
+body.lat-page .lat-qa-frontier a:hover,
+body.lat-page .lat-qa-frontier a:focus-visible {
+    color: var(--lat-link);
+    text-decoration-color: currentcolor;
+}
+body.lat-page .lat-table > tbody a.lat-gfail-red {
+    text-decoration: underline;
+    text-underline-offset: 3px;
 }
 
 /* The help of a collapsible panel goes outside its title (a button inside another is not accessible). */
@@ -2164,7 +2192,6 @@ a.lat-kpi-filter.lat-kpi-on .lat-kpi-label {
         --lat-line-strong: #6c757d;
         --lat-grid: #3a4047;
         --lat-axis: #7a8591;
-        --lat-link: #6ea8fe;
         --lat-info-bg: #1a2c40;
         --lat-ok-ink: #6fcf97;
         --lat-ok-ink2: #8fdcae;

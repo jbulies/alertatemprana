@@ -3,6 +3,16 @@
 To upgrade, copy the plugin folder over the previous one and visit *Site administration → Notifications*.
 In brackets, the internal version number that each upgrade step applies.
 
+## 0.31.2 (2026121802)
+
+- **Fix:** the names that head the rows of the tables (years, courses, groups) and the focus outline of the question
+  scores were shown in a fixed blue.
+- **Neutral links to data.** The names of students, courses, years and groups and the figures that filter a list keep
+  the colour of the text around them (from the theme) with a thin grey underline, and take the link colour of the theme
+  on hover or focus: with so many links, the theme colour filled the page. Buttons, filters and links inside a sentence
+  keep the theme colour; red figures stay red. The focus outline of the question scores takes the link colour of the
+  theme.
+
 ## 0.31.1 (2026121801)
 
 - **Course pages on phones.** The list of students, the follow-up lists, the risk records and the evaluations and
