@@ -2216,13 +2216,26 @@ a.lat-kpi-filter.lat-kpi-on .lat-kpi-label {
     min-width: 8.5rem;
 }
 
-/* Narrow screens (phones): the tables with lat-cards become one card per row. The first cell is the title of the card;
-   the others show the name of their column (data-label, from table_cards.mustache) next to the value, or above it in
-   the cells with lists (lat-card-block) and in the risk bars. */
-@media (max-width: 575.98px) {
+/* Narrow screens (phones and tablets held upright): the tables with lat-cards become one card per row.
+   - Title of the card: the first cell, or the one with lat-card-title (in tables with lat-cards-titled, only that
+     one). Next to it, on the right, lat-card-side (the level, the selection box) and below it lat-card-sub (the
+     group): cells that explain themselves, without a name.
+   - The other cells show the name of their column (data-label, from table_cards.mustache) on the left and the value on
+     the right; in cells with lists (lat-card-block) and risk bars, the name goes above.
+   - lat-cards-compact (tables of a name, a figure and a bar): one short row, the figure next to the name and the bar
+     below, without names of columns.
+   - lat-cards-inline (lists of activities): the figures one after another under the name.
+   - lat-cards-sortbar: the sortable headers stay visible as a bar of buttons ("Sort by"), with the box to select all. */
+.lat-cards-only {
+    display: none;
+}
+
+@media (max-width: 767.98px) {
+    .lat-wrap .lat-panel {
+        padding: .75rem;
+    }
     .lat-table.lat-cards,
     .lat-table.lat-cards > tbody,
-    .lat-table.lat-cards > tbody > tr,
     .lat-table.lat-cards > tbody > tr > th,
     .lat-table.lat-cards > tbody > tr > td {
         display: block;
@@ -2246,6 +2259,9 @@ a.lat-kpi-filter.lat-kpi-on .lat-kpi-label {
         display: none;
     }
     .lat-table.lat-cards > tbody > tr {
+        display: grid;
+        grid-template-columns: minmax(0, 1fr) auto;
+        column-gap: .75rem;
         margin-bottom: .6rem;
         padding: .5rem .75rem;
         background: var(--lat-surface);
@@ -2254,22 +2270,55 @@ a.lat-kpi-filter.lat-kpi-on .lat-kpi-label {
     }
     /* The theme gives a border to the cells of tables without .table with four :not() classes: the repeated class weighs
        more without touching the wide view. */
-    body.lat-page .lat-table.lat-cards.lat-cards,
-    body.lat-page .lat-table.lat-cards.lat-cards > tbody,
+    body.lat-page .lat-table.lat-cards.lat-cards.lat-cards,
+    body.lat-page .lat-table.lat-cards.lat-cards.lat-cards > thead,
+    body.lat-page .lat-table.lat-cards.lat-cards > thead > tr > *,
+    body.lat-page .lat-table.lat-cards.lat-cards.lat-cards > tbody,
     body.lat-page .lat-table.lat-cards.lat-cards > tbody > tr > * {
         border: 0;
     }
     .lat-table.lat-cards > tbody > tr > * {
+        grid-column: 1 / -1;
         height: auto;
         padding: .3rem 0;
         white-space: normal;
     }
-    body.lat-page .lat-table.lat-cards.lat-cards > tbody > tr > :first-child {
-        padding-bottom: .45rem;
-        margin-bottom: .2rem;
-        border-bottom: 1px solid var(--lat-line);
+    /* Title, subtitle and side. */
+    .lat-table.lat-cards:not(.lat-cards-titled) > tbody > tr > :first-child:not(.lat-checkcol),
+    .lat-table.lat-cards > tbody > tr > .lat-card-title {
+        grid-column: 1;
+        grid-row: 1;
         font-size: .95rem;
         color: var(--lat-ink);
+    }
+    .lat-table.lat-cards > tbody > tr > .lat-card-sub {
+        grid-column: 1;
+        grid-row: 2;
+        padding-top: 0;
+        color: var(--lat-muted);
+        font-size: .85rem;
+    }
+    .lat-table.lat-cards > tbody > tr > .lat-card-side,
+    .lat-table.lat-cards > tbody > tr > .lat-checkcol {
+        grid-column: 2;
+        grid-row: 1 / span 2;
+        max-width: 11rem;
+        text-align: right;
+    }
+    .lat-table.lat-cards > tbody > tr > .lat-checkcol {
+        padding-top: .45rem;
+    }
+    .lat-table.lat-cards > tbody > tr > .lat-card-side .lat-due {
+        margin-top: .3rem;
+        text-align: left;
+    }
+    /* The line under the head of the card: on the first cell with a name. */
+    body.lat-page .lat-table.lat-cards.lat-cards > tbody > tr > [data-label] {
+        border-top: 1px solid var(--lat-line);
+    }
+    body.lat-page .lat-table.lat-cards.lat-cards > tbody > tr > [data-label] ~ [data-label],
+    body.lat-page .lat-table.lat-cards.lat-cards > tbody > tr > .lat-row-actions {
+        border-top: 0;
     }
     /* The name of the column on the left and the value on the right; in cells with lists, the name above. */
     .lat-table.lat-cards > tbody > tr > [data-label] {
@@ -2303,9 +2352,150 @@ a.lat-kpi-filter.lat-kpi-on .lat-kpi-label {
         white-space: normal;
     }
     .lat-table.lat-cards .lat-row-actions {
+        display: flex;
+        gap: .5rem;
         text-align: left;
     }
     .lat-table.lat-cards .lat-row-actions .btn {
+        flex: 1 1 0;
+        width: auto;
+        margin: 0;
+    }
+
+    /* Compact rows: name and figure on one line, the bar below. */
+    .lat-table.lat-cards.lat-cards-compact > tbody > tr {
+        margin-bottom: 0;
+        padding: .55rem .1rem;
+        background: transparent;
+        border-width: 0 0 1px;
+        border-radius: 0;
+    }
+    .lat-table.lat-cards.lat-cards-compact > tbody > tr > .lat-num {
+        grid-column: 2;
+        grid-row: 1;
+        padding: .3rem 0;
+    }
+    body.lat-page .lat-table.lat-cards.lat-cards.lat-cards-compact > tbody > tr > [data-label] {
+        border-top: 0;
+    }
+    .lat-table.lat-cards.lat-cards-compact > tbody > tr > .lat-num[data-label]::before {
+        float: none;
+        margin-right: .35rem;
+        font-weight: 400;
+    }
+    .lat-table.lat-cards.lat-cards-compact > tbody > tr > .lat-bar-col[data-label]::before {
+        content: none;
+    }
+    .lat-table.lat-cards.lat-cards-compact > tbody > tr > .lat-bar-col {
+        padding-top: 0;
+    }
+
+    /* Inline rows (lists of activities): the figures one after another under the name, not one per line. */
+    .lat-table.lat-cards.lat-cards-inline > tbody > tr {
+        display: flex;
+        flex-wrap: wrap;
+        align-items: baseline;
+        column-gap: 1rem;
+        padding: .45rem .75rem;
+    }
+    /* The figures always start on a new line, after the name and its side (with or without a subtitle). */
+    .lat-table.lat-cards.lat-cards-inline > tbody > tr::after {
+        content: "";
+        order: 3;
+        flex-basis: 100%;
+    }
+    .lat-table.lat-cards.lat-cards-inline > tbody > tr > * {
+        order: 4;
+        flex: 0 0 auto;
+        max-width: 100%;
+        padding: .1rem 0;
+    }
+    .lat-table.lat-cards.lat-cards-inline > tbody > tr > :first-child {
+        order: 1;
+        flex: 1 1 0;
+        min-width: 0;
+    }
+    .lat-table.lat-cards.lat-cards-inline > tbody > tr > .lat-card-side {
+        order: 2;
+    }
+    .lat-table.lat-cards.lat-cards-inline > tbody > tr > .lat-card-sub {
+        order: 3;
+        flex-basis: 100%;
+    }
+    body.lat-page .lat-table.lat-cards.lat-cards.lat-cards-inline > tbody > tr > [data-label] {
+        display: block;
+        border-top: 0;
+        text-align: left;
+    }
+    .lat-table.lat-cards.lat-cards-inline > tbody > tr > [data-label]::before {
+        float: none;
+        margin-right: .3rem;
+        font-weight: 400;
+    }
+
+    /* Bar to sort and select all, from the same headers. */
+    .lat-table.lat-cards-sortbar > thead {
+        position: static;
+        display: block;
+        width: auto;
+        height: auto;
+        overflow: visible;
+        clip: auto;
+        white-space: normal;
+    }
+    .lat-table.lat-cards-sortbar > thead > tr {
+        display: flex;
+        flex-wrap: wrap;
+        align-items: center;
+        gap: .4rem;
+        margin-bottom: .6rem;
+    }
+    .lat-table.lat-cards-sortbar > thead > tr::before {
+        content: attr(data-lat-sortlabel);
         width: 100%;
+        color: var(--lat-muted);
+        font-size: .8rem;
+        font-weight: 600;
+    }
+    .lat-table.lat-cards-sortbar > thead > tr > th {
+        display: none;
+    }
+    body.lat-page .lat-table.lat-cards-sortbar.lat-cards-sortbar > thead > tr > th.lat-sortable,
+    body.lat-page .lat-table.lat-cards-sortbar.lat-cards-sortbar > thead > tr > th.lat-checkcol {
+        display: inline-block;
+        width: auto;
+        padding: .2rem .7rem;
+        border: 1px solid var(--lat-line-strong);
+        border-radius: 999px;
+        background: var(--lat-surface);
+        font-size: .85rem;
+        white-space: nowrap;
+    }
+    body.lat-page .lat-table.lat-cards-sortbar.lat-cards-sortbar > thead > tr > th.lat-sorted {
+        border-color: var(--lat-ink);
+        color: var(--lat-ink);
+    }
+    .lat-table.lat-cards-sortbar > thead > tr > th.lat-checkcol {
+        order: 99;
+        margin-left: auto;
+    }
+    .lat-table.lat-cards-sortbar > thead .lat-checkall {
+        margin: 0;
+        cursor: pointer;
+    }
+    .lat-table.lat-cards-sortbar .lat-cards-only {
+        display: inline;
+    }
+
+    /* Cases that need attention: the labels under the name, so that the text uses the whole width. */
+    .lat-case {
+        grid-template-columns: auto minmax(0, 1fr);
+        align-items: start;
+    }
+    .lat-case-side {
+        grid-column: 2;
+        flex-direction: row;
+        flex-wrap: wrap;
+        align-items: center;
     }
 }

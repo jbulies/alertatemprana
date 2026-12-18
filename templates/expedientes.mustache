@@ -45,7 +45,7 @@
         {{^hasrows}}<p class="lat-muted mb-0">{{#str}}exp_list_empty, local_alertatemprana{{/str}}</p>{{/hasrows}}
         {{#hasrows}}
         <div class="lat-scroll">
-            <table class="lat-table">
+            <table class="lat-table lat-cards">
                 <thead>
                     <tr>
                         <th>{{#str}}student, local_alertatemprana{{/str}}</th>
@@ -63,8 +63,8 @@
                     {{#rows}}
                     <tr>
                         <td><a href="{{url}}">{{name}}</a></td>
-                        <td>{{groups}}</td>
-                        <td><span class="lat-pill {{levelclass}}">{{levelname}}</span>{{#levelnote}}<div class="lat-levelnote">{{levelnote}}</div>{{/levelnote}}</td>
+                        <td class="lat-card-sub">{{groups}}</td>
+                        <td class="lat-card-side"><span class="lat-pill {{levelclass}}">{{levelname}}</span>{{#levelnote}}<div class="lat-levelnote">{{levelnote}}</div>{{/levelnote}}</td>
                         <td>{{abs}} {{#over20}}<span class="lat-pill lat-lv3">&gt;20%</span>{{/over20}}</td>
                         <td>{{fail}}</td>
                         <td>{{measures}}</td>
@@ -85,22 +85,22 @@
         {{#hascandidates}}
         <p class="lat-muted">{{#str}}exp_candidates_desc, local_alertatemprana{{/str}}</p>
         <div class="lat-scroll">
-            <table class="lat-table">
+            <table class="lat-table lat-cards">
                 <thead>
                     <tr>
                         <th>{{#str}}student, local_alertatemprana{{/str}}</th>
                         <th>{{#str}}item_brigade, local_alertatemprana{{/str}}</th>
                         <th>{{#str}}exp_col_risk, local_alertatemprana{{/str}}</th>
                         <th>{{#str}}exp_col_followup, local_alertatemprana{{/str}}</th>
-                        <th><span class="visually-hidden">{{#str}}tracked_actions, local_alertatemprana{{/str}}</span></th>
+                        <th data-lat-label=""><span class="visually-hidden">{{#str}}tracked_actions, local_alertatemprana{{/str}}</span></th>
                     </tr>
                 </thead>
                 <tbody>
                     {{#candidates}}
                     <tr>
                         <td><a href="{{studenturl}}">{{name}}</a></td>
-                        <td>{{groups}}</td>
-                        <td><span class="lat-pill {{levelclass}}">{{levelname}}</span>{{#levelnote}}<div class="lat-levelnote">{{levelnote}}</div>{{/levelnote}}</td>
+                        <td class="lat-card-sub">{{groups}}</td>
+                        <td class="lat-card-side"><span class="lat-pill {{levelclass}}">{{levelname}}</span>{{#levelnote}}<div class="lat-levelnote">{{levelnote}}</div>{{/levelnote}}</td>
                         <td>{{#hasfup}}<a href="{{fupurl}}"><span class="lat-status {{fupclass}}">{{fupstatus}}</span></a> <span class="lat-muted">{{fupdate}}</span>{{/hasfup}}
                             {{^hasfup}}<span class="lat-muted">{{#str}}exp_nofollowup, local_alertatemprana{{/str}}</span>{{/hasfup}}</td>
                         <td class="lat-actions">{{#canedit}}<a class="btn btn-primary btn-sm" href="{{createurl}}">{{#str}}exp_create, local_alertatemprana{{/str}}</a>{{/canedit}}
@@ -115,3 +115,4 @@
         {{^hascandidates}}<p class="lat-muted mb-0">{{#str}}exp_candidates_none, local_alertatemprana{{/str}}</p>{{/hascandidates}}
     </section>
 </div>
+{{> local_alertatemprana/table_cards }}

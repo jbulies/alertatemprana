@@ -3,6 +3,20 @@
 To upgrade, copy the plugin folder over the previous one and visit *Site administration → Notifications*.
 In brackets, the internal version number that each upgrade step applies.
 
+## 0.31.1 (2026121801)
+
+- **Course pages on phones.** The list of students, the follow-up lists, the risk records and the evaluations and
+  assignments of a student are also shown as cards on narrow screens. In the list of students, the column headers
+  become a "Sort by" bar with the box to select all, and each card has its own selection box. The table of absence
+  hours of the risk record keeps its form and scrolls sideways inside its box.
+- **Shorter cards.** The level of risk goes next to the name and the group below it; lists with a name, a figure and a
+  bar (such as "Courses with the most risk") are shown as short rows; and the evaluations and assignments of a student
+  show their figures on one line. "Cases that need attention" puts the labels under the name, so that the text uses the
+  whole width.
+- **Cards up to 768 px wide** (they started at 576 px), so that tablets held upright no longer cut the tables, and less
+  padding in the panels on narrow screens.
+- **Accessibility:** the tables shown as cards keep their table roles for screen readers.
+
 ## 0.31.0 (2026121800)
 
 - **Reports on phones.** On narrow screens (up to 576 px) the tables of the site overview, My year and My group (years,

@@ -18,8 +18,10 @@
     @template local_alertatemprana/table_cards
 
     Early warning: on narrow screens the tables with the class lat-cards are shown as one card per row (styles.css).
-    This script gives each cell the name of its column (data-label), which the card shows next to the value. A header
-    can set its own name with data-lat-label (empty: no name). It can be included more than once in a page.
+    This script gives each cell the name of its column (data-label), which the card shows next to the value, except the
+    title, subtitle and side cells of the card (lat-card-title, lat-card-sub, lat-card-side), which explain themselves.
+    A header can set its own name with data-lat-label (empty: no name). It also sets explicit table roles. It can be
+    included more than once in a page.
 
     Example context (json):
     {}
@@ -33,9 +35,23 @@
             }
             return th.textContent.replace(/\s+/g, ' ').trim();
         });
+        // Explicit roles: some screen readers stop announcing a table whose cells are shown as blocks.
+        table.setAttribute('role', 'table');
+        table.querySelectorAll('tr').forEach(function(tr) {
+            tr.setAttribute('role', 'row');
+        });
+        table.querySelectorAll('thead th').forEach(function(th) {
+            th.setAttribute('role', 'columnheader');
+        });
         table.querySelectorAll('tbody tr').forEach(function(tr) {
             Array.prototype.forEach.call(tr.children, function(cell, i) {
-                if (i > 0 && names[i] && !cell.hasAttribute('data-label')) {
+                cell.setAttribute('role', cell.tagName === 'TH' ? 'rowheader' : 'cell');
+                var own = ['lat-card-title', 'lat-card-sub', 'lat-card-side', 'lat-checkcol'].some(function(name) {
+                    return cell.classList.contains(name);
+                });
+                // The first cell is the title, unless the table names another one (lat-cards-titled).
+                var first = i === 0 && !table.classList.contains('lat-cards-titled');
+                if (!first && !own && names[i] && !cell.hasAttribute('data-label')) {
                     cell.setAttribute('data-label', names[i]);
                 }
             });

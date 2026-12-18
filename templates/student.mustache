@@ -145,7 +145,7 @@
     <section class="lat-panel">
         <h4>{{#str}}evals_title, local_alertatemprana{{/str}} {{{help.evals}}}</h4>
         <div class="lat-scroll">
-            <table class="lat-table">
+            <table class="lat-table lat-cards lat-cards-inline">
                 <thead><tr>
                     <th scope="col">{{#str}}col_activity, local_alertatemprana{{/str}}</th>
                     <th scope="col">{{#str}}col_kind, local_alertatemprana{{/str}}</th>
@@ -156,7 +156,7 @@
                 </tr></thead>
                 <tbody>
                 {{#evaluations}}
-                <tr><td>{{#hasurl}}<a href="{{url}}">{{name}}</a>{{/hasurl}}{{^hasurl}}{{name}}{{/hasurl}}</td><td>{{kind}}</td><td>{{result}}</td><td>{{groupavg}}</td><td>{{weight}}</td><td><span class="lat-pill {{stateclass}}">{{state}}</span></td></tr>
+                <tr><td>{{#hasurl}}<a href="{{url}}">{{name}}</a>{{/hasurl}}{{^hasurl}}{{name}}{{/hasurl}}</td><td class="lat-card-sub">{{kind}}</td><td>{{result}}</td><td>{{groupavg}}</td><td>{{weight}}</td><td class="lat-card-side"><span class="lat-pill {{stateclass}}">{{state}}</span></td></tr>
                 {{/evaluations}}
                 </tbody>
             </table>
@@ -168,7 +168,7 @@
     <section class="lat-panel">
         <h4>{{#str}}assigns_title, local_alertatemprana{{/str}} {{{help.assigns}}}</h4>
         <div class="lat-scroll">
-            <table class="lat-table">
+            <table class="lat-table lat-cards lat-cards-inline">
                 <thead><tr>
                     <th scope="col">{{#str}}col_activity, local_alertatemprana{{/str}}</th>
                     <th scope="col">{{#str}}col_due, local_alertatemprana{{/str}}</th>
@@ -176,7 +176,7 @@
                 </tr></thead>
                 <tbody>
                 {{#assigns}}
-                <tr><td><a href="{{url}}">{{name}}</a></td><td>{{due}}</td><td><span class="lat-pill {{stateclass}}">{{state}}</span></td></tr>
+                <tr><td><a href="{{url}}">{{name}}</a></td><td>{{due}}</td><td class="lat-card-side"><span class="lat-pill {{stateclass}}">{{state}}</span></td></tr>
                 {{/assigns}}
                 </tbody>
             </table>
@@ -184,3 +184,4 @@
     </section>
     {{/hasassigns}}
 </div>
+{{> local_alertatemprana/table_cards }}

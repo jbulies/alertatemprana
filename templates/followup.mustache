@@ -37,19 +37,19 @@
         <div class="lat-panel-head"><h4>{{#str}}due_title, local_alertatemprana{{/str}} {{{help.due}}}</h4></div>
         {{#hasdue}}
         <div class="lat-scroll">
-            <table class="lat-table">
+            <table class="lat-table lat-cards lat-cards-titled">
                 <thead><tr>
                     <th scope="col">{{#str}}col_date, local_alertatemprana{{/str}}</th>
                     <th scope="col">{{#str}}student, local_alertatemprana{{/str}}</th>
                     <th scope="col">{{#str}}due_what, local_alertatemprana{{/str}}</th>
-                    <th scope="col"><span class="visually-hidden">{{#str}}tracked_actions, local_alertatemprana{{/str}}</span></th>
+                    <th scope="col" data-lat-label=""><span class="visually-hidden">{{#str}}tracked_actions, local_alertatemprana{{/str}}</span></th>
                 </tr></thead>
                 <tbody>
                 {{#due}}
                 <tr>
                     <td>{{date}}{{#overdue}} <span class="lat-urgent">{{#str}}review_overdue, local_alertatemprana{{/str}}</span>{{/overdue}}</td>
-                    <td><a href="{{url}}">{{name}}</a></td>
-                    <td><strong>{{what}}</strong><div class="lat-muted">{{detail}}</div></td>
+                    <td class="lat-card-title"><a href="{{url}}">{{name}}</a></td>
+                    <td class="lat-card-block"><strong>{{what}}</strong><div class="lat-muted">{{detail}}</div></td>
                     <td class="lat-row-actions">{{#canact}}<a class="btn btn-outline-primary btn-sm" href="{{actionurl}}">{{actionlabel}}</a>{{/canact}}</td>
                 </tr>
                 {{/due}}
@@ -68,7 +68,7 @@
         {{#hastracked}}
         <p class="lat-muted">{{trackedtext}}</p>
         <div class="lat-scroll">
-            <table class="lat-table">
+            <table class="lat-table lat-cards">
                 <thead><tr>
                     <th scope="col">{{#str}}student, local_alertatemprana{{/str}}</th>
                     <th scope="col">{{#str}}exp_col_risk, local_alertatemprana{{/str}}</th>
@@ -76,13 +76,13 @@
                     <th scope="col">{{#str}}tracked_last, local_alertatemprana{{/str}}</th>
                     <th scope="col">{{#str}}tracked_count, local_alertatemprana{{/str}}</th>
                     <th scope="col">{{#str}}tracked_expediente, local_alertatemprana{{/str}}</th>
-                    <th scope="col"><span class="visually-hidden">{{#str}}tracked_actions, local_alertatemprana{{/str}}</span></th>
+                    <th scope="col" data-lat-label=""><span class="visually-hidden">{{#str}}tracked_actions, local_alertatemprana{{/str}}</span></th>
                 </tr></thead>
                 <tbody>
                 {{#tracked}}
                 <tr>
                     <td><a href="{{url}}">{{name}}</a>{{#groups}}<div class="lat-muted">{{groups}}</div>{{/groups}}</td>
-                    <td><span class="lat-pill {{levelclass}}">{{levelname}}</span>{{#levelnote}}<div class="lat-levelnote">{{levelnote}}</div>{{/levelnote}}</td>
+                    <td class="lat-card-side"><span class="lat-pill {{levelclass}}">{{levelname}}</span>{{#levelnote}}<div class="lat-levelnote">{{levelnote}}</div>{{/levelnote}}</td>
                     <td><span class="lat-status {{statusclass}}">{{status}}</span>{{#fromexp}}<div class="lat-muted">{{#str}}case_by_exp, local_alertatemprana{{/str}}</div>{{/fromexp}}{{#suggestclose}}<div class="lat-case-hint">{{#str}}case_plan_done, local_alertatemprana{{/str}} <a href="{{closeurl}}">{{#str}}case_close, local_alertatemprana{{/str}}</a></div>{{/suggestclose}}</td>
                     <td>{{date}}{{#hasreview}}<div class="lat-muted">{{#str}}review_next, local_alertatemprana, {{review}}{{/str}}{{#reviewdue}} <span class="lat-urgent">{{#str}}review_overdue, local_alertatemprana{{/str}}</span>{{/reviewdue}}</div>{{/hasreview}}</td>
                     <td>{{count}}</td>
@@ -137,7 +137,7 @@
         </div>
         {{#hashistory}}
         <div class="lat-scroll">
-            <table class="lat-table">
+            <table class="lat-table lat-cards lat-cards-titled">
                 <thead><tr>
                     <th scope="col">{{#str}}col_date, local_alertatemprana{{/str}}</th>
                     <th scope="col">{{#str}}col_student, local_alertatemprana{{/str}}</th>
@@ -149,7 +149,7 @@
                 {{#history}}
                 <tr>
                     <td>{{date}}</td>
-                    <td><a href="{{studenturl}}">{{student}}</a>{{#hasscore}} <span class="lat-pill {{levelclass}}">{{score}}</span>{{/hasscore}}</td>
+                    <td class="lat-card-title"><a href="{{studenturl}}">{{student}}</a>{{#hasscore}} <span class="lat-pill {{levelclass}}">{{score}}</span>{{/hasscore}}</td>
                     <td><span class="lat-status {{statusclass}}">{{status}}</span>{{#messagesent}} <span class="lat-muted">✉</span>{{/messagesent}}</td>
                     <td><span class="lat-usertext">{{{note}}}</span>{{#overdue}} <span class="lat-urgent">{{#str}}review_overdue, local_alertatemprana{{/str}}</span>{{/overdue}}</td>
                     <td>{{author}}</td>
@@ -162,3 +162,4 @@
         {{^hashistory}}<p class="lat-muted">{{#str}}history_none, local_alertatemprana{{/str}}</p>{{/hashistory}}
     </section>
 </div>
+{{> local_alertatemprana/table_cards }}

@@ -69,6 +69,7 @@
         <div class="lat-exp-line">{{#str}}exp_l_absences, local_alertatemprana{{/str}} <strong>{{abs_total}}</strong>
             {{#str}}exp_l_unjust, local_alertatemprana{{/str}} <strong>{{abs_unjust}}</strong></div>
         {{#cuba}}
+        <div class="lat-scroll">
         <table class="lat-table lat-exp-fod">
             <thead>
                 <tr><th rowspan="2">{{#str}}exp_l_absencehours, local_alertatemprana{{/str}}</th><th colspan="5" class="text-center">{{#str}}exp_fod_abbr, local_alertatemprana{{/str}}</th></tr>
@@ -82,6 +83,7 @@
                 <tr><td></td><td>{{fod.conf}}</td><td>{{fod.taller}}</td><td>{{fod.practice}}</td><td>{{fod.seminar}}</td><td>{{fod.et}}</td></tr>
             </tbody>
         </table>
+        </div>
         {{/cuba}}
 
         <div class="lat-exp-line mt-3"><u>{{#str}}exp_evaluation, local_alertatemprana{{/str}}</u></div>

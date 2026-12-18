@@ -62,25 +62,25 @@
     </div>
     {{/canbulk}}
     <div class="lat-scroll">
-        <table class="lat-table">
+        <table class="lat-table lat-cards lat-cards-sortbar">
             <thead>
-                <tr>
-                    {{#canbulk}}<th scope="col" class="lat-checkcol"><input type="checkbox" id="lat-checkall" aria-label="{{#str}}bulk_all, local_alertatemprana{{/str}}"></th>{{/canbulk}}
-                    {{#head.name}}<th scope="col"><a href="{{url}}">{{label}}</a>{{#asc}} ▲{{/asc}}{{#desc}} ▼{{/desc}}</th>{{/head.name}}
-                    {{#head.score}}<th scope="col"><a href="{{url}}">{{label}}</a>{{#asc}} ▲{{/asc}}{{#desc}} ▼{{/desc}} {{{help.riskcol}}}</th>{{/head.score}}
-                    <th scope="col">{{#str}}col_factors, local_alertatemprana{{/str}} {{{help.whycol}}}</th>
-                    {{#head.access}}<th scope="col"><a href="{{url}}">{{label}}</a>{{#asc}} ▲{{/asc}}{{#desc}} ▼{{/desc}}</th>{{/head.access}}
-                    {{#head.grade}}<th scope="col"><a href="{{url}}">{{label}}</a>{{#asc}} ▲{{/asc}}{{#desc}} ▼{{/desc}}</th>{{/head.grade}}
+                <tr data-lat-sortlabel="{{#str}}sortby{{/str}}">
+                    {{#canbulk}}<th scope="col" class="lat-checkcol"><label class="lat-checkall"><input type="checkbox" id="lat-checkall" aria-label="{{#str}}bulk_all, local_alertatemprana{{/str}}"> <span class="lat-cards-only" aria-hidden="true">{{#str}}bulk_all, local_alertatemprana{{/str}}</span></label></th>{{/canbulk}}
+                    {{#head.name}}<th scope="col" class="lat-sortable{{#asc}} lat-sorted{{/asc}}{{#desc}} lat-sorted{{/desc}}" data-lat-label="{{label}}"><a href="{{url}}">{{label}}</a>{{#asc}} ▲{{/asc}}{{#desc}} ▼{{/desc}}</th>{{/head.name}}
+                    {{#head.score}}<th scope="col" class="lat-sortable{{#asc}} lat-sorted{{/asc}}{{#desc}} lat-sorted{{/desc}}" data-lat-label="{{label}}"><a href="{{url}}">{{label}}</a>{{#asc}} ▲{{/asc}}{{#desc}} ▼{{/desc}} {{{help.riskcol}}}</th>{{/head.score}}
+                    <th scope="col" data-lat-label="{{#str}}col_factors, local_alertatemprana{{/str}}">{{#str}}col_factors, local_alertatemprana{{/str}} {{{help.whycol}}}</th>
+                    {{#head.access}}<th scope="col" class="lat-sortable{{#asc}} lat-sorted{{/asc}}{{#desc}} lat-sorted{{/desc}}" data-lat-label="{{label}}"><a href="{{url}}">{{label}}</a>{{#asc}} ▲{{/asc}}{{#desc}} ▼{{/desc}}</th>{{/head.access}}
+                    {{#head.grade}}<th scope="col" class="lat-sortable{{#asc}} lat-sorted{{/asc}}{{#desc}} lat-sorted{{/desc}}" data-lat-label="{{label}}"><a href="{{url}}">{{label}}</a>{{#asc}} ▲{{/asc}}{{#desc}} ▼{{/desc}}</th>{{/head.grade}}
                     <th scope="col">{{#str}}col_tasks, local_alertatemprana{{/str}}</th>
-                    {{#head.status}}<th scope="col"><a href="{{url}}">{{label}}</a>{{#asc}} ▲{{/asc}}{{#desc}} ▼{{/desc}}</th>{{/head.status}}
-                    <th scope="col"><span class="visually-hidden">{{#str}}actions, local_alertatemprana{{/str}}</span></th>
+                    {{#head.status}}<th scope="col" class="lat-sortable{{#asc}} lat-sorted{{/asc}}{{#desc}} lat-sorted{{/desc}}" data-lat-label="{{label}}"><a href="{{url}}">{{label}}</a>{{#asc}} ▲{{/asc}}{{#desc}} ▼{{/desc}}</th>{{/head.status}}
+                    <th scope="col" data-lat-label=""><span class="visually-hidden">{{#str}}actions, local_alertatemprana{{/str}}</span></th>
                 </tr>
             </thead>
             <tbody>
                 {{#rows}}
                 <tr>
                     {{#canbulk}}<td class="lat-checkcol"><input type="checkbox" class="lat-rowcheck" name="userids[]" value="{{uid}}" aria-label="{{name}}"></td>{{/canbulk}}
-                    <td>
+                    <td class="lat-card-title">
                         <div class="lat-person">
                             {{{picture}}}
                             <div>
@@ -89,7 +89,7 @@
                             </div>
                         </div>
                     </td>
-                    <td>
+                    <td class="lat-card-block">
                         <div class="lat-meter {{levelclass}}">
                             <div class="lat-bar"><span style="width: {{barpct}}%;"></span></div>
                             <strong>{{score}}</strong>
@@ -97,7 +97,7 @@
                         <span class="lat-pill {{levelclass}}">{{levelname}}</span>{{#forced}} <span class="lat-muted" title="{{forcedtext}}">*</span>{{/forced}}
                         {{#dismissed}}<div><span class="lat-dis" title="{{#disuntil}}{{#str}}dis_until, local_alertatemprana, {{disuntil}}{{/str}}{{/disuntil}}">{{#str}}dis_badge, local_alertatemprana, {{disreason}}{{/str}}</span></div>{{/dismissed}}
                     </td>
-                    <td class="lat-col-why">{{#factors}}<div class="lat-factor-line">{{text}}</div>{{/factors}}</td>
+                    <td class="lat-col-why lat-card-block">{{#factors}}<div class="lat-factor-line">{{text}}</div>{{/factors}}</td>
                     <td>{{last}}</td>
                     <td>{{gradeavg}}</td>
                     <td>{{tasks}}</td>
@@ -150,3 +150,4 @@
 })();
 {{/js}}
 {{/canbulk}}
+{{> local_alertatemprana/table_cards }}
