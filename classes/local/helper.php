@@ -240,6 +240,16 @@ class helper {
     }
 
     /**
+     * Short date for the axis of a chart ("18 Dec"): long dates are wider than the margin of the chart on phones.
+     *
+     * @param int $time Timestamp.
+     * @return string
+     */
+    public static function chart_date(int $time): string {
+        return userdate($time, get_string('chart_date', 'local_alertatemprana'));
+    }
+
+    /**
      * Rendered chart with its height: Moodle draws it to fill the height of its container, and without a fixed height
      * each chart came out at a different height (squashed or with gaps beside it). The first time on the page it loads the
      * module that makes numeric axes start at 0 (Chart.js 4 ignores the minimum set by Moodle).

@@ -211,6 +211,7 @@ $string['cfg_weights_desc'] = 'Cuánto cuenta cada indicador en el puntaje (0 a 
 $string['cfg_window'] = 'Ventana reciente (días)';
 $string['cfg_window_desc'] = 'Período que se mira para la frecuencia, la tendencia y los foros. Se compara con el período anterior de igual duración.';
 $string['cfg_window_help'] = 'Días que se miran hacia atrás para la frecuencia de acceso, la tendencia y los foros. La tendencia compara esta ventana con la anterior de igual duración.';
+$string['chart_date'] = '%d %b';
 $string['chart_groups'] = 'Puntaje medio por grupo';
 $string['chart_timeline'] = 'Evolución del riesgo';
 $string['clearfilter'] = 'Quitar filtro';

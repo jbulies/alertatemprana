@@ -3,6 +3,15 @@
 To upgrade, copy the plugin folder over the previous one and visit *Site administration → Notifications*.
 In brackets, the internal version number that each upgrade step applies.
 
+## 0.31.4 (2026121804)
+
+- **Record of a student on phones:** the courses, the finished courses and the history are shown as one card per
+  course; the assessments of each course close its card.
+- **Compact cards on phones** (subjects with most risk) have an inner margin like the other cards: with themes that
+  give tables a border, the text touched it.
+- **Short dates on the charts** ("18 Dec"): long dates were wider than the margin of the chart on phones.
+- **The box for notes** uses the whole width of the panel with any theme.
+
 ## 0.31.3 (2026121803)
 
 - **Clearer cards on phones.** In My year / My group the name of the student uses the whole width, with the group next

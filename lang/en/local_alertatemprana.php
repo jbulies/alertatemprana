@@ -211,6 +211,7 @@ $string['cfg_weights_desc'] = 'How much each indicator counts in the score (0 to
 $string['cfg_window'] = 'Recent window (days)';
 $string['cfg_window_desc'] = 'Period used for frequency, trend and forums. It is compared with the previous period of the same length.';
 $string['cfg_window_help'] = 'Days looked back for access frequency, trend and forums. The trend compares this window with the previous one of the same length.';
+$string['chart_date'] = '%d %b';
 $string['chart_groups'] = 'Average score by group';
 $string['chart_timeline'] = 'Risk over time';
 $string['clearfilter'] = 'Clear filter';

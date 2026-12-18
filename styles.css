@@ -671,6 +671,12 @@ body.lat-page {
     font-size: .9rem;
     color: var(--lat-muted);
 }
+/* The whole width of the panel: some themes give text boxes a fixed width. */
+body.lat-page .lat-wrap textarea.form-control {
+    display: block;
+    width: 100%;
+    max-width: none;
+}
 .lat-note {
     padding: .5rem 0;
     border-top: 1px solid var(--lat-line);
@@ -2254,6 +2260,8 @@ body.lat-page .lat-table > tbody a.lat-gfail-red {
    - lat-cards-compact (tables of a name, a figure and a bar): one short row, the figure next to the name and the bar
      below, without names of columns.
    - lat-cards-inline (lists of activities): the figures one after another under the name.
+   - lat-card-joined: the row is followed by a line of its own (lat-card-full, the assessments of a course) that
+     closes the same card.
    - lat-cards-sortbar: the sortable headers stay visible as a bar of buttons ("Sort by"), with the box to select all. */
 .lat-cards-only {
     display: none;
@@ -2341,7 +2349,8 @@ body.lat-page .lat-table > tbody a.lat-gfail-red {
         margin-top: .3rem;
         text-align: left;
     }
-    .lat-table.lat-cards > tbody > tr > .lat-card-hide.lat-card-hide {
+    .lat-table.lat-cards > tbody > tr > .lat-card-hide.lat-card-hide,
+    .lat-table.lat-cards > tbody > tr > .lat-card-empty.lat-card-empty {
         display: none;
     }
     .lat-table.lat-cards .lat-cards-only {
@@ -2356,6 +2365,32 @@ body.lat-page .lat-table > tbody a.lat-gfail-red {
     }
     .lat-table.lat-cards > tbody > tr > .lat-card-plain .lat-due {
         margin: 0;
+    }
+    /* A row with its own line below it (the assessments of a course): both make one card. */
+    .lat-table.lat-cards > tbody > tr.lat-card-joined {
+        margin-bottom: 0;
+        border-bottom-width: 0;
+        border-bottom-left-radius: 0;
+        border-bottom-right-radius: 0;
+    }
+    .lat-table.lat-cards > tbody > tr.lat-card-joined + tr {
+        display: block;
+        padding: .35rem .75rem .5rem;
+        background: var(--lat-soft);
+        border-top-left-radius: 0;
+        border-top-right-radius: 0;
+    }
+    .lat-table.lat-cards.lat-cards > tbody > tr > .lat-card-full.lat-card-full.lat-card-full {
+        padding: 0;
+        font-size: inherit;
+        color: inherit;
+        background: transparent;
+    }
+    .lat-table.lat-cards .lat-evals-table {
+        margin-bottom: 0;
+    }
+    .lat-table.lat-cards .lat-evals-table > tbody > tr {
+        margin-bottom: .3rem;
     }
     /* The year with the highest percentage at risk: a red edge, like the figure cards, instead of a filled card. */
     body.lat-page .lat-table.lat-cards.lat-cards > tbody > tr.lat-row-riskiest {
@@ -2418,13 +2453,10 @@ body.lat-page .lat-table > tbody a.lat-gfail-red {
         margin: 0;
     }
 
-    /* Compact rows: name and figure on one line, the bar below. */
+    /* Compact rows: name and figure on one line, the bar below; a card like the others, only lower. */
     .lat-table.lat-cards.lat-cards-compact > tbody > tr {
-        margin-bottom: 0;
-        padding: .55rem .1rem;
-        background: transparent;
-        border-width: 0 0 1px;
-        border-radius: 0;
+        margin-bottom: .4rem;
+        padding: .45rem .75rem;
     }
     .lat-table.lat-cards.lat-cards-compact > tbody > tr > .lat-num {
         grid-column: 2;

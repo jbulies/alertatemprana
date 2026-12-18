@@ -293,7 +293,7 @@ class views {
             $labels = [];
             $by = [3 => [], 2 => [], 1 => []];
             foreach ($series as $date => $counts) {
-                $labels[] = userdate($date, get_string('strftimedatefullshort', 'langconfig'));
+                $labels[] = helper::chart_date($date);
                 foreach ([3, 2, 1] as $level) {
                     $by[$level][] = $counts[$level] ?? 0;
                 }
@@ -694,7 +694,7 @@ class views {
             $tlk = calculator::timeline($course, $cfg, $asof);
             $labels[] = ($tlk['use'] && $tlk['week'] >= 1 ? get_string('tl_wk_short', 'local_alertatemprana', $tlk['week']) .
                 ' · ' : '')
-                . userdate($tlk['asof'], get_string('strftimedatefullshort', 'langconfig'));
+                . helper::chart_date($tlk['asof']);
             $points[] = $score;
             // Interventions between the previous point and this one: they are marked on the score line.
             $n = count(array_filter($interventions, fn($time) => $time > $prevasof && $time <= $asof));
@@ -2458,10 +2458,7 @@ class views {
             }
             $labels = [];
             for ($w = 0; $w < 12; $w++) {
-                $labels[] = userdate($weekstart + ($w - 1) * WEEKSECS + 6 * DAYSECS, get_string(
-                    'strftimedatefullshort',
-                    'langconfig'
-                ));
+                $labels[] = helper::chart_date($weekstart + ($w - 1) * WEEKSECS + 6 * DAYSECS);
             }
             $line = new chart_line();
             $names = $DB->get_records_list('course', 'id', array_keys($byweek), '', 'id, shortname');

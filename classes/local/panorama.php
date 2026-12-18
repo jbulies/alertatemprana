@@ -165,7 +165,7 @@ class panorama {
             return '';
         }
         $chart = new \core\chart_line();
-        $labels = array_map(fn($p) => userdate($p['date'], get_string('strftimedateshort', 'langconfig')), $points);
+        $labels = array_map(fn($p) => helper::chart_date($p['date']), $points);
         foreach (['high' => calculator::LEVEL_HIGH, 'medium' => calculator::LEVEL_MEDIUM] as $key => $level) {
             $s = new \core\chart_series(helper::level_name($level), array_column($points, $key));
             $s->set_color(self::COLORS[$key === 'high' ? 0 : 1]);
@@ -210,7 +210,7 @@ class panorama {
             $line->set_color(self::YEARCOLORS[$i++ % count(self::YEARCOLORS)]);
             $chart->add_series($line);
         }
-        $chart->set_labels(array_map(fn($d) => userdate($d, get_string('strftimedateshort', 'langconfig')), array_keys($dates)));
+        $chart->set_labels(array_map(fn($d) => helper::chart_date($d), array_keys($dates)));
         $axis = $chart->get_yaxis(0, true);
         $axis->set_min(0);
         $axis->set_label(get_string('site_failevolution_axis', 'local_alertatemprana'));

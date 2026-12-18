@@ -39,7 +39,7 @@
         {{^hasrows}}<p class="lat-muted mb-0">{{#str}}global_noactive, local_alertatemprana{{/str}}</p>{{/hasrows}}
         {{#hasrows}}
         <div class="lat-scroll">
-            <table class="lat-table">
+            <table class="lat-table lat-cards">
                 <thead><tr>
                     <th scope="col">{{#str}}global_col_course, local_alertatemprana{{/str}}</th>
                     <th scope="col">{{#str}}col_risk, local_alertatemprana{{/str}}</th>
@@ -51,16 +51,16 @@
                 </tr></thead>
                 <tbody>
                 {{#rows}}
-                <tr>
+                <tr{{#showevals}} class="lat-card-joined"{{/showevals}}>
                     <td>
                         {{#hasurl}}<a class="lat-case-name" href="{{url}}">{{course}}</a>{{/hasurl}}{{^hasurl}}<strong>{{course}}</strong>{{/hasurl}}
                         <div class="lat-muted">{{shortname}}{{#week}} · {{week}}{{/week}}{{#ended}} · {{#str}}global_ended, local_alertatemprana{{/str}}{{/ended}}</div>
                     </td>
-                    <td>
+                    <td class="lat-card-side">
                         <span class="lat-pill {{levelclass}}">{{levelname}}</span>{{#levelnote}}<div class="lat-levelnote">{{levelnote}}</div>{{/levelnote}}
                         {{#dismissed}}<div><span class="lat-dis">{{#str}}dis_badge, local_alertatemprana, {{disreason}}{{/str}}</span></div>{{/dismissed}}
                     </td>
-                    <td>
+                    <td class="lat-card-block">
                         {{#reasons}}<div class="lat-factor-line"><span class="lat-pill {{levelclass}}">{{label}}</span> {{text}}</div>{{/reasons}}
                         {{#factors}}<div class="lat-factor-line"><span class="lat-pill lat-lv0">{{label}}</span> {{text}}</div>{{/factors}}
                     </td>
@@ -74,12 +74,12 @@
                 </tr>
                 {{#showevals}}
                 <tr class="lat-evals-row">
-                    <td colspan="7">
+                    <td colspan="7" class="lat-card-full">
                         <details class="lat-evals"{{#nfailed}} open{{/nfailed}}>
                             <summary>{{#evalsall}}{{#str}}guide_evals_all, local_alertatemprana, {{shortname}}{{/str}}{{/evalsall}}{{^evalsall}}{{#str}}guide_evals_failed, local_alertatemprana, {{shortname}}{{/str}}{{/evalsall}}
                                 <span class="lat-pill {{#nfailed}}lat-lv3{{/nfailed}}{{^nfailed}}lat-lv1{{/nfailed}}">{{nfailed}}</span></summary>
                             {{#hasevals}}
-                            <table class="lat-table lat-evals-table">
+                            <table class="lat-table lat-evals-table lat-cards lat-cards-inline">
                                 <thead><tr>
                                     <th scope="col">{{#str}}guide_eval_name, local_alertatemprana{{/str}}</th>
                                     <th scope="col">{{#str}}guide_eval_result, local_alertatemprana{{/str}}</th>
@@ -117,7 +117,7 @@
         <div class="lat-help-body">
             <p class="lat-muted">{{#str}}global_ended_desc, local_alertatemprana{{/str}}</p>
             <div class="lat-scroll">
-                <table class="lat-table">
+                <table class="lat-table lat-cards">
                     <thead><tr>
                         <th scope="col">{{#str}}global_col_course, local_alertatemprana{{/str}}</th>
                         <th scope="col">{{#str}}global_col_final, local_alertatemprana{{/str}}</th>
@@ -132,7 +132,7 @@
                             {{#hasurl}}<a href="{{url}}">{{course}}</a>{{/hasurl}}{{^hasurl}}{{course}}{{/hasurl}}
                             <div class="lat-muted">{{shortname}}{{#enddate}} · {{#str}}global_endedon, local_alertatemprana, {{enddate}}{{/str}}{{/enddate}}</div>
                         </td>
-                        <td><span class="lat-pill {{levelclass}}">{{levelname}}</span>{{#levelnote}}<div class="lat-levelnote">{{levelnote}}</div>{{/levelnote}}</td>
+                        <td class="lat-card-side"><span class="lat-pill {{levelclass}}">{{levelname}}</span>{{#levelnote}}<div class="lat-levelnote">{{levelnote}}</div>{{/levelnote}}</td>
                         <td>{{gradeavg}}</td>
                         <td>{{tasks}}</td>
                         <td><span class="lat-status {{statusclass}}">{{status}}</span>{{#hasexp}} <span class="lat-pill lat-lv1">{{#str}}tracked_hasexp, local_alertatemprana{{/str}}</span>{{/hasexp}}</td>
@@ -154,7 +154,7 @@
         {{#historygroups}}
         <h5 class="lat-hist-group">{{period}}{{#year}} · {{year}}{{/year}} <span class="lat-muted small">{{summary}}</span></h5>
         <div class="lat-scroll">
-            <table class="lat-table lat-hist-table">
+            <table class="lat-table lat-hist-table lat-cards">
                 <thead><tr>
                     <th scope="col">{{#str}}global_col_course, local_alertatemprana{{/str}}</th>
                     {{#historyresults}}<th scope="col">{{#str}}hist_col_result, local_alertatemprana{{/str}}</th>{{/historyresults}}
@@ -177,7 +177,7 @@
                         {{#evals}}<div class="small{{#hasfailedevals}} lat-gfail-red{{/hasfailedevals}}">{{evals}}</div>{{/evals}}
                     </td>
                     {{/results}}
-                    <td>
+                    <td class="lat-card-side">
                         <span class="lat-pill {{levelclass}}">{{levelname}}</span>
                         {{#highweeks}}<div class="lat-muted small">{{highweeks}}</div>{{/highweeks}}
                         {{#dismissed}}<div class="lat-muted small">{{#str}}dis_badge, local_alertatemprana, {{dismissed}}{{/str}}</div>{{/dismissed}}
@@ -187,7 +187,7 @@
                         {{#followups}}<div class="lat-muted small">{{followups}}</div>{{/followups}}
                         {{^status}}{{^followups}}<span class="lat-muted">—</span>{{/followups}}{{/status}}
                     </td>
-                    <td>
+                    <td class="lat-card-block">
                         {{#hasexp}}
                         <div><span class="lat-pill lat-lv1">{{expcode}}</span></div>
                         {{#expmeasures}}<div class="lat-muted small">{{expmeasures}}</div>{{/expmeasures}}
@@ -277,3 +277,4 @@
         {{^hasrecent}}<p class="lat-muted">{{#str}}history_none, local_alertatemprana{{/str}}</p>{{/hasrecent}}
     </section>
 </div>
+{{> local_alertatemprana/table_cards }}
