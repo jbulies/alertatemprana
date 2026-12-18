@@ -3,6 +3,14 @@
 To upgrade, copy the plugin folder over the previous one and visit *Site administration → Notifications*.
 In brackets, the internal version number that each upgrade step applies.
 
+## 0.31.3 (2026121803)
+
+- **Clearer cards on phones.** In My year / My group the name of the student uses the whole width, with the group next
+  to the number of courses and the level with its warning on a line of its own. The year with the highest percentage
+  at risk is marked with a red edge instead of a filled card (the fill left a corner uncovered).
+- **Distribution by level of the course on phones:** only the figures inside the strip; the names are in the figure
+  cards below (they did not fit in narrow segments).
+
 ## 0.31.2 (2026121802)
 
 - **Fix:** the names that head the rows of the tables (years, courses, groups) and the focus outline of the question

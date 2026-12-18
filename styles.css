@@ -2249,6 +2249,8 @@ body.lat-page .lat-table > tbody a.lat-gfail-red {
      group): cells that explain themselves, without a name.
    - The other cells show the name of their column (data-label, from table_cards.mustache) on the left and the value on
      the right; in cells with lists (lat-card-block) and risk bars, the name goes above.
+   - lat-card-plain: a whole line without the name of its column (the level and its warning); lat-card-hide: a cell
+     that the card already shows elsewhere (the group, next to the number of courses).
    - lat-cards-compact (tables of a name, a figure and a bar): one short row, the figure next to the name and the bar
      below, without names of columns.
    - lat-cards-inline (lists of activities): the figures one after another under the name.
@@ -2338,6 +2340,33 @@ body.lat-page .lat-table > tbody a.lat-gfail-red {
     .lat-table.lat-cards > tbody > tr > .lat-card-side .lat-due {
         margin-top: .3rem;
         text-align: left;
+    }
+    .lat-table.lat-cards > tbody > tr > .lat-card-hide.lat-card-hide {
+        display: none;
+    }
+    .lat-table.lat-cards .lat-cards-only {
+        display: inline;
+    }
+    /* The level and its warning on one line under the head, so that the name has the whole width. */
+    .lat-table.lat-cards > tbody > tr > .lat-card-plain > div:not([hidden]) {
+        display: flex;
+        flex-wrap: wrap;
+        align-items: center;
+        gap: .25rem .5rem;
+    }
+    .lat-table.lat-cards > tbody > tr > .lat-card-plain .lat-due {
+        margin: 0;
+    }
+    /* The year with the highest percentage at risk: a red edge, like the figure cards, instead of a filled card. */
+    body.lat-page .lat-table.lat-cards.lat-cards > tbody > tr.lat-row-riskiest {
+        border-left: 6px solid #c8372d;
+    }
+    .lat-table.lat-cards > tbody > tr.lat-row-riskiest > * {
+        background-color: transparent;
+    }
+    /* Distribution by level: only the figures inside the strip (the names are in the figure cards below). */
+    .lat-seg-label {
+        display: none;
     }
     /* The line under the head of the card: on the first cell with a name. */
     body.lat-page .lat-table.lat-cards.lat-cards > tbody > tr > [data-label] {

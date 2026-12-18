@@ -69,7 +69,7 @@
     <div class="lat-subhead"><span>{{#str}}h_triage, local_alertatemprana{{/str}}</span> {{{help.triage}}}</div>
     <div class="lat-triage" role="img" aria-label="{{#str}}triage_aria, local_alertatemprana{{/str}}">
         {{#segments}}
-        <div class="lat-seg {{class}}" style="width: {{pct}}%;" title="{{n}} {{label}}">{{#show}}<span>{{n}} {{label}}</span>{{/show}}</div>
+        <div class="lat-seg {{class}}" style="width: {{pct}}%;" title="{{n}} {{label}}">{{#show}}<span>{{n}}<span class="lat-seg-label"> {{label}}</span></span>{{/show}}</div>
         {{/segments}}
     </div>
 
