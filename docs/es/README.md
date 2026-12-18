@@ -8,7 +8,7 @@
 <p align="center">
   <img alt="Moodle 5.0+" src="https://img.shields.io/badge/Moodle-5.0%2B-f98012?logo=moodle&logoColor=white">
   <img alt="PHP 8.3" src="https://img.shields.io/badge/PHP-8.3-777bb4?logo=php&logoColor=white">
-  <img alt="Versión 0.30.1" src="https://img.shields.io/badge/versión-0.30.1%20beta-0e7c7b">
+  <img alt="Versión 0.31.0" src="https://img.shields.io/badge/versión-0.31.0%20beta-0e7c7b">
   <a href="https://github.com/jbulies/alertatemprana/actions/workflows/ci.yml"><img alt="Pruebas" src="https://github.com/jbulies/alertatemprana/actions/workflows/ci.yml/badge.svg"></a>
   <img alt="Licencia GPL v3" src="https://img.shields.io/badge/licencia-GPL%20v3-6b7c8a">
   <a href="https://doi.org/10.5281/zenodo.25128498"><img alt="DOI" src="https://zenodo.org/badge/DOI/10.5281/zenodo.25128498.svg"></a>

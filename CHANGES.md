@@ -3,6 +3,17 @@
 To upgrade, copy the plugin folder over the previous one and visit *Site administration → Notifications*.
 In brackets, the internal version number that each upgrade step applies.
 
+## 0.31.0 (2026121800)
+
+- **Reports on phones.** On narrow screens (up to 576 px) the tables of the site overview, My year and My group (years,
+  courses, groups and the lists of students) are shown as one card per row: the name on top and each figure with the
+  name of its column. On wider screens nothing changes.
+- **Course names in My year link to the course.** In "By course", the name opens the early warning view of the course
+  if the user can see it there; if not (a year coordinator who does not teach it), it filters the list of students by
+  that course.
+- **Notice for users without an appointment.** My year / My group explains what to do if the user should have an
+  appointment, offers a button back to the dashboard and can no longer be closed (closing it left the page empty).
+
 ## 0.30.1 (2026121301)
 
 - **Fix:** downloading the Cuban terms file from the plugin settings failed with "Call to undefined function

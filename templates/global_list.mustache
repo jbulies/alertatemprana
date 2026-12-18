@@ -54,7 +54,7 @@
                     {{> local_alertatemprana/risk_legend }}
                 </div>
                 <div class="lat-scroll">
-                    <table class="lat-table lat-site-table{{#showfailed}} lat-site-years-fail{{/showfailed}}">
+                    <table class="lat-table lat-cards lat-site-table{{#showfailed}} lat-site-years-fail{{/showfailed}}">
                         <thead><tr>
                             <th scope="col">{{#str}}site_col_year, local_alertatemprana{{/str}} <span class="lat-muted">· {{#str}}guide_role_coordinator, local_alertatemprana{{/str}}</span></th>
                             <th scope="col" class="lat-num">{{#str}}students{{/str}}</th>
@@ -62,7 +62,7 @@
                             <th scope="col" class="lat-num" title="{{#str}}pan_col_unattended_title, local_alertatemprana, {{highdays}}{{/str}}">{{#str}}pan_col_unattended, local_alertatemprana{{/str}}</th>
                             {{#showfailed}}<th scope="col" class="lat-num">{{#str}}site_col_failing, local_alertatemprana{{/str}}</th><th scope="col" class="lat-num">{{#str}}site_col_failed, local_alertatemprana{{/str}}</th>{{/showfailed}}
                             <th scope="col" class="lat-num">{{#str}}site_col_noguide, local_alertatemprana{{/str}}</th>
-                            <th scope="col"><span class="visually-hidden">{{#str}}actions, local_alertatemprana{{/str}}</span></th>
+                            <th scope="col" data-lat-label=""><span class="visually-hidden">{{#str}}actions, local_alertatemprana{{/str}}</span></th>
                         </tr></thead>
                         <tbody>
                             {{#years}}
@@ -92,7 +92,7 @@
                 <p class="lat-muted">{{#str}}site_subjects_short, local_alertatemprana{{/str}}</p>
                 {{#hassubjects}}
                 <div class="lat-scroll">
-                    <table class="lat-table lat-site-table lat-site-list">
+                    <table class="lat-table lat-cards lat-site-table lat-site-list">
                         <thead><tr>
                             <th scope="col">{{#str}}global_col_course, local_alertatemprana{{/str}}</th>
                             <th scope="col" class="lat-num">{{#str}}students{{/str}}</th>
@@ -118,7 +118,7 @@
                 <p class="lat-muted">{{#str}}site_failsubjects_short, local_alertatemprana{{/str}}</p>
                 {{#hasfailsubjects}}
                 <div class="lat-scroll">
-                    <table class="lat-table lat-site-table lat-site-list lat-sitefail-table">
+                    <table class="lat-table lat-cards lat-site-table lat-site-list lat-sitefail-table">
                         <thead><tr>
                             <th scope="col">{{#str}}global_col_course, local_alertatemprana{{/str}}</th>
                             <th scope="col" class="lat-num">{{#str}}students{{/str}}</th>
@@ -191,21 +191,21 @@
 
     {{#hasrows}}
     <div class="lat-scroll">
-        <table class="lat-table">
+        <table class="lat-table lat-cards">
             <thead><tr>
                 <th scope="col">{{#str}}col_student, local_alertatemprana{{/str}}</th>
                 <th scope="col">{{#str}}global_col_courses, local_alertatemprana{{/str}}</th>
                 <th scope="col">{{#str}}global_col_risk, local_alertatemprana{{/str}}</th>
                 <th scope="col">{{#str}}global_col_max, local_alertatemprana{{/str}}</th>
                 <th scope="col">{{#str}}global_col_avg, local_alertatemprana{{/str}}</th>
-                <th scope="col"><span class="visually-hidden">{{#str}}actions, local_alertatemprana{{/str}}</span></th>
+                <th scope="col" data-lat-label=""><span class="visually-hidden">{{#str}}actions, local_alertatemprana{{/str}}</span></th>
             </tr></thead>
             <tbody>
             {{#rows}}
             <tr>
                 <td><div class="lat-person">{{{picture}}}<div><a class="lat-case-name" href="{{url}}">{{name}}</a>{{#idnumber}}<div class="lat-muted">{{idnumber}}</div>{{/idnumber}}</div></div></td>
                 <td>{{courses}}</td>
-                <td>
+                <td class="lat-card-block">
                     {{#riskcourses}}
                     <div class="lat-gcourse"><span class="lat-pill {{class}}" title="{{level}}">{{score}}</span> <a href="{{url}}" title="{{fullname}}">{{shortname}}</a> <span class="lat-muted">· {{level}}</span></div>
                     {{/riskcourses}}
@@ -239,3 +239,4 @@
 })();
 {{/js}}
 {{/hasbrigades}}
+{{> local_alertatemprana/table_cards }}

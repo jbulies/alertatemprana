@@ -55,7 +55,9 @@ if (!$canall && !$assignments) {
     }
     $PAGE->set_url($self);
     echo $OUTPUT->header();
-    echo $OUTPUT->notification(get_string('guide_noassignment', 'local_alertatemprana'), 'info');
+    echo $OUTPUT->notification(get_string('guide_noassignment', 'local_alertatemprana') . ' ' .
+        get_string('guide_noassignment_help', 'local_alertatemprana'), 'info', false);
+    echo $OUTPUT->continue_button(new moodle_url('/my/'));
     echo $OUTPUT->footer();
     exit;
 }

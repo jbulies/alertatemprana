@@ -25,7 +25,7 @@
 defined('MOODLE_INTERNAL') || die();
 
 $plugin->component = 'local_alertatemprana';
-$plugin->version   = 2026121301;
+$plugin->version   = 2026121800;
 $plugin->requires  = 2025041400; // Moodle 5.0 or later.
 $plugin->maturity  = MATURITY_BETA;
-$plugin->release   = '0.30.1';
+$plugin->release   = '0.31.0';

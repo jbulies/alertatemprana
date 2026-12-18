@@ -602,6 +602,12 @@ class guideviews {
         } else {
             $subjectrows = array_values($risk);
         }
+        // The name opens the course view if the user can see it there; if not, it filters the list by that course.
+        foreach ($subjectrows as &$row) {
+            $row['url'] = has_capability('local/alertatemprana:view', \context_course::instance((int) $row['id']))
+                ? helper::url((int) $row['id'], 'overview')->out(false) : '';
+        }
+        unset($row);
 
         $brigaderows = [];
         if ($current->role === guides::ROLE_COORDINATOR) {

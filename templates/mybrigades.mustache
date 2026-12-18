@@ -49,7 +49,7 @@
                 {{#hastotalerror}}<p class="lat-muted"><small>{{#str}}pan_fail_error_title, local_alertatemprana{{/str}}</small></p>{{/hastotalerror}}
                 {{#hasnototal}}<p class="lat-muted"><small>{{#str}}pan_fail_nototal_title, local_alertatemprana{{/str}}</small></p>{{/hasnototal}}
                 <div class="lat-scroll">
-                    <table class="lat-table lat-gfail-table">
+                    <table class="lat-table lat-cards lat-gfail-table">
                         <thead><tr>
                             <th scope="col">{{#str}}pan_fail_subject, local_alertatemprana{{/str}}</th>
                             <th scope="col" class="lat-num">{{#str}}students{{/str}}</th>
@@ -64,7 +64,7 @@
                         <tbody>
                             {{#subjectrows}}
                             <tr>
-                                <th scope="row"><span title="{{fullname}}">{{short}}</span></th>
+                                <th scope="row">{{#url}}<a href="{{url}}" title="{{fullname}}">{{short}}</a>{{/url}}{{^url}}<a href="#lat-gstudents" data-lat-subject-link="{{id}}" title="{{#str}}guide_subject_show, local_alertatemprana, {{fullname}}{{/str}}">{{short}}</a>{{/url}}</th>
                                 <td class="lat-num">{{students}}</td>
                                 <td class="lat-bar-col">{{> local_alertatemprana/risk_bar }}</td>
                                 {{#failcols}}
@@ -86,7 +86,7 @@
                 <h5>{{#str}}pan_brigades, local_alertatemprana{{/str}}</h5>
                 <p class="lat-muted">{{#str}}pan_brigades_short, local_alertatemprana{{/str}}</p>
                 <div class="lat-scroll">
-                    <table class="lat-table lat-brigade-table">
+                    <table class="lat-table lat-cards lat-brigade-table">
                         <thead><tr>
                             <th scope="col">{{#str}}csv_groups, local_alertatemprana{{/str}} <span class="lat-muted">· {{#str}}guide_role_guide, local_alertatemprana{{/str}}</span></th>
                             <th scope="col" class="lat-num">{{#str}}students{{/str}}</th>
@@ -155,15 +155,15 @@
         </div>
         {{#showbrigade}}<p class="lat-muted small lat-gfilter-note" hidden>{{#str}}guide_filter_note, local_alertatemprana{{/str}}</p>{{/showbrigade}}
         <div class="lat-scroll">
-            <table class="lat-table lat-gtable">
+            <table class="lat-table lat-cards lat-gtable">
                 <thead><tr>
                     <th scope="col" data-lat-print>{{#str}}col_student, local_alertatemprana{{/str}}</th>
                     {{#showbrigade}}<th scope="col" data-lat-print>{{#str}}csv_groups, local_alertatemprana{{/str}}</th>{{/showbrigade}}
                     <th scope="col" data-lat-print>{{#str}}col_risk, local_alertatemprana{{/str}}</th>
                     <th scope="col">{{#str}}global_col_risk, local_alertatemprana{{/str}}</th>
-                    {{#showfailed}}<th scope="col" class="lat-gfailhead" data-lat-print><button type="button" class="lat-sortbtn" id="lat-gfsort" title="{{#str}}guide_sort_failed, local_alertatemprana{{/str}}">{{#str}}guide_col_failed, local_alertatemprana{{/str}} <span class="lat-sortmark" aria-hidden="true">↕</span></button><span class="lat-thsub">{{#str}}guide_col_failed_sub, local_alertatemprana{{/str}}</span></th>{{/showfailed}}
+                    {{#showfailed}}<th scope="col" class="lat-gfailhead" data-lat-print data-lat-label="{{#str}}guide_col_failed, local_alertatemprana{{/str}}"><button type="button" class="lat-sortbtn" id="lat-gfsort" title="{{#str}}guide_sort_failed, local_alertatemprana{{/str}}">{{#str}}guide_col_failed, local_alertatemprana{{/str}} <span class="lat-sortmark" aria-hidden="true">↕</span></button><span class="lat-thsub">{{#str}}guide_col_failed_sub, local_alertatemprana{{/str}}</span></th>{{/showfailed}}
                     <th scope="col">{{#str}}guide_col_case, local_alertatemprana{{/str}}</th>
-                    <th scope="col"><span class="visually-hidden">{{#str}}actions, local_alertatemprana{{/str}}</span></th>
+                    <th scope="col" data-lat-label=""><span class="visually-hidden">{{#str}}actions, local_alertatemprana{{/str}}</span></th>
                 </tr></thead>
                 <tbody>
                 {{#rows}}
@@ -171,14 +171,14 @@
                     <td><div class="lat-person">{{{picture}}}<div><a class="lat-case-name" href="{{url}}">{{name}}</a><div class="lat-muted">{{ncourses}}</div></div></div></td>
                     {{#showbrigade}}<td class="lat-nowrap lat-gbrigade">{{brigade}}</td>{{/showbrigade}}
                     <td class="lat-col-risk"><div class="lat-grisk-all"><span class="lat-pill {{levelclass}}">{{levelname}}</span>{{#hasunattended}}<div class="lat-due" title="{{unattendedtitle}}">{{{unattendedhtml}}}<span class="visually-hidden"> ({{unattendedtitle}})</span></div>{{/hasunattended}}</div>{{#subjects}}<div class="lat-grisk-c" data-lat-cid="{{cid}}" hidden><span class="lat-pill {{class}}">{{name}}</span>{{#unattended}}<div class="lat-due">{{{unattended}}}</div>{{/unattended}}{{#other}}<div class="lat-muted small">{{{other}}}</div>{{/other}}</div>{{/subjects}}</td>
-                    <td>
+                    <td class="lat-card-block">
                         {{#riskcourses}}
                         <div class="lat-gcourse" data-lat-cid="{{id}}"><span class="lat-pill {{class}}">{{score}}</span> {{#url}}<a href="{{url}}" title="{{fullname}}">{{shortname}}</a>{{/url}}{{^url}}<span title="{{fullname}}">{{shortname}}</span>{{/url}}</div>
                         {{/riskcourses}}
                         <span class="lat-muted lat-gnorisk"{{#hasriskcourses}} hidden{{/hasriskcourses}}>—</span>
                     </td>
                     {{#showfailed}}
-                    <td class="lat-gfailcell">
+                    <td class="lat-gfailcell lat-card-block">
                         {{#detail}}
                         <div class="lat-gfail" data-lat-cid="{{cid}}">
                             <span class="lat-gfail-head">{{#url}}<a href="{{url}}" title="{{fullname}}">{{short}}</a>{{/url}}{{^url}}<span title="{{fullname}}">{{short}}</span>{{/url}}</span>
@@ -195,7 +195,7 @@
                         {{/hasevals}}
                     </td>
                     {{/showfailed}}
-                    <td>
+                    <td class="lat-card-block">
                         {{#hasstatus}}<div><span class="lat-status {{statusclass}}">{{status}}</span>{{#statuscourse}} <span class="lat-muted small lat-nowrap">{{statuscourse}}</span>{{/statuscourse}}</div>{{/hasstatus}}
                         {{#nofollowup}}<div><span class="lat-status lat-st-none">{{#str}}status_none, local_alertatemprana{{/str}}</span></div>{{/nofollowup}}
                         {{#hasexp}}<div><span class="lat-pill lat-lv1">{{#str}}guide_exp, local_alertatemprana, {{exp}}{{/str}}</span></div>{{/hasexp}}
@@ -437,15 +437,15 @@
             showList();
         });
     });
-    // Clicking a figure of "Failed by course" shows those students, from more to fewer failed.
+    // Clicking a course or a figure of "Failed by course" shows those students (a figure: from more to fewer failed).
     document.querySelectorAll('[data-lat-subject-link]').forEach(function(a) {
         a.addEventListener('click', function(e) {
             e.preventDefault();
             q.value = '';
             setValue(brigade, '');
             setValue(subject, a.getAttribute('data-lat-subject-link'));
-            setValue(status, a.getAttribute('data-lat-status'));
-            sorted = true;
+            setValue(status, a.getAttribute('data-lat-status') || '');
+            sorted = a.hasAttribute('data-lat-status');
             apply();
             showList();
         });
@@ -575,3 +575,4 @@
 })();
 {{/js}}
 {{/hasrows}}
+{{> local_alertatemprana/table_cards }}

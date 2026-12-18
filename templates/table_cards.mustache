@@ -1,0 +1,45 @@
+{{!
+    This file is part of Moodle - http://moodle.org/
+
+    Moodle is free software: you can redistribute it and/or modify
+    it under the terms of the GNU General Public License as published by
+    the Free Software Foundation, either version 3 of the License, or
+    (at your option) any later version.
+
+    Moodle is distributed in the hope that it will be useful,
+    but WITHOUT ANY WARRANTY; without even the implied warranty of
+    MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
+    GNU General Public License for more details.
+
+    You should have received a copy of the GNU General Public License
+    along with Moodle.  If not, see <http://www.gnu.org/licenses/>.
+}}
+{{!
+    @template local_alertatemprana/table_cards
+
+    Early warning: on narrow screens the tables with the class lat-cards are shown as one card per row (styles.css).
+    This script gives each cell the name of its column (data-label), which the card shows next to the value. A header
+    can set its own name with data-lat-label (empty: no name). It can be included more than once in a page.
+
+    Example context (json):
+    {}
+}}
+{{#js}}
+(function() {
+    document.querySelectorAll('table.lat-cards').forEach(function(table) {
+        var names = Array.prototype.map.call(table.querySelectorAll('thead th'), function(th) {
+            if (th.hasAttribute('data-lat-label')) {
+                return th.getAttribute('data-lat-label');
+            }
+            return th.textContent.replace(/\s+/g, ' ').trim();
+        });
+        table.querySelectorAll('tbody tr').forEach(function(tr) {
+            Array.prototype.forEach.call(tr.children, function(cell, i) {
+                if (i > 0 && names[i] && !cell.hasAttribute('data-label')) {
+                    cell.setAttribute('data-label', names[i]);
+                }
+            });
+        });
+    });
+})();
+{{/js}}
