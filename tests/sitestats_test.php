@@ -90,6 +90,28 @@ final class sitestats_test extends \advanced_testcase {
     }
 
     /**
+     * Last action on each student: "pending" does not count and a later risk file prevails over the follow-up.
+     */
+    public function test_last_followups_ignore_pending(): void {
+        global $DB;
+        $this->resetAfterTest();
+        $this->setAdminUser();
+        $fup = fn($uid, $status, $t) => $DB->insert_record('local_alertatemprana_fup', (object) ['courseid' => 3,
+            'userid' => $uid, 'authorid' => 2, 'status' => $status, 'note' => '', 'messagesent' => 0, 'timecreated' => $t,
+            'nextreview' => 0, 'reviewnotified' => 0]);
+        $fup(10, 'pending', 500);
+        $fup(11, 'contacted', 500);
+        $fup(11, 'pending', 900);
+        $fup(12, 'contacted', 500);
+        $DB->insert_record('local_alertatemprana_exp', (object) ['courseid' => 3, 'userid' => 12, 'seq' => 1,
+            'timecreated' => 800, 'timemodified' => 800, 'usermodified' => 2]);
+        $last = sitestats::last_followups([10, 11, 12]);
+        $this->assertArrayNotHasKey(10, $last[3]);
+        $this->assertSame(500, $last[3][11]);
+        $this->assertSame(800, $last[3][12]);
+    }
+
+    /**
      * The summary of the day counts per year (all the students of its cohorts) and in the site, with the dismissed
      * alerts as low risk and "without follow-up" with the rule of My year.
      */

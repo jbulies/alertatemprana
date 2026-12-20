@@ -30,6 +30,8 @@ use local_alertatemprana\local\calculator;
 use local_alertatemprana\local\casehistory;
 use local_alertatemprana\local\config;
 use local_alertatemprana\local\followups;
+use local_alertatemprana\local\guidenotes;
+use local_alertatemprana\local\guides;
 use local_alertatemprana\local\helper;
 use local_alertatemprana\local\views;
 
@@ -65,9 +67,10 @@ $PAGE->add_body_class('lat-page');
 $back = helper::url($id, 'student', ['userid' => $userid]);
 $pendingmeasures = casehistory::pending_measures($id, $userid);
 $form = new followup_form($url, ['courseid' => $id, 'userid' => $userid, 'pendingmeasures' => $pendingmeasures]);
+$presetstatus = in_array($presetstatus, followups::CHOICES, true) ? $presetstatus : 'contacted';
 $form->set_data([
-    'nextreview' => 0,
-    'status' => in_array($presetstatus, followups::STATUSES, true) ? $presetstatus : 'contacted',
+    'nextreview' => followups::proposed_review($presetstatus),
+    'status' => $presetstatus,
     'message' => followups::message_text($course, $student, $cfg),
 ]);
 
@@ -96,6 +99,17 @@ if ($form->is_cancelled()) {
             $pendingmeasures
         );
         redirect($back, $message, null, notification::NOTIFY_WARNING);
+    }
+    // Could not talk to the student: their tutor knows the group and can help to find them.
+    $recipients = $formdata->status === 'noreply' ? guidenotes::recipients($userid, (int) $USER->id, $id) : null;
+    if ($recipients && $recipients['users']) {
+        $message .= ' ' . get_string('fup_noreply_tutor', 'local_alertatemprana') . ' ' . html_writer::link(
+            new moodle_url('/local/alertatemprana/notice.php', ['id' => $id, 'userid' => $userid]),
+            get_string(
+                $recipients['role'] === guides::ROLE_COORDINATOR ? 'notice_button_coordinator' : 'notice_button',
+                'local_alertatemprana'
+            )
+        );
     }
     redirect($back, $message, null, notification::NOTIFY_SUCCESS);
 }

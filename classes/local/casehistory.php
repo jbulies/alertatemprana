@@ -30,17 +30,33 @@ class casehistory {
      * of their own, "in follow-up" because of the risk file.
      *
      * @param int $courseid
-     * @return \stdClass[] userid => record shaped like a follow-up (fromexp = true if it comes from the risk file).
+     * @return \stdClass[] userid => record shaped like a follow-up (fromexp = true if it comes from the risk file), with
+     *                     acted = when someone last acted on the student (follow-up other than "pending" or risk file;
+     *                     0 = never).
      */
     public static function latest(int $courseid): array {
         global $DB;
         $map = followups::latest($courseid);
+        // When someone last acted on each student: a follow-up ("pending" says nothing was done yet) or a risk file.
+        $acted = $DB->get_records_sql_menu(
+            "SELECT userid, MAX(timecreated)
+               FROM {local_alertatemprana_fup}
+              WHERE courseid = :c AND status <> :pending
+           GROUP BY userid",
+            ['c' => $courseid, 'pending' => 'pending']
+        );
         $exps = $DB->get_records(
             'local_alertatemprana_exp',
             ['courseid' => $courseid],
             '',
             'id, userid, seq, timecreated, usermodified'
         );
+        foreach ($exps as $exp) {
+            $acted[$exp->userid] = max((int) ($acted[$exp->userid] ?? 0), (int) $exp->timecreated);
+        }
+        foreach ($map as $uid => $rec) {
+            $rec->acted = (int) ($acted[$uid] ?? 0);
+        }
         foreach ($exps as $exp) {
             $uid = (int) $exp->userid;
             if (isset($map[$uid])) {
@@ -60,6 +76,7 @@ class casehistory {
                 'nextreview' => 0,
                 'reviewnotified' => 0,
                 'fromexp' => true,
+                'acted' => (int) $acted[$uid],
             ];
         }
         return $map;

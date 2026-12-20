@@ -61,7 +61,7 @@ class guideviews {
             }
             $out[$uid] = ['user' => $users[$uid], 'cohortid' => $cohortid, 'courses' => [], 'maxlevel' => -1,
                 'maxscore' => null, 'failed' => 0, 'failing' => 0, 'exp' => 0, 'overdue' => 0, 'pending' => 0, 'unattended' => [],
-                'dismissed' => [], 'status' => null, 'statustime' => 0];
+                'dismissed' => [], 'status' => null, 'statustime' => 0, 'reviewsdue' => []];
         }
         // Running courses, with the plugin enabled, where some student of the group is enrolled.
         [$in, $params] = $DB->get_in_or_equal(array_keys($out) ?: [0], SQL_PARAMS_NAMED, 'u');
@@ -145,7 +145,15 @@ class guideviews {
                 // when their high risk started (a single query for all courses).
                 if ((int) $r['level'] === calculator::LEVEL_HIGH && !$isdis) {
                     $candidates[$cid][$uid] = ['short' => format_string($course->shortname),
-                        'fup' => $fup ? (int) $fup->timecreated : 0, 'snapshots' => !empty(config::get($cid)['snapshots'])];
+                        'fup' => $fup ? (int) $fup->acted : 0, 'snapshots' => !empty(config::get($cid)['snapshots'])];
+                }
+                // Open case of a student still at risk whose review date has passed: someone acted, but the case was
+                // left behind.
+                if (
+                    $fup && $fup->status !== 'resolved' && (int) $fup->nextreview > 0 && (int) $fup->nextreview < $today &&
+                    (int) $r['level'] >= calculator::LEVEL_MEDIUM && !$isdis
+                ) {
+                    $out[$uid]['reviewsdue'][] = format_string($course->shortname);
                 }
                 if ($fup && (int) $fup->timecreated > $out[$uid]['statustime']) {
                     $out[$uid]['status'] = $fup->status;
@@ -184,6 +192,30 @@ class guideviews {
         uasort($out, fn($x, $y) => ($y['maxlevel'] <=> $x['maxlevel']) ?: ((float) $y['maxscore'] <=> (float) $x['maxscore'])
             ?: strcmp(fullname($x['user']), fullname($y['user'])));
         return $out;
+    }
+
+    /**
+     * Start of the current risk episode (medium or high) of each student of a course: the day after their last
+     * snapshot below medium or, if all in the window are at risk, the first one. One query.
+     *
+     * @param int $courseid
+     * @param int $today Start of today.
+     * @return int[] userid => start (students without snapshots in the window are not listed)
+     */
+    public static function risk_starts(int $courseid, int $today): array {
+        $sql = "SELECT userid, MIN(snapdate) AS firstsnap,
+                       MAX(CASE WHEN level < :medium THEN snapdate ELSE 0 END) AS lastlow
+                  FROM {local_alertatemprana_snap}
+                 WHERE courseid = :c AND snapdate >= :since
+              GROUP BY userid";
+        $starts = [];
+        $params = ['medium' => calculator::LEVEL_MEDIUM, 'c' => $courseid, 'since' => $today - self::WINDOWDAYS * DAYSECS];
+        foreach (helper::fetch($sql, $params) as $row) {
+            // Low in this morning's snapshot and at risk now: the episode started today.
+            $start = (int) $row->lastlow > 0 ? (int) $row->lastlow + DAYSECS : (int) $row->firstsnap;
+            $starts[(int) $row->userid] = min($today, $start);
+        }
+        return $starts;
     }
 
     /**
@@ -361,7 +393,8 @@ class guideviews {
             $kpi['high'] += $d['maxlevel'] === 3 ? 1 : 0;
             $kpi['medium'] += $d['maxlevel'] === 2 ? 1 : 0;
             $kpi['exp'] += $d['exp'] > 0 ? 1 : 0;
-            $kpi['overdue'] += $d['overdue'] > 0 ? 1 : 0;
+            // Overdue: risk file measures or follow-up reviews; both are cases left behind.
+            $kpi['overdue'] += $d['overdue'] > 0 || $d['reviewsdue'] ? 1 : 0;
             $kpi['unattended'] += $d['unattended'] ? 1 : 0;
             $kpi['failed'] += $d['failed'] > 0 ? 1 : 0;
             $kpi['failing'] += $d['failing'] > 0 ? 1 : 0;
@@ -376,7 +409,7 @@ class guideviews {
                 'medium' => $d['maxlevel'] === calculator::LEVEL_MEDIUM,
                 'unattended' => !empty($d['unattended']),
                 'exp' => $d['exp'] > 0,
-                'overdue' => $d['overdue'] > 0,
+                'overdue' => $d['overdue'] > 0 || !empty($d['reviewsdue']),
                 'failing' => $d['failing'] > 0,
                 'failed' => $d['failed'] > 0,
                 'failed3' => $d['failed'] >= 3,
@@ -457,6 +490,11 @@ class guideviews {
                 'pending' => $d['pending'],
                 'overdue' => $d['overdue'],
                 'hasoverdue' => $d['overdue'] > 0,
+                // Each short name unbroken, as in "No follow-up"; they already come from format_string().
+                'reviewsdue' => $d['reviewsdue'] ? get_string('guide_reviewdue', 'local_alertatemprana', implode(', ', array_map(
+                    fn($c) => '<span class="lat-nowrap">' . $c . '</span>',
+                    $d['reviewsdue']
+                ))) : '',
                 'haspending' => $d['pending'] > 0,
                 'hasstatus' => $d['status'] !== null,
                 'status' => $d['status'] !== null ? helper::status_name($d['status']) : '',

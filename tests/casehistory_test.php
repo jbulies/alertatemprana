@@ -76,6 +76,39 @@ final class casehistory_test extends \advanced_testcase {
     }
 
     /**
+     * "Acted" is the last follow-up other than "pending" or the opening of the risk file, whichever is later.
+     */
+    public function test_acted_ignores_pending_and_takes_latest_risk_file(): void {
+        global $DB;
+        $cid = (int) $this->course->id;
+        [$a, $b, $c] = array_map(fn($u) => (int) $u->id, $this->students);
+        // A: only an old "pending" record: nobody acted.
+        followups::add($cid, $a, 'pending', 'Anotado.', 70.0, 3);
+        // B: a contact and, later, a risk file.
+        $fid = followups::add($cid, $b, 'contacted', 'Llamada.', 70.0, 3);
+        $DB->set_field('local_alertatemprana_fup', 'timecreated', 1000, ['id' => $fid]);
+        expedientes::save($cid, $b, ['number' => '7']);
+        // C: could not talk to the student: it is acting.
+        followups::add($cid, $c, 'noreply', 'No asiste.', 70.0, 3);
+
+        $latest = casehistory::latest($cid);
+        $this->assertSame(0, $latest[$a]->acted);
+        $this->assertGreaterThan(1000, $latest[$b]->acted);
+        $this->assertGreaterThan(0, $latest[$c]->acted);
+    }
+
+    /**
+     * The form proposes two weeks to the next review, one if the student could not be reached, none for a closed case.
+     */
+    public function test_proposed_review(): void {
+        $now = make_timestamp(2026, 3, 2, 10);
+        $this->assertSame(usergetmidnight($now + 14 * DAYSECS), followups::proposed_review('contacted', $now));
+        $this->assertSame(usergetmidnight($now + 7 * DAYSECS), followups::proposed_review('noreply', $now));
+        $this->assertSame(0, followups::proposed_review('resolved', $now));
+        $this->assertNotContains('pending', followups::CHOICES);
+    }
+
+    /**
      * The timeline gathers follow-ups, risk file, measures and dismissals, from the most recent to the oldest.
      */
     public function test_timeline(): void {

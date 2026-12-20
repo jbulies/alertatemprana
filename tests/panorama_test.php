@@ -87,6 +87,32 @@ final class panorama_test extends \advanced_testcase {
     }
 
     /**
+     * Start of the current risk episode (medium or high), for the teacher's "To attend" list: a relapse starts a new one.
+     */
+    public function test_risk_starts_new_episode_after_low(): void {
+        $this->resetAfterTest();
+        $today = usergetmidnight(time());
+        $cid = 6;
+        // 1: medium and high for 10 days, low before. 2: at risk in the whole window. 3: low this morning.
+        // 4: at risk, low 20 days ago (relapse after a closed case).
+        $this->snap($cid, 1, $today - 11 * DAYSECS, calculator::LEVEL_LOW);
+        $this->snap($cid, 1, $today - 10 * DAYSECS, calculator::LEVEL_MEDIUM);
+        $this->snap($cid, 1, $today - 2 * DAYSECS, calculator::LEVEL_HIGH);
+        $this->snap($cid, 2, $today - 30 * DAYSECS, calculator::LEVEL_MEDIUM);
+        $this->snap($cid, 2, $today, calculator::LEVEL_HIGH);
+        $this->snap($cid, 3, $today - DAYSECS, calculator::LEVEL_HIGH);
+        $this->snap($cid, 3, $today, calculator::LEVEL_LOW);
+        $this->snap($cid, 4, $today - 40 * DAYSECS, calculator::LEVEL_HIGH);
+        $this->snap($cid, 4, $today - 20 * DAYSECS, calculator::LEVEL_LOW);
+        $this->snap($cid, 4, $today - 19 * DAYSECS, calculator::LEVEL_HIGH);
+        $starts = guideviews::risk_starts($cid, $today);
+        $this->assertSame($today - 10 * DAYSECS, $starts[1]);
+        $this->assertSame($today - 30 * DAYSECS, $starts[2]);
+        $this->assertSame($today, $starts[3]);
+        $this->assertSame($today - 19 * DAYSECS, $starts[4]);
+    }
+
+    /**
      * Evolution: one point per week with the students at high and medium risk (highest level of the day).
      */
     public function test_evolution_one_point_per_week_with_highest_level(): void {

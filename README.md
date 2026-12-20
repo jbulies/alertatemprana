@@ -8,7 +8,7 @@
 <p align="center">
   <img alt="Moodle 5.0+" src="https://img.shields.io/badge/Moodle-5.0%2B-f98012?logo=moodle&logoColor=white">
   <img alt="PHP 8.3" src="https://img.shields.io/badge/PHP-8.3-777bb4?logo=php&logoColor=white">
-  <img alt="Version 0.31.4" src="https://img.shields.io/badge/version-0.31.4%20beta-0e7c7b">
+  <img alt="Version 0.32.0" src="https://img.shields.io/badge/version-0.32.0%20beta-0e7c7b">
   <a href="https://github.com/jbulies/alertatemprana/actions/workflows/ci.yml"><img alt="Tests" src="https://github.com/jbulies/alertatemprana/actions/workflows/ci.yml/badge.svg"></a>
   <img alt="License GPL v3" src="https://img.shields.io/badge/license-GPL%20v3-6b7c8a">
   <a href="https://doi.org/10.5281/zenodo.25128498"><img alt="DOI" src="https://zenodo.org/badge/DOI/10.5281/zenodo.25128498.svg"></a>
@@ -184,7 +184,7 @@ Each group (cohort of the year category) can have a **class tutor**, and each ye
 
 <br>
 
-- **Follow-up:** status (pending, contacted, in follow-up, resolved), note of what was discussed, next review date and message to the student. Overdue reviews and measures are flagged and notified.
+- **Follow-up:** "What happened?" in the teacher's words (contacted, no reply, monitoring, resolved), note of what was discussed, a proposed review date and message to the student. The Follow-up screen is a to-do list: students to attend (including relapses), cases to review and open cases. Overdue reviews and measures are flagged, notified and shown to the tutor.
 - **Case history:** follow-ups, risk file, measures and dismissed alerts in a single timeline.
 - **Evolution and interventions:** the evolution chart marks the weeks when someone acted, to see how the risk changed after each intervention.
 - **Dismiss an alert:** false alarm, sick leave, rotation, repeating student, leave or another reason, with an optional end date. The score is still calculated, but the student leaves the attention lists and the notifications.

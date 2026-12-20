@@ -954,6 +954,10 @@ class views {
         }
         $summary = [];
         foreach (followups::STATUSES as $st) {
+            // The "pending" status is no longer offered: it only appears where old records have it.
+            if ($st === 'pending' && !$counts[$st]) {
+                continue;
+            }
             $summary[] = [
                 'name' => helper::status_name($st),
                 'n' => $counts[$st],
@@ -1007,10 +1011,13 @@ class views {
         }
         usort($due, fn($a, $b) => $a['sort'] <=> $b['sort']);
 
-        // Cases in yellow or red without any follow-up (without the dismissed ones).
+        // To attend: students in yellow or red whom nobody has acted on since their risk started (without the dismissed
+        // ones). Someone who had a case closed and is at risk again comes back here. Without snapshots, the start is
+        // unknown: only those never attended.
         $pending = [];
-        $cand = array_filter($users, fn($r, $uid) => $r['level'] >= calculator::LEVEL_MEDIUM && !isset($latest[$uid]) &&
-            !isset($dismissed[$uid]), ARRAY_FILTER_USE_BOTH);
+        $starts = guideviews::risk_starts($cid, usergetmidnight($now));
+        $cand = array_filter($users, fn($r, $uid) => $r['level'] >= calculator::LEVEL_MEDIUM && !isset($dismissed[$uid]) &&
+            (empty($latest[$uid]->acted) || $latest[$uid]->acted < ($starts[$uid] ?? 0)), ARRAY_FILTER_USE_BOTH);
         uasort($cand, fn($a, $b) => ($b['level'] <=> $a['level']) ?: (($b['score'] ?? 0) <=> ($a['score'] ?? 0)));
         $pendingtotal = count($cand);
         foreach (array_slice($cand, 0, 30, true) as $uid => $r) {
@@ -1030,23 +1037,29 @@ class views {
             ] + self::exp_link($cid, $uid, $expoverview, $canedit);
         }
 
-        // Students in follow-up (last status of each), with access to their risk file.
+        // Students in follow-up (last status of each), with access to their risk file. Closed cases only with the
+        // "Resolved" filter: the list is the work in progress.
         $tracked = [];
-        $trackedall = array_filter($latest, fn($rec, $uid) => isset($users[$uid]), ARRAY_FILTER_USE_BOTH);
+        $trackedall = array_filter($latest, fn($rec, $uid) => isset($users[$uid]) && ($status !== '' ||
+            $rec->status !== 'resolved'), ARRAY_FILTER_USE_BOTH);
         uasort($trackedall, fn($a, $b) => ((int) $b->timecreated <=> (int) $a->timecreated) ?: ((int) $b->id <=> (int) $a->id));
         $withexp = 0;
+        $open = 0;
         $completed = casehistory::plan_completed($cid);
         foreach ($trackedall as $uid => $rec) {
             $uid = (int) $uid;
             $link = self::exp_link($cid, $uid, $expoverview, $canedit);
-            if ($link['hasexp']) {
-                $withexp++;
+            if ($rec->status !== 'resolved') {
+                $open++;
+                $withexp += $link['hasexp'] ? 1 : 0;
             }
             if ($status !== '' && $rec->status !== $status) {
                 continue;
             }
             $r = $users[$uid];
             $user = $data['students'][$uid];
+            // Low risk (not "without data") or alert dismissed.
+            $norisk = (int) $r['level'] === calculator::LEVEL_LOW || isset($dismissed[$uid]);
             $tracked[] = [
                 'picture' => helper::picture($user, $cid, 36),
                 'name' => fullname($user),
@@ -1059,7 +1072,10 @@ class views {
                 'status' => helper::status_name($rec->status),
                 'statusclass' => 'lat-st-' . $rec->status,
                 'fromexp' => !empty($rec->fromexp),
-                'suggestclose' => $canedit && isset($completed[$uid]) && $rec->status !== 'resolved',
+                // An open case can be closed when the risk file plan ended with progress or the student is no longer
+                // at risk. It is only suggested: the teacher decides.
+                'suggestclose' => $canedit && $rec->status !== 'resolved' && (isset($completed[$uid]) || $norisk),
+                'closereason' => get_string(isset($completed[$uid]) ? 'case_plan_done' : 'case_norisk', 'local_alertatemprana'),
                 'closeurl' => (new \moodle_url('/local/alertatemprana/followup.php', ['id' => $cid, 'userid' => $uid,
                     'status' => 'resolved']))->out(false),
                 'date' => helper::date((int) $rec->timecreated),
@@ -1091,9 +1107,9 @@ class views {
             'tracked' => $tracked,
             'hastracked' => !empty($tracked),
             'trackedtext' => get_string('tracked_summary', 'local_alertatemprana', (object) [
-                'total' => count($trackedall),
+                'total' => $open,
                 'withexp' => $withexp,
-                'without' => count($trackedall) - $withexp,
+                'without' => $open - $withexp,
             ]),
             'pending' => $pending,
             'haspending' => !empty($pending),

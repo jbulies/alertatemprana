@@ -40,11 +40,7 @@ class followup_form extends \moodleform {
         $mform->addElement('hidden', 'userid', $this->_customdata['userid']);
         $mform->setType('userid', PARAM_INT);
 
-        $statuses = [];
-        foreach (followups::STATUSES as $status) {
-            $statuses[$status] = get_string('status_' . $status, 'local_alertatemprana');
-        }
-        $mform->addElement('select', 'status', get_string('fup_status', 'local_alertatemprana'), $statuses);
+        followups::status_field($mform);
         // Closing the case with risk file measures pending is allowed, but they should be reviewed first.
         $pending = (int) ($this->_customdata['pendingmeasures'] ?? 0);
         if ($pending > 0) {
@@ -54,17 +50,14 @@ class followup_form extends \moodleform {
             ));
             $mform->hideIf('resolvedwarn', 'status', 'neq', 'resolved');
         }
-        $mform->addElement('textarea', 'note', get_string('fup_note', 'local_alertatemprana'), ['rows' => 5, 'cols' => 60]);
+        $mform->addElement('textarea', 'note', get_string('fup_note_question', 'local_alertatemprana'), ['rows' => 5,
+            'cols' => 60]);
         $mform->setType('note', PARAM_TEXT);
         $mform->addElement('static', 'note_desc', '', \html_writer::div(
             get_string('fup_note_desc', 'local_alertatemprana'),
             'form-text text-muted'
         ));
-
-        $mform->addElement('date_selector', 'nextreview', get_string('fup_nextreview', 'local_alertatemprana'), ['optional' =>
-            true]);
-        $mform->addHelpButton('nextreview', 'fup_nextreview', 'local_alertatemprana');
-        $mform->hideIf('nextreview', 'status', 'eq', 'resolved');
+        followups::review_field($mform);
 
         $mform->addElement(
             'advcheckbox',
@@ -91,8 +84,8 @@ class followup_form extends \moodleform {
         if (!empty($data['sendmessage']) && trim($data['message']) === '') {
             $errors['message'] = get_string('err_messagerequired', 'local_alertatemprana');
         }
-        if (empty($data['sendmessage']) && trim($data['note']) === '' && $data['status'] === 'pending') {
-            $errors['note'] = get_string('err_noteorstatus', 'local_alertatemprana');
+        if (!in_array($data['status'] ?? '', followups::CHOICES, true)) {
+            $errors['statusgroup'] = get_string('required');
         }
         return $errors;
     }

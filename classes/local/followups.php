@@ -24,8 +24,75 @@ namespace local_alertatemprana\local;
  * @license    http://www.gnu.org/copyleft/gpl.html GNU GPL v3 or later
  */
 class followups {
-    /** @var string[] Possible statuses, from the first to the last of the process. */
-    public const STATUSES = ['pending', 'contacted', 'monitoring', 'resolved'];
+    /** @var string[] Statuses a record can have, from the first to the last of the process. "pending" (not contacted
+     * yet) is no longer offered: recording it said that nothing had been done, which the lists already show. Old
+     * records keep it, and it does not count as a follow-up. */
+    public const STATUSES = ['pending', 'noreply', 'contacted', 'monitoring', 'resolved'];
+
+    /** @var string[] Statuses offered when recording a follow-up, in the order of the form. */
+    public const CHOICES = ['contacted', 'noreply', 'monitoring', 'resolved'];
+
+    /** @var int Days to the next review proposed by the form. */
+    public const REVIEWDAYS = 14;
+
+    /** @var int Days to the next review proposed when the teacher could not talk to the student. */
+    public const NOREPLYDAYS = 7;
+
+    /**
+     * Next review the form proposes for a status (start of that day; 0 for a closed case).
+     *
+     * @param string $status
+     * @param int|null $now
+     * @return int
+     */
+    public static function proposed_review(string $status, ?int $now = null): int {
+        if ($status === 'resolved') {
+            return 0;
+        }
+        $days = $status === 'noreply' ? self::NOREPLYDAYS : self::REVIEWDAYS;
+        return usergetmidnight(($now ?? time()) + $days * DAYSECS);
+    }
+
+    /**
+     * Field "What happened?" of the follow-up forms (one student or several): each status is a sentence in the
+     * teacher's words, with its name.
+     *
+     * @param \MoodleQuickForm $mform
+     */
+    public static function status_field(\MoodleQuickForm $mform): void {
+        $radios = [];
+        foreach (self::CHOICES as $status) {
+            $radios[] = $mform->createElement('radio', 'status', '', \html_writer::span(
+                get_string('fup_opt_' . $status, 'local_alertatemprana')
+            ) . ' ' . \html_writer::span(helper::status_name($status), 'lat-status lat-st-' . $status), $status);
+        }
+        $mform->addGroup(
+            $radios,
+            'statusgroup',
+            get_string('fup_question', 'local_alertatemprana'),
+            '',
+            false
+        );
+        $mform->setType('status', PARAM_ALPHA);
+    }
+
+    /**
+     * Field "Review it again on" of the follow-up forms. The date is proposed (two weeks, one if the student could not
+     * be reached) and the browser moves it when the status changes, while the teacher has not touched it.
+     *
+     * @param \MoodleQuickForm $mform
+     */
+    public static function review_field(\MoodleQuickForm $mform): void {
+        global $PAGE;
+        $mform->addElement('date_selector', 'nextreview', get_string('fup_nextreview', 'local_alertatemprana'), ['optional' =>
+            true]);
+        $mform->addHelpButton('nextreview', 'fup_nextreview', 'local_alertatemprana');
+        $mform->hideIf('nextreview', 'status', 'eq', 'resolved');
+        $PAGE->requires->js_call_amd('local_alertatemprana/followupform', 'init', [[
+            'days' => self::REVIEWDAYS,
+            'noreplydays' => self::NOREPLYDAYS,
+        ]]);
+    }
 
     /**
      * Records a follow-up.
@@ -53,7 +120,7 @@ class followups {
         global $DB, $USER;
         cycle::recorded($courseid);
         if (!in_array($status, self::STATUSES, true)) {
-            $status = 'pending';
+            $status = 'contacted';
         }
         // A resolved case needs no review.
         if ($status === 'resolved') {

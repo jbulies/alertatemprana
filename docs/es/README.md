@@ -8,7 +8,7 @@
 <p align="center">
   <img alt="Moodle 5.0+" src="https://img.shields.io/badge/Moodle-5.0%2B-f98012?logo=moodle&logoColor=white">
   <img alt="PHP 8.3" src="https://img.shields.io/badge/PHP-8.3-777bb4?logo=php&logoColor=white">
-  <img alt="Versión 0.31.4" src="https://img.shields.io/badge/versión-0.31.4%20beta-0e7c7b">
+  <img alt="Versión 0.32.0" src="https://img.shields.io/badge/versión-0.32.0%20beta-0e7c7b">
   <a href="https://github.com/jbulies/alertatemprana/actions/workflows/ci.yml"><img alt="Pruebas" src="https://github.com/jbulies/alertatemprana/actions/workflows/ci.yml/badge.svg"></a>
   <img alt="Licencia GPL v3" src="https://img.shields.io/badge/licencia-GPL%20v3-6b7c8a">
   <a href="https://doi.org/10.5281/zenodo.25128498"><img alt="DOI" src="https://zenodo.org/badge/DOI/10.5281/zenodo.25128498.svg"></a>
@@ -189,7 +189,7 @@ Cada grupo (cohorte de la categoría del año) puede tener un **profesor tutor**
 
 <br>
 
-- **Seguimiento:** estado (pendiente, contactado, en seguimiento, resuelto), nota de lo hablado, fecha de próxima revisión y mensaje al estudiante. Las revisiones y medidas vencidas se marcan y generan un aviso.
+- **Seguimiento:** «¿Qué pasó?» en palabras del profesor (contactado, sin respuesta, en seguimiento, resuelto), nota de lo hablado, una fecha de revisión propuesta y mensaje al estudiante. La pantalla Seguimiento es una lista de tareas: estudiantes por atender (también las recaídas), casos para revisar y casos abiertos. Las revisiones y medidas vencidas se marcan, generan un aviso y las ve el profesor tutor.
 - **Historial del caso:** seguimientos, apertura del expediente, medidas del plan (con su resultado y valoración) y alertas descartadas en una sola línea de tiempo, en la ficha, en Seguimiento y en la vista global. Un estudiante con expediente abierto cuenta como atendido aunque no tenga seguimientos propios. Si un caso se marca como resuelto con medidas pendientes, el plugin lo advierte; si el plan termina con avance, sugiere cerrarlo.
 - **Evolución e intervenciones:** la gráfica de evolución de la ficha marca las semanas en que se actuó, para ver cómo cambió el riesgo después de cada intervención (también en el Excel de la ficha).
 - **Descartar una alerta:** por falsa alarma, baja médica, rotación, repitente, licencia u otro motivo, con fecha de vigencia opcional. El puntaje se sigue calculando, pero el estudiante sale de las listas de atención y de los avisos. Se puede reactivar.

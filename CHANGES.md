@@ -3,6 +3,25 @@
 To upgrade, copy the plugin folder over the previous one and visit *Site administration → Notifications*.
 In brackets, the internal version number that each upgrade step applies.
 
+## 0.32.0 (2026122000)
+
+- **A follow-up flow in the teacher's words.** "What happened?" offers four sentences, each with its status: *I talked
+  to the student* (Contacted), *I could not talk to the student (no reply or not attending)* (No reply, new), *I am
+  supporting them* (Monitoring) and *No longer needs follow-up* (Resolved). "Pending" is no longer offered: recording
+  it said that nothing had been done, which the lists already show. Old "pending" records keep their name and do not
+  count as a follow-up.
+- **Review again on:** the form proposes a review date two weeks ahead (one week for "No reply"); the teacher can change
+  or remove it. After saving "No reply", the teacher is offered to notify the student's tutor.
+- **The teacher's Follow-up screen, as a to-do list:** *To attend* (students at risk whom nobody has attended since
+  their risk began: a student whose case was closed and is at risk again comes back here), *To review*, *Open cases*
+  (closed cases with the "Resolved" filter) and the history. An open case of a student no longer at risk suggests
+  *Close the case*; it never closes by itself.
+- **My year / My group:** an open case whose review date has passed with the student still at risk shows "Review
+  overdue" in the *Case* column and counts in "With overdue reviews or measures".
+- **"No follow-up (7+ days)"** takes the later of the last follow-up and the opening of the risk file (a risk file
+  opened after an older follow-up did not count).
+- **Fix:** the "Background" label of the site list and the "No follow-up (7+ days)" warning had no inner margin.
+
 ## 0.31.4 (2026121804)
 
 - **Record of a student on phones:** the courses, the finished courses and the history are shown as one card per

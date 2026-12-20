@@ -179,6 +179,21 @@ body.lat-page {
 .lat-st-pending {
     --lv: #6d7480;
 }
+/* "What happened?" of the follow-up form: one option per line, evenly spaced. */
+#fgroup_id_statusgroup .form-check-inline {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: .4rem;
+    margin: 0 0 .45rem;
+}
+#fgroup_id_statusgroup .form-check-inline .lat-status {
+    font-size: .75rem;
+}
+/* Could not talk to the student: needs help (the tutor), in orange. */
+.lat-st-noreply {
+    --lv: #c8622a;
+}
 .lat-st-contacted {
     --lv: #3678b6;
 }
@@ -329,7 +344,8 @@ body.lat-page {
     white-space: nowrap;
     line-height: 1.9;
 }
-.lat-gcourse .lat-pill {
+/* The score pills: fixed width, no side padding. Not the "Background" pill, which needs its padding. */
+.lat-gcourse .lat-pill:not(.lat-histpill) {
     min-width: 2.5rem;
     text-align: center;
     padding: unset;
@@ -526,9 +542,12 @@ body.lat-page {
 .lat-table .lat-col-risk {
     min-width: 11rem;
 }
-/* "Pending follow-up: …": a task to do (amber), not a risk level (red). It can wrap. */
+/* "Pending follow-up: …": a task to do (amber), not a risk level (red). It can wrap.
+   As wide as its text, but not with display: table: inside a table it inherits border-collapse: collapse and loses
+   its padding. */
 .lat-due {
-    display: table;
+    display: block;
+    width: fit-content;
     margin: .3rem 0 0;
     padding: .1rem .55rem;
     border-radius: .6rem;

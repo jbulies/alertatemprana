@@ -45,17 +45,11 @@ class bulk_form extends \moodleform {
         $mform->setType('userlist', PARAM_SEQUENCE);
 
         if ($action === 'followup') {
-            $statuses = [];
-            foreach (followups::STATUSES as $status) {
-                $statuses[$status] = get_string('status_' . $status, 'local_alertatemprana');
-            }
-            $mform->addElement('select', 'status', get_string('fup_status', 'local_alertatemprana'), $statuses);
-            $mform->addElement('textarea', 'note', get_string('fup_note', 'local_alertatemprana'), ['rows' => 4, 'cols' => 60]);
+            followups::status_field($mform);
+            $mform->addElement('textarea', 'note', get_string('fup_note_question', 'local_alertatemprana'), ['rows' => 4,
+                'cols' => 60]);
             $mform->setType('note', PARAM_TEXT);
-            $mform->addElement('date_selector', 'nextreview', get_string('fup_nextreview', 'local_alertatemprana'), ['optional' =>
-                true]);
-            $mform->addHelpButton('nextreview', 'fup_nextreview', 'local_alertatemprana');
-            $mform->hideIf('nextreview', 'status', 'eq', 'resolved');
+            followups::review_field($mform);
             $mform->addElement(
                 'advcheckbox',
                 'sendmessage',

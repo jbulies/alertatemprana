@@ -198,6 +198,7 @@
                     <td class="lat-card-block">
                         {{#hasstatus}}<div><span class="lat-status {{statusclass}}">{{status}}</span>{{#statuscourse}} <span class="lat-muted small lat-nowrap">{{statuscourse}}</span>{{/statuscourse}}</div>{{/hasstatus}}
                         {{#nofollowup}}<div><span class="lat-status lat-st-none">{{#str}}status_none, local_alertatemprana{{/str}}</span></div>{{/nofollowup}}
+                        {{#reviewsdue}}<div class="lat-due">{{{reviewsdue}}}</div>{{/reviewsdue}}
                         {{#hasexp}}<div><span class="lat-pill lat-lv1">{{#str}}guide_exp, local_alertatemprana, {{exp}}{{/str}}</span></div>{{/hasexp}}
                         {{#hashistory}}<div><a class="lat-pill lat-lv2 lat-histpill" href="{{url}}#lat-history" title="{{historytext}}">{{#str}}hist_ante, local_alertatemprana{{/str}}</a><span class="visually-hidden"> {{historytext}}</span></div>{{/hashistory}}
                         {{#haspending}}<div class="lat-muted">{{#str}}guide_pending, local_alertatemprana, {{pending}}{{/str}}{{#hasoverdue}} · <span class="lat-urgent">{{#str}}guide_overdue, local_alertatemprana, {{overdue}}{{/str}}</span>{{/hasoverdue}}</div>{{/haspending}}

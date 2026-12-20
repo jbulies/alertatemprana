@@ -246,8 +246,8 @@ class sitestats {
     }
 
     /**
-     * Date of the last follow-up of each student in each course or, if they have none, the opening date of their risk file.
-     * It is the same rule as casehistory::latest().
+     * When someone last acted on each student in each course: their last follow-up (other than "pending") or the
+     * opening of their risk file, whichever is later. It is the same rule as casehistory::latest() (acted).
      *
      * @param int[] $userids At most a few thousand (an IN list).
      * @return int[][] courseid => userid => date
@@ -259,10 +259,11 @@ class sitestats {
             return $fups;
         }
         [$uin, $uparams] = $DB->get_in_or_equal($userids, SQL_PARAMS_NAMED, 'wu');
+        // A "pending" record (not contacted yet) is not acting on the student.
         $rows = helper::fetch("SELECT courseid, userid, MAX(timecreated) AS t
                                  FROM {local_alertatemprana_fup}
-                                WHERE userid $uin
-                             GROUP BY courseid, userid", $uparams);
+                                WHERE userid $uin AND status <> :pending
+                             GROUP BY courseid, userid", $uparams + ['pending' => 'pending']);
         foreach ($rows as $r) {
             $fups[(int) $r->courseid][(int) $r->userid] = (int) $r->t;
         }
@@ -272,7 +273,8 @@ class sitestats {
                 $uparams
             ) as $e
         ) {
-            $fups[(int) $e->courseid][(int) $e->userid] ??= (int) $e->timecreated;
+            [$cid, $uid] = [(int) $e->courseid, (int) $e->userid];
+            $fups[$cid][$uid] = max($fups[$cid][$uid] ?? 0, (int) $e->timecreated);
         }
         return $fups;
     }

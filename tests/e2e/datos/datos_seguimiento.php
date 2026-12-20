@@ -50,7 +50,7 @@ $notes = [
 ];
 foreach (array_slice($reds, 0, 4) as $k => $s) {
     $uid = (int) $s->userid;
-    $status = ['contacted', 'contacted', 'pending', 'monitoring'][$k];
+    $status = ['contacted', 'contacted', 'noreply', 'monitoring'][$k];
     $next = [$today + 3 * DAYSECS, $today - 2 * DAYSECS, 0, $today + 7 * DAYSECS][$k];
     $id = followups::add($cid, $uid, $status, $notes[$k], (float) $s->score, (int) $s->level, $k < 2, $next);
     $DB->set_field('local_alertatemprana_fup', 'timecreated', time() - (6 - $k) * DAYSECS, ['id' => $id]);

@@ -521,7 +521,7 @@ class usage {
         // Actions of each student in each course since the start of the period.
         $acts = [];
         $sources = [
-            'SELECT id, courseid, userid, timecreated FROM {local_alertatemprana_fup} WHERE courseid',
+            "SELECT id, courseid, userid, timecreated FROM {local_alertatemprana_fup} WHERE status <> 'pending' AND courseid",
             'SELECT id, courseid, userid, timecreated FROM {local_alertatemprana_exp} WHERE courseid',
             'SELECT id, courseid, userid, timecreated FROM {local_alertatemprana_dis} WHERE courseid',
         ];

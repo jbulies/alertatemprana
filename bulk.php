@@ -79,7 +79,8 @@ $PAGE->set_heading(format_string($course->fullname));
 $PAGE->add_body_class('lat-page');
 
 $form = new bulk_form($url, ['courseid' => $id, 'action' => $action, 'userlist' => implode(',', $ids), 'n' => count($ids)]);
-$form->set_data(['status' => 'contacted', 'nextreview' => 0, 'timeuntil' => 0, 'reason' => 'medical', 'usedefault' => 1]);
+$form->set_data(['status' => 'contacted', 'nextreview' => followups::proposed_review('contacted'), 'timeuntil' => 0,
+    'reason' => 'medical', 'usedefault' => 1]);
 
 if ($form->is_cancelled()) {
     redirect($back);
