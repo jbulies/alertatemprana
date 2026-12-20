@@ -179,15 +179,18 @@ body.lat-page {
 .lat-st-pending {
     --lv: #6d7480;
 }
-/* "What happened?" of the follow-up form: one option per line, evenly spaced. */
-#fgroup_id_statusgroup .form-check-inline {
+/* "What happened?" of the follow-up form: one option per line, evenly spaced. The options sit in a wrapping flex row:
+   each takes the whole line (otherwise two sit side by side on wide screens). */
+body.lat-page #fgroup_id_statusgroup .form-check-inline {
+    flex: 0 0 100%;
+    width: 100%;
     display: flex;
     align-items: center;
     flex-wrap: wrap;
     gap: .4rem;
     margin: 0 0 .45rem;
 }
-#fgroup_id_statusgroup .form-check-inline .lat-status {
+body.lat-page #fgroup_id_statusgroup .form-check-inline .lat-status {
     font-size: .75rem;
 }
 /* Could not talk to the student: needs help (the tutor), in orange. */
@@ -1692,6 +1695,10 @@ body.lat-page .lat-chip {
     vertical-align: bottom;
     white-space: normal;
 }
+/* Courses with most risk: a narrower bar leaves room for "No follow-up" in a column of the overview. */
+.lat-site-list .lat-bar-col {
+    min-width: 9rem;
+}
 .lat-riskbar-row {
     display: flex;
     align-items: center;
@@ -2495,6 +2502,13 @@ body.lat-page .lat-table > tbody a.lat-gfail-red {
     }
     .lat-table.lat-cards.lat-cards-compact > tbody > tr > .lat-bar-col {
         padding-top: 0;
+    }
+    /* A figure after the bar (subjects: without follow-up) goes on its own line below it, with its label. */
+    .lat-table.lat-cards.lat-cards-compact > tbody > tr > .lat-bar-col ~ .lat-num {
+        grid-column: 1 / -1;
+        grid-row: auto;
+        padding: 0;
+        text-align: left;
     }
 
     /* Inline rows (lists of activities): the figures one after another under the name, not one per line. */

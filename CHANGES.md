@@ -3,6 +3,14 @@
 To upgrade, copy the plugin folder over the previous one and visit *Site administration → Notifications*.
 In brackets, the internal version number that each upgrade step applies.
 
+## 0.33.0 (2026122001)
+
+- **Whether the teachers of each subject are acting.** The table *Subjects with the most risk* of the site overview has
+  a *No follow-up* column: students at high risk for 7 days or more without any follow-up (the rule of the table by
+  year). Red when some are left unattended, a grey 0 when all are attended and a dash without students at high risk.
+- **Fix:** the options of "What happened?" in the follow-up form sat two per line on wide screens; now each takes its
+  own line.
+
 ## 0.32.0 (2026122000)
 
 - **A follow-up flow in the teacher's words.** "What happened?" offers four sentences, each with its status: *I talked

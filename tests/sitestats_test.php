@@ -90,6 +90,38 @@ final class sitestats_test extends \advanced_testcase {
     }
 
     /**
+     * Without follow-up by course: high risk for 7 days without any follow-up; a dismissed alert does not count and a
+     * course without students at high risk is not listed.
+     */
+    public function test_unattended_by_course(): void {
+        global $DB;
+        $this->resetAfterTest();
+        $this->setAdminUser();
+        $today = usergetmidnight(time());
+        // Course 4: student 1 high for 10 days without follow-up, 2 the same with a recent follow-up, 3 dismissed.
+        foreach ([1, 2, 3] as $uid) {
+            for ($d = 10; $d >= 0; $d--) {
+                $this->snap(4, $uid, $today - $d * DAYSECS, calculator::LEVEL_HIGH);
+            }
+        }
+        $DB->insert_record('local_alertatemprana_fup', (object) ['courseid' => 4, 'userid' => 2, 'authorid' => 2,
+            'status' => 'contacted', 'note' => '', 'messagesent' => 0, 'timecreated' => $today - DAYSECS, 'nextreview' => 0,
+            'reviewnotified' => 0]);
+        $DB->insert_record('local_alertatemprana_dis', (object) ['courseid' => 4, 'userid' => 3, 'reason' => 'medical',
+            'note' => '', 'timeuntil' => 0, 'active' => 1, 'authorid' => 2, 'revokedby' => 0, 'timecreated' => $today,
+            'timerevoked' => 0]);
+        // Course 5: only medium risk.
+        $this->snap(5, 1, $today, calculator::LEVEL_MEDIUM);
+        $snaps = array_map(fn($r) => (object) $r, [
+            ['courseid' => 4, 'userid' => 1, 'level' => calculator::LEVEL_HIGH, 'snapdate' => $today],
+            ['courseid' => 4, 'userid' => 2, 'level' => calculator::LEVEL_HIGH, 'snapdate' => $today],
+            ['courseid' => 4, 'userid' => 3, 'level' => calculator::LEVEL_HIGH, 'snapdate' => $today],
+            ['courseid' => 5, 'userid' => 1, 'level' => calculator::LEVEL_MEDIUM, 'snapdate' => $today],
+        ]);
+        $this->assertSame([4 => 1], sitestats::unattended_by_course($snaps, [4, 5]));
+    }
+
+    /**
      * Last action on each student: "pending" does not count and a later risk file prevails over the follow-up.
      */
     public function test_last_followups_ignore_pending(): void {

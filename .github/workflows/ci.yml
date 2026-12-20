@@ -3,7 +3,10 @@
 name: Moodle Plugin CI
 
 on:
+  # Not on version tags: the release tags a commit that was already tested on its push.
   push:
+    tags-ignore:
+      - '**'
   pull_request:
   workflow_dispatch:
 

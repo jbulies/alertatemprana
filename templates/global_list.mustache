@@ -97,6 +97,7 @@
                             <th scope="col">{{#str}}global_col_course, local_alertatemprana{{/str}}</th>
                             <th scope="col" class="lat-num">{{#str}}students{{/str}}</th>
                             <th scope="col" class="lat-bar-col">{{#str}}site_col_risk, local_alertatemprana{{/str}}</th>
+                            <th scope="col" class="lat-num" title="{{#str}}pan_col_unattended_title, local_alertatemprana, {{highdays}}{{/str}}">{{#str}}pan_col_unattended, local_alertatemprana{{/str}}</th>
                         </tr></thead>
                         <tbody>
                             {{#subjects}}
@@ -104,6 +105,7 @@
                                 <th scope="row"><a href="{{url}}" title="{{name}}">{{short}}</a>{{#year}} <span class="lat-muted">· {{year}}</span>{{/year}}</th>
                                 <td class="lat-num">{{students}}</td>
                                 <td class="lat-bar-col">{{> local_alertatemprana/risk_bar }}</td>
+                                <td class="lat-num">{{#hasunattended}}<span class="lat-gfail-red">{{unattended}}</span>{{/hasunattended}}{{^hasunattended}}<span class="lat-muted">{{unattended}}</span>{{/hasunattended}}</td>
                             </tr>
                             {{/subjects}}
                         </tbody>

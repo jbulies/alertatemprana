@@ -2006,6 +2006,10 @@ class views {
             'year' => $c['year'],
             'url' => helper::url($c['id'], 'overview')->out(false),
             'students' => $c['students'],
+            // Whether its teachers act: red with students left without follow-up, a grey 0 when all are attended and a
+            // dash without students at high risk (nothing to attend).
+            'unattended' => $c['unattended'] ?? '—',
+            'hasunattended' => ($c['unattended'] ?? 0) > 0,
         ] + $bar($c['high'], $c['medium'], $c['students']), $p['subjects']);
         $evolution = panorama::evolution_chart($p['evolution']);
         $failevolution = panorama::failing_chart(array_column($p['years'], 'evolution', 'name'));

@@ -329,7 +329,8 @@ class sitestats {
      * Courses with most risk, from the last snapshot of each course (the one the global list already reads).
      *
      * @param \stdClass[] $snaps From views::latest_snapshots().
-     * @return array[] List of [id, short, name, year, students, high, medium], from more to less risk as a percentage.
+     * @return array[] List of [id, short, name, year, students, high, medium, unattended (null without students at high
+     *     risk)], from more to less risk as a percentage.
      */
     public static function subjects(array $snaps): array {
         $by = [];
@@ -349,7 +350,50 @@ class sitestats {
         $by = array_filter($by, fn($c) => $c['students'] >= self::MINSTUDENTS && $c['high'] + $c['medium'] > 0);
         $risk = fn($c) => ($c['high'] + $c['medium']) / $c['students'];
         usort($by, fn($a, $b) => $risk($b) <=> $risk($a) ?: $b['high'] <=> $a['high'] ?: strcmp($a['short'], $b['short']));
-        return array_slice($by, 0, self::TOPSUBJECTS);
+        $top = array_slice($by, 0, self::TOPSUBJECTS);
+        $unattended = self::unattended_by_course($snaps, array_column($top, 'id'));
+        foreach ($top as &$c) {
+            $c['unattended'] = $unattended[$c['id']] ?? null;
+        }
+        return $top;
+    }
+
+    /**
+     * Students "without follow-up" in each course (the rule of My year), from the last snapshot of each one: whether its
+     * teachers act on the students at high risk. Alerts dismissed by the teacher do not count.
+     *
+     * @param \stdClass[] $snaps From views::latest_snapshots().
+     * @param int[] $courseids Courses to count.
+     * @return array courseid => number without follow-up (courses without students at high risk are not listed: there
+     *     is nothing to attend)
+     */
+    public static function unattended_by_course(array $snaps, array $courseids): array {
+        $wanted = array_flip($courseids);
+        $list = [];
+        $days = [];
+        foreach ($snaps as $s) {
+            $cid = (int) $s->courseid;
+            if (isset($wanted[$cid]) && (int) $s->level === calculator::LEVEL_HIGH) {
+                $list[$cid][(int) $s->userid] = true;
+                $days[$cid] = (int) $s->snapdate;
+            }
+        }
+        $out = [];
+        foreach ($list as $cid => $uids) {
+            $dismissed = dismissals::active($cid);
+            $uids = array_diff_key($uids, $dismissed);
+            $out[$cid] = 0;
+            if (!$uids) {
+                continue;
+            }
+            $fups = self::last_followups(array_keys($uids));
+            $candidates = [];
+            foreach ($uids as $uid => $unused) {
+                $candidates[$cid][$uid] = ['short' => '', 'fup' => $fups[$cid][$uid] ?? 0, 'snapshots' => true];
+            }
+            $out[$cid] = count(guideviews::without_followup($candidates, $days[$cid]));
+        }
+        return $out;
     }
 
     /**
