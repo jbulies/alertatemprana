@@ -3,9 +3,9 @@
 name: Moodle Plugin CI
 
 on:
-  # Not on version tags: the release tags a commit that was already tested on its push.
+  # Only on branches, not on version tags: the release tags a commit that was already tested on its push.
   push:
-    tags-ignore:
+    branches:
       - '**'
   pull_request:
   workflow_dispatch:
