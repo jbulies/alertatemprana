@@ -3,6 +3,11 @@
 To upgrade, copy the plugin folder over the previous one and visit *Site administration → Notifications*.
 In brackets, the internal version number that each upgrade step applies.
 
+## 0.33.1 (2026122100)
+
+- **The two course tables of the site overview line up again:** the description of *Courses with most risk* is
+  short enough to fit on one line, like the one of *Subjects with most failures* next to it.
+
 ## 0.33.0 (2026122001)
 
 - **Whether the teachers of each subject are acting.** The table *Subjects with the most risk* of the site overview has
