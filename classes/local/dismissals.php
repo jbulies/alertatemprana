@@ -111,6 +111,33 @@ class dismissals {
     }
 
     /**
+     * Active dismissals of several courses at once.
+     *
+     * @param int[] $courseids
+     * @return bool[] "courseid-userid" => true
+     */
+    public static function active_pairs(array $courseids): array {
+        global $DB;
+        if (!$courseids) {
+            return [];
+        }
+        [$in, $params] = $DB->get_in_or_equal(array_values($courseids), SQL_PARAMS_NAMED, 'dc');
+        $rows = $DB->get_recordset_select(
+            'local_alertatemprana_dis',
+            "courseid $in AND active = 1 AND (timeuntil = 0 OR timeuntil >= :now)",
+            $params + ['now' => time()],
+            '',
+            'id, courseid, userid'
+        );
+        $map = [];
+        foreach ($rows as $row) {
+            $map[(int) $row->courseid . '-' . (int) $row->userid] = true;
+        }
+        $rows->close();
+        return $map;
+    }
+
+    /**
      * Dismissal history of a student (most recent first).
      *
      * @param int $courseid

@@ -1865,10 +1865,20 @@ class views {
         // even if it has recent snapshots, nor one without assessments in Moodle (its last snapshot is older and
         // would give a risk that is no longer calculated).
         $noevals = calculator::noevals_courses();
-        return array_values(array_filter(
+        $snaps = array_values(array_filter(
             helper::fetch($sql, ['since' => $since, 'now' => time()]),
             fn($s) => config::is_enabled((int) $s->courseid) && !isset($noevals[(int) $s->courseid])
         ));
+        // An alert dismissed by the teacher (leave, rotation, false alarm...) counts as low risk, as in My year: that
+        // course is neither shown nor counted as risk (one query for all courses).
+        $dismissed = dismissals::active_pairs(array_unique(array_map(fn($s) => (int) $s->courseid, $snaps)));
+        foreach ($snaps as $s) {
+            $s->dismissed = isset($dismissed[(int) $s->courseid . '-' . (int) $s->userid]);
+            if ($s->dismissed) {
+                $s->level = min((int) $s->level, calculator::LEVEL_LOW);
+            }
+        }
+        return $snaps;
     }
 
     /**
@@ -1903,7 +1913,11 @@ class views {
             if (!isset($users[$uid]) || !empty($users[$uid]->deleted)) {
                 continue;
             }
-            $scores = array_map(fn($s) => (float) $s->score, array_filter($snaps, fn($s) => $s->score !== null));
+            // The score of a course with a dismissed alert does not count either (as in My year).
+            $scores = array_map(
+                fn($s) => (float) $s->score,
+                array_filter($snaps, fn($s) => $s->score !== null && empty($s->dismissed))
+            );
             $nhigh = count(array_filter($snaps, fn($s) => (int) $s->level === 3));
             $nmed = count(array_filter($snaps, fn($s) => (int) $s->level === 2));
             $atrisk = $nhigh + $nmed;

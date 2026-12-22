@@ -3,6 +3,13 @@
 To upgrade, copy the plugin folder over the previous one and visit *Site administration → Notifications*.
 In brackets, the internal version number that each upgrade step applies.
 
+## 0.33.2 (2026122200)
+
+- **A dismissed alert is no longer risk for the management either:** the list of students of the management (and its
+  Excel and PDF files) and *Courses with most risk* now count a course whose alert the teacher dismissed as low risk,
+  as My year and the risk per year already did. That course is no longer listed among the courses at risk, nor does
+  its score count in the highest and average score.
+
 ## 0.33.1 (2026122100)
 
 - **The two course tables of the site overview line up again:** the description of *Courses with most risk* is

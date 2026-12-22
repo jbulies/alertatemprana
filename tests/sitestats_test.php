@@ -122,6 +122,33 @@ final class sitestats_test extends \advanced_testcase {
     }
 
     /**
+     * A dismissed alert counts as low risk in the list of the management and in the courses with most risk, and its
+     * score does not count either, as in My year.
+     */
+    public function test_dismissed_alert_is_not_risk_for_the_management(): void {
+        $this->resetAfterTest();
+        (new \ReflectionProperty(\local_alertatemprana\local\config::class, 'loaded'))->setValue(null, []);
+        $this->setAdminUser();
+        [, $course, $users, $today] = $this->setup_year();
+        // Enough students for the course to enter the courses with most risk.
+        for ($i = 0; $i < sitestats::MINSTUDENTS; $i++) {
+            $this->snap($course, (int) $this->getDataGenerator()->create_user()->id, $today, calculator::LEVEL_LOW);
+        }
+        $snaps = views::latest_snapshots();
+        $mine = array_values(array_filter($snaps, fn($s) => (int) $s->userid === $users[3]));
+        $this->assertTrue($mine[0]->dismissed);
+        $this->assertSame(calculator::LEVEL_LOW, (int) $mine[0]->level);
+        $ids = array_map(fn($i) => (int) $i['u']->id, views::global_data('', 'risk', null, $snaps));
+        $this->assertNotContains($users[3], $ids);
+        $this->assertContains($users[0], $ids);
+        $found = views::global_data(fullname(\core_user::get_user($users[3])), 'risk', null, $snaps);
+        $this->assertNull($found[0]['maxscore']);
+        $subject = array_values(array_filter(sitestats::subjects($snaps), fn($c) => $c['id'] === $course))[0];
+        // Students 0, 1 and 5 at high risk; 3 (dismissed) does not count.
+        $this->assertSame(3, $subject['high']);
+    }
+
+    /**
      * Last action on each student: "pending" does not count and a later risk file prevails over the follow-up.
      */
     public function test_last_followups_ignore_pending(): void {
