@@ -141,7 +141,11 @@ final class sitestats_test extends \advanced_testcase {
         $ids = array_map(fn($i) => (int) $i['u']->id, views::global_data('', 'risk', null, $snaps));
         $this->assertNotContains($users[3], $ids);
         $this->assertContains($users[0], $ids);
-        $found = views::global_data(fullname(\core_user::get_user($users[3])), 'risk', null, $snaps);
+        // Found by name (the search lists everyone), they have no score: their only course is dismissed.
+        $found = array_values(array_filter(
+            views::global_data(fullname(\core_user::get_user($users[3])), 'risk', null, $snaps),
+            fn($i) => (int) $i['u']->id === $users[3]
+        ));
         $this->assertNull($found[0]['maxscore']);
         $subject = array_values(array_filter(sitestats::subjects($snaps), fn($c) => $c['id'] === $course))[0];
         // Students 0, 1 and 5 at high risk; 3 (dismissed) does not count.
