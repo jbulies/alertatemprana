@@ -95,6 +95,15 @@ $capabilities = [
         ],
         'riskbitmask' => RISK_PERSONAL,
     ],
+    // Suspend and resume the classes (recesses).
+    'local/alertatemprana:managerecess' => [
+        'captype' => 'write',
+        'contextlevel' => CONTEXT_SYSTEM,
+        'archetypes' => [
+            'manager' => CAP_ALLOW,
+        ],
+        'riskbitmask' => RISK_CONFIG,
+    ],
     // See the plugin usage per person (with usage tracking enabled in the site settings).
     'local/alertatemprana:viewusage' => [
         'captype' => 'read',

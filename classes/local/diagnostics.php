@@ -193,7 +193,9 @@ class diagnostics {
         $now = time();
         $running = (int) $course->startdate > 0 && (int) $course->startdate < $now - 7 * DAYSECS
             && ((int) $course->enddate <= (int) $course->startdate || (int) $course->enddate > $now);
-        if (!$ctx['logstandard'] || !$running || !$ctx['students']) {
+        // In a recess, or if there was one in that week, no activity is expected.
+        $recess = recess::class_time(recess::periods((int) $course->category), $now - 7 * DAYSECS, $now) < 7 * DAYSECS;
+        if (!$ctx['logstandard'] || !$running || !$ctx['students'] || $recess) {
             return ['status' => 'ok'];
         }
         $any = $DB->record_exists_select('logstore_standard_log', 'courseid = :c AND timecreated > :t', ['c' => $course->id, 't' =>

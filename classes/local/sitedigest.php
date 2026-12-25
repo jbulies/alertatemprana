@@ -81,6 +81,10 @@ class sitedigest {
      */
     public static function run(?int $now = null): int {
         $now = $now ?? time();
+        // With the classes of the whole site suspended it is not sent.
+        if (recess::since(recess::periods(0), $now)) {
+            return 0;
+        }
         $data = self::data($now);
         if ($data === null) {
             return 0;

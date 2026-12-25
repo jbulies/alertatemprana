@@ -26,6 +26,7 @@ const PAGES = [
   ['todos_los_cursos', 'admin', '/local/alertatemprana/mybrigades.php?tab=all'],
   ['ficha_global_admin', 'admin', '/local/alertatemprana/global.php?userid=32'],
   ['nombramientos', 'admin', '/local/alertatemprana/guides.php?categoryid=9'],
+  ['recesos', 'admin', '/local/alertatemprana/recess.php'],
 ];
 
 (async () => {

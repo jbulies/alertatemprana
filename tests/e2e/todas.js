@@ -2,7 +2,7 @@
 const { spawnSync } = require('child_process');
 const path = require('path');
 
-const SUITES = ['sitio', 'informes', 'desaprobado', 'direccion', 'historial', 'ayuda', 'panorama_preguntas', 'notas_pregunta',
+const SUITES = ['sitio', 'informes', 'desaprobado', 'direccion', 'receso', 'historial', 'ayuda', 'panorama_preguntas', 'notas_pregunta',
   'tamano_examen', 'anchos', 'huecos', 'filtros', 'ajustes_curso', 'accesibilidad', 'idiomas', 'oscuro'];
 const chosen = process.argv.slice(2).length ? process.argv.slice(2) : SUITES;
 const summary = [];

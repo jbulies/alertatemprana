@@ -55,7 +55,10 @@ class snapshots {
             return 0;
         }
         $day = usergetmidnight(time());
-        $previous = self::previous_levels((int) $course->id, $day);
+        // In a recess nobody is notified; on the first night with classes, the comparison is made with the last snapshot
+        // before it, so that whoever reached high risk meanwhile (a grade, for example) is notified then.
+        $periods = recess::periods((int) $course->category);
+        $previous = self::previous_levels((int) $course->id, $day, $periods);
         $existing = $DB->get_records(
             'local_alertatemprana_snap',
             ['courseid' => $course->id, 'snapdate' => $day],
@@ -106,7 +109,7 @@ class snapshots {
         // Notifications are only sent with the course running (not in the initial phase nor once it has ended).
         // Students whose alert the teacher dismissed are not notified about.
         $newreds = array_diff_key($newreds, dismissals::active((int) $course->id));
-        if ($alerts && $newreds && $timeline['phase'] === 'running') {
+        if ($alerts && $newreds && $timeline['phase'] === 'running' && !$timeline['recess']) {
             self::notify($course, $cfg, $newreds, $result['students']);
             if (get_config('local_alertatemprana', 'guideriskalert')) {
                 self::notify_guides($course, $cfg, $newreds, $result['students']);
@@ -120,14 +123,19 @@ class snapshots {
      *
      * @param int $courseid
      * @param int $before
+     * @param array[] $periods Recesses of the course (recess::periods()): their snapshots are skipped.
      * @return int[] userid => level
      */
-    public static function previous_levels(int $courseid, int $before): array {
+    public static function previous_levels(int $courseid, int $before, array $periods = []): array {
         global $DB;
         $date = $DB->get_field_select('local_alertatemprana_snap', 'MAX(snapdate)', 'courseid = :c AND snapdate < :d', ['c' =>
             $courseid, 'd' => $before]);
         if (!$date) {
             return [];
+        }
+        $recess = recess::since($periods, (int) $date);
+        if ($recess) {
+            return self::previous_levels($courseid, $recess, $periods);
         }
         $levels = [];
         foreach (

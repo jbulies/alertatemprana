@@ -58,6 +58,10 @@ class reviews {
         $cid = (int) $course->id;
         $context = \context_course::instance($cid);
         $now = time();
+        // In a recess they wait: they are sent on the first night with classes.
+        if (recess::since(recess::periods((int) $course->category), $now)) {
+            return 0;
+        }
         $students = helper::get_students($context);
         $dismissed = dismissals::active($cid);
 

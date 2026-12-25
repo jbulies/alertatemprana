@@ -3,6 +3,17 @@
 To upgrade, copy the plugin folder over the previous one and visit *Site administration → Notifications*.
 In brackets, the internal version number that each upgrade step applies.
 
+## 0.34.0 (2026122500)
+
+- **Recesses: days without classes do not count.** When classes stop during the course, the management suspends them
+  (*All courses → Recesses*), on the whole site or in some categories, with a first day that can be earlier than today
+  and a return date that can be left open. Inactivity, active days, trend, preliminary weeks and *No follow-up* then
+  count only days with classes, also after the return. Grades still count, and entering during a recess counts in the
+  student's favour.
+- **No notices during a recess.** High-risk and review notices wait until the first night with classes; the weekly
+  summaries are not sent. The pages of the course, My year, My group and the management say since when classes are suspended.
+- New permission *Suspend and resume classes* (`local/alertatemprana:managerecess`), for the manager by default.
+
 ## 0.33.2 (2026122200)
 
 - **A dismissed alert is no longer risk for the management either:** the list of students of the management (and its

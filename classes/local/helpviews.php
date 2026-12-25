@@ -194,6 +194,7 @@ class helpviews {
             'canconfig' => has_capability('moodle/site:config', $system),
             'settingsurl' => (new \moodle_url('/admin/settings.php', ['section' => 'local_alertatemprana']))->out(false),
             'guidesurl' => (new \moodle_url('/local/alertatemprana/guides.php'))->out(false),
+            'recessurl' => (new \moodle_url('/local/alertatemprana/recess.php'))->out(false),
             'globalurl' => (new \moodle_url('/local/alertatemprana/mybrigades.php', ['tab' => 'all']))->out(false),
             'cohortsurl' => (new \moodle_url('/cohort/index.php', ['contextid' => $system->id, 'showall' => 1]))->out(false),
             'tasksurl' => (new \moodle_url('/admin/tool/task/scheduledtasks.php'))->out(false),

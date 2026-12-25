@@ -117,6 +117,10 @@ if (!$current) {
         new moodle_url($self, ['tab' => 'all']),
         optional_param('brigade', '', PARAM_ALPHANUM)
     ));
+    if (\local_alertatemprana\local\recess::can_manage()) {
+        $buttons[] = ['label' => get_string('recess_title', 'local_alertatemprana'),
+            'url' => (new moodle_url('/local/alertatemprana/recess.php'))->out(false)];
+    }
     if (guides::can_manage_all()) {
         $buttons[] = ['label' => get_string('guides_title', 'local_alertatemprana'),
             'url' => (new moodle_url('/local/alertatemprana/guides.php', $return))->out(false)];
@@ -126,7 +130,8 @@ if (!$current) {
     $start = ['status' => optional_param('s', '', PARAM_ALPHANUM), 'subject' => optional_param('c', 0, PARAM_INT)];
     $content = $OUTPUT->render_from_template(
         'local_alertatemprana/mybrigades',
-        guideviews::mybrigades($current) + ['startstatus' => $start['status'], 'startsubject' => $start['subject'] ?: '']
+        guideviews::mybrigades($current) + ['recess' => \local_alertatemprana\local\recess::notice((int) $current->categoryid),
+            'startstatus' => $start['status'], 'startsubject' => $start['subject'] ?: '']
     );
     if ($current->role === guides::ROLE_COORDINATOR && guides::is_live($current, false)) {
         $buttons[] = ['label' => get_string('guides_title_coordinator', 'local_alertatemprana'),

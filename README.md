@@ -8,7 +8,7 @@
 <p align="center">
   <img alt="Moodle 5.0+" src="https://img.shields.io/badge/Moodle-5.0%2B-f98012?logo=moodle&logoColor=white">
   <img alt="PHP 8.3" src="https://img.shields.io/badge/PHP-8.3-777bb4?logo=php&logoColor=white">
-  <img alt="Version 0.33.2" src="https://img.shields.io/badge/version-0.33.2%20beta-0e7c7b">
+  <img alt="Version 0.34.0" src="https://img.shields.io/badge/version-0.34.0%20beta-0e7c7b">
   <a href="https://github.com/jbulies/alertatemprana/actions/workflows/ci.yml"><img alt="Tests" src="https://github.com/jbulies/alertatemprana/actions/workflows/ci.yml/badge.svg"></a>
   <img alt="License GPL v3" src="https://img.shields.io/badge/license-GPL%20v3-6b7c8a">
   <a href="https://doi.org/10.5281/zenodo.25128498"><img alt="DOI" src="https://zenodo.org/badge/DOI/10.5281/zenodo.25128498.svg"></a>
@@ -174,6 +174,7 @@ Each group (cohort of the year category) can have a **class tutor**, and each ye
 - **Reports (Excel and PDF):** the *Group report* for the tutor and the *Year report* for the coordinator, designed to compare groups and courses.
 - **Notify the class tutor:** from the student record, the teacher sends a notice to the tutor of the group (or, if there is none, to the year coordinator). It arrives as a Moodle message and stays in the student's history.
 - **Tutor notes, optional daily notification and weekly summary** (names and figures only, never grades or follow-up texts).
+- **Recesses:** when classes stop during the course, the manager suspends them on the whole site or in some categories (*All courses → Recesses*). Days without classes do not count as inactivity nor as days without follow-up, and no notices or weekly summaries are sent; grades still count.
 - **Plugin usage:** with usage tracking enabled (off by default), the *Early warning usage* page shows who uses the plugin, per person and per course, and its effect on high risk cases.
 - **Management (*All courses*):** the site overview compares the years (risk, no follow-up, groups without tutor and what was failed), the courses with most risk and most failing, students with 2 or more failed courses and the weekly evolution. It is calculated every night, downloadable in PDF or Excel, and summarised in a weekly site message.
 
@@ -235,7 +236,7 @@ In a disabled course nothing is calculated or stored and the nightly task skips 
 
 <br>
 
-- **Capabilities:** `view`, `followup`, `configure` and `receivealerts` for teacher, non-editing teacher and manager; the student role has them **prohibited**. `viewglobal` (site) for the institutional view and `manageguides` (site) to appoint year coordinators and class tutors. With separate groups, each teacher sees only their students.
+- **Capabilities:** `view`, `followup`, `configure` and `receivealerts` for teacher, non-editing teacher and manager; the student role has them **prohibited**. `viewglobal` (site) for the institutional view, `manageguides` (site) to appoint year coordinators and class tutors and `managerecess` (site) to suspend and resume classes. With separate groups, each teacher sees only their students.
 - **Traceability:** views of records, risk files, global views and groups, risk file downloads and each tutor appointment are recorded in the Moodle log.
 - **Privacy:** implements the Moodle privacy API (export and delete data). If a course or a user is deleted, their data are deleted. Uninstalling removes everything the plugin stored (including follow-up notes: export first what you want to keep).
 - **Quality:** the code follows the Moodle coding standards and has automated tests (PHPUnit) run by GitHub on every change.

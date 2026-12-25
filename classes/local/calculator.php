@@ -158,7 +158,9 @@ class calculator {
      */
     public static function cache_hash(\stdClass $course, array $cfg): string {
         // The profile counts: it decides which scales enter the risk (scales::pass_value).
-        return md5(json_encode($cfg) . '|' . (int) $course->startdate . '|' . (int) $course->enddate . '|' .
+        // So do the recesses: their days are not counted.
+        return md5(json_encode($cfg) . '|' . json_encode(recess::periods((int) ($course->category ?? 0))) . '|' .
+            (int) $course->startdate . '|' . (int) $course->enddate . '|' .
             self::data_version((int) $course->id) . '|' . profile::get());
     }
 
@@ -248,6 +250,9 @@ class calculator {
                 $remaining = (int) max(0, ceil(($end - $asof) / WEEKSECS));
             }
         }
+        // Weeks with classes so far: a recess at the start of the course does not use up the preliminary weeks.
+        $periods = recess::periods((int) ($course->category ?? 0));
+        $classweek = $week > 0 ? (int) floor(recess::class_time($periods, $start, $asof) / WEEKSECS) + 1 : 0;
         // The preliminary weeks are shortened in short courses: at most one per five weeks of duration
         // (a rotation of 3 or 4 weeks has no preliminary period).
         $grace = (int) $cfg['grace_weeks'];
@@ -260,7 +265,7 @@ class calculator {
                 $phase = 'notstarted';
             } else if ($ended) {
                 $phase = 'ended';
-            } else if ($grace > 0 && $week <= $grace) {
+            } else if ($grace > 0 && $classweek <= $grace) {
                 $phase = 'initial';
             }
         }
@@ -270,6 +275,8 @@ class calculator {
             'end' => $end > $start ? $end : 0,
             'asof' => $asof,
             'week' => $week,
+            'classweek' => min($week, $classweek),
+            'recess' => $ended ? 0 : recess::since($periods, $asof),
             'weeks' => $weeks,
             'progress' => $progress,
             'remaining' => $remaining,
@@ -389,8 +396,10 @@ class calculator {
                 $window = max(7, (int) ceil($span / 3));
             }
         }
-        $w1 = $asof - $window * DAYSECS;
-        $w2 = $asof - 2 * $window * DAYSECS;
+        // The windows are measured in days with classes: they skip the recesses.
+        $periods = recess::periods((int) ($course->category ?? 0));
+        $w1 = recess::back($periods, $asof, $window * DAYSECS);
+        $w2 = recess::back($periods, $asof, 2 * $window * DAYSECS);
         $offset = self::tz_offset($asof);
         $courseid = (int) $course->id;
         $pass = max(1, (int) $cfg['passpercent']);
@@ -413,7 +422,7 @@ class calculator {
         $stats = [];
         if ($DB->get_manager()->table_exists('logstore_standard_log')) {
             // The last access is searched only in a limited period so as not to go through the whole history of the course.
-            $lookback = $asof - max(120, 2 * (int) $cfg['inactive_red']) * DAYSECS;
+            $lookback = recess::back($periods, $asof, max(120, 2 * (int) $cfg['inactive_red']) * DAYSECS);
             $sql = "SELECT userid, MAX(timecreated) AS lastaccess
                       FROM {logstore_standard_log}
                      WHERE courseid = :courseid AND anonymous = 0 AND timecreated > :lookback AND timecreated <= :asof
@@ -426,15 +435,25 @@ class calculator {
                 $last[(int) $row->userid] = (int) $row->lastaccess;
             }
             $dayexpr = "FLOOR((timecreated + $offset) / 86400.0)";
+            // Entering during a recess counts in favour (recent days), never against: the previous days, with which the
+            // recent ones are compared, are only those with classes.
+            $noclass = '';
+            $rparams = [];
+            foreach ($periods as $i => [$rstart, $rend]) {
+                if ($rstart <= $w1 && $rend > $w2) {
+                    $noclass .= " AND NOT (timecreated >= :rs$i AND timecreated < :re$i)";
+                    $rparams += ['rs' . $i => $rstart, 're' . $i => min($rend, $asof + 1)];
+                }
+            }
             $sql = "SELECT userid,
                            COUNT(DISTINCT CASE WHEN timecreated > :w1a THEN $dayexpr END) AS adrecent,
-                           COUNT(DISTINCT CASE WHEN timecreated <= :w1b THEN $dayexpr END) AS adprev
+                           COUNT(DISTINCT CASE WHEN timecreated <= :w1b$noclass THEN $dayexpr END) AS adprev
                       FROM {logstore_standard_log}
                      WHERE courseid = :courseid AND anonymous = 0 AND timecreated > :w2 AND timecreated <= :asof
                            AND timecreated >= :minlog AND userid $uinsql
                   GROUP BY userid";
             $params = ['w1a' => $w1, 'w1b' => $w1, 'courseid' => $courseid, 'w2' => $w2, 'asof' => $asof, 'minlog' =>
-                $minlog] + $uparams;
+                $minlog] + $rparams + $uparams;
             foreach ($DB->get_records_sql($sql, $params) as $row) {
                 $stats[(int) $row->userid] = [(int) $row->adrecent, (int) $row->adprev];
             }
@@ -788,17 +807,18 @@ class calculator {
             }
             // With the course dates, nothing counts before the course starts.
             $esince = $usedates ? max($since ?? $coursestart, $coursestart) : $since;
-            $enroldays = $esince !== null ? ($asof - $esince) / DAYSECS : 999;
+            $enroldays = $esince !== null ? recess::class_time($periods, $esince, $asof) / DAYSECS : 999;
             $comp = [];
 
             // 1. Inactividad.
             $lastts = $last[$uid] ?? null;
             $never = $lastts === null || ($esince !== null && $lastts < $esince);
             $reference = $never ? ($esince ?? $asof) : $lastts;
-            $days = (int) floor(max(0, $asof - $reference) / DAYSECS);
+            $days = (int) floor(recess::class_time($periods, $reference, $asof) / DAYSECS);
+            $recessdays = (int) floor(max(0, $asof - $reference) / DAYSECS) - $days;
             $comp['inactivity'] = [
                 'risk' => $days <= 1 ? 0.0 : min(1.0, ($days - 1) / max(1, $cfg['inactive_red'] - 1)),
-                'data' => ['days' => $days, 'never' => $never],
+                'data' => ['days' => $days, 'never' => $never, 'recess' => $recessdays],
             ];
 
             // 2. Frecuencia y 3. tendencia.

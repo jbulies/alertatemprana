@@ -1,0 +1,49 @@
+{{!
+    @template local_alertatemprana/recess
+
+    Early warning: recesses (periods without classes), to suspend and resume the classes.
+
+    Context variables required for this template:
+    * notices, rows, hasrows, suspendurl
+
+    Example context (json):
+    {"notices": ["Classes suspended since 19 December (whole site)."], "hasrows": true, "suspendurl": "https://example.com/local/alertatemprana/recess.php?action=edit", "rows": [{"scope": "Whole site", "start": "19 December", "end": "No date yet", "open": true, "state": "In progress", "resumeurl": "https://example.com/local/alertatemprana/recess.php?r=1", "editurl": "https://example.com/local/alertatemprana/recess.php?r=1", "deleteurl": "https://example.com/local/alertatemprana/recess.php?r=1"}]}
+}}
+<div class="lat-wrap">
+    <header class="lat-head">
+        <div>
+            <h3 class="lat-title">{{#str}}recess_title, local_alertatemprana{{/str}}</h3>
+            <p class="lat-lead mb-0">{{#str}}recess_intro, local_alertatemprana{{/str}}</p>
+        </div>
+        <a class="btn btn-primary" href="{{suspendurl}}">{{#str}}recess_suspend, local_alertatemprana{{/str}}</a>
+    </header>
+    {{#notices}}<div class="alert alert-info">{{.}}</div>{{/notices}}
+    {{#hasrows}}
+    <table class="lat-table lat-cards">
+        <thead><tr>
+            <th>{{#str}}recess_categories, local_alertatemprana{{/str}}</th>
+            <th>{{#str}}recess_start, local_alertatemprana{{/str}}</th>
+            <th>{{#str}}recess_end, local_alertatemprana{{/str}}</th>
+            <th>{{#str}}recess_state, local_alertatemprana{{/str}}</th>
+            <th data-lat-label="">{{#str}}actions{{/str}}</th>
+        </tr></thead>
+        <tbody>
+            {{#rows}}
+            <tr>
+                <td>{{scope}}</td>
+                <td>{{start}}</td>
+                <td>{{end}}</td>
+                <td>{{state}}</td>
+                <td>
+                    {{#open}}<a class="btn btn-primary btn-sm" href="{{resumeurl}}">{{#str}}recess_resume, local_alertatemprana{{/str}}</a>{{/open}}
+                    <a class="btn btn-outline-secondary btn-sm" href="{{editurl}}">{{#str}}edit{{/str}}</a>
+                    <a class="btn btn-outline-secondary btn-sm" href="{{deleteurl}}">{{#str}}delete{{/str}}</a>
+                </td>
+            </tr>
+            {{/rows}}
+        </tbody>
+    </table>
+    {{> local_alertatemprana/table_cards}}
+    {{/hasrows}}
+    {{^hasrows}}<p class="lat-muted">{{#str}}recess_none, local_alertatemprana{{/str}}</p>{{/hasrows}}
+</div>

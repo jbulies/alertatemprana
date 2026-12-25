@@ -542,10 +542,12 @@ class usage {
            ORDER BY s.courseid, s.userid, s.snapdate",
             $cparams + ['f1' => $from, 'h1' => $high, 'f2' => $from - DAYSECS]
         );
+        // The terms are counted in days with classes.
+        $recesses = recess::course_periods($courseids);
         $key = '';
         $prev = null;
         $open = null;
-        $close = function (?array $case, bool $left) use (&$out, &$acts, $latest): void {
+        $close = function (?array $case, bool $left) use (&$out, &$acts, $latest, $recesses): void {
             if ($case === null) {
                 return;
             }
@@ -560,11 +562,12 @@ class usage {
                 }
             }
             if ($first !== null) {
-                $c['delays'][] = ($first - $start) / DAYSECS;
+                $c['delays'][] = recess::class_time($recesses[$cid], $start, $first) / DAYSECS;
             }
-            if ($start + guideviews::HIGHDAYS * DAYSECS <= $latest) {
+            if (recess::class_time($recesses[$cid], $start, $latest) >= guideviews::HIGHDAYS * DAYSECS) {
                 $c['due']++;
-                $c['ontime'] += $first !== null && $first < $start + guideviews::HIGHDAYS * DAYSECS ? 1 : 0;
+                $c['ontime'] += $first !== null
+                    && recess::class_time($recesses[$cid], $start, $first) < guideviews::HIGHDAYS * DAYSECS ? 1 : 0;
             }
             unset($c);
         };

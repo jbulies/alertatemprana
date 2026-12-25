@@ -391,9 +391,14 @@ class helper {
         switch ($key) {
             case 'inactivity':
                 if (!empty($d['never'])) {
-                    return $s((int) $d['days'] === 1 ? 'desc_inactivity_never_one' : 'desc_inactivity_never', $d['days']);
+                    $text = $s((int) $d['days'] === 1 ? 'desc_inactivity_never_one' : 'desc_inactivity_never', $d['days']);
+                } else if ($d['days'] <= 1 && !empty($d['recess'])) {
+                    return $s('desc_inactivity_recess');
+                } else {
+                    $text = $d['days'] <= 1 ? $s('desc_inactivity_recent') : $s('desc_inactivity', $d['days']);
                 }
-                return $d['days'] <= 1 ? $s('desc_inactivity_recent') : $s('desc_inactivity', $d['days']);
+                // The days without classes are not counted: it is said, so that the figure matches the calendar.
+                return $text . (!empty($d['recess']) ? ' ' . $s('desc_recess', $d['recess']) : '');
             case 'frequency':
                 return $s((int) $d['days'] === 1 ? 'desc_frequency_one' : 'desc_frequency', (object) $d);
             case 'trend':

@@ -165,7 +165,8 @@ class panorama {
             return '';
         }
         $chart = new \core\chart_line();
-        $labels = array_map(fn($p) => helper::chart_date($p['date']), $points);
+        $periods = recess::periods(0);
+        $labels = array_map(fn($p) => helper::chart_date($p['date']) . recess::mark($periods, (int) $p['date']), $points);
         foreach (['high' => calculator::LEVEL_HIGH, 'medium' => calculator::LEVEL_MEDIUM] as $key => $level) {
             $s = new \core\chart_series(helper::level_name($level), array_column($points, $key));
             $s->set_color(self::COLORS[$key === 'high' ? 0 : 1]);

@@ -38,6 +38,13 @@ $ADMIN->add('reports', new admin_externalpage(
     new moodle_url('/local/alertatemprana/guides.php'),
     'local/alertatemprana:manageguides'
 ));
+// Recesses: suspend and resume the classes.
+$ADMIN->add('reports', new admin_externalpage(
+    'local_alertatemprana_recess',
+    get_string('recess_title', 'local_alertatemprana'),
+    new moodle_url('/local/alertatemprana/recess.php'),
+    'local/alertatemprana:managerecess'
+));
 // Plugin usage per person (with usage tracking enabled).
 $ADMIN->add('reports', new admin_externalpage(
     'local_alertatemprana_usage',

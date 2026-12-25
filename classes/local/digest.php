@@ -97,6 +97,10 @@ class digest {
             $previous = force_current_language($lang);
             $sections = [];
             foreach ($list as $a) {
+                // Without classes there is nothing to attend this week.
+                if (recess::since(recess::periods((int) $a->categoryid), $now)) {
+                    continue;
+                }
                 $section = self::section($a, $now);
                 if ($section !== null) {
                     $sections[] = $section;

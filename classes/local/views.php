@@ -105,6 +105,14 @@ class views {
      * @return array
      */
     public static function banner(array $tl, array $cfg): array {
+        $running = in_array($tl['phase'], ['initial', 'running'], true);
+        if ($running && !empty($tl['recess']) && empty($tl['noevals'])) {
+            return ['has' => true, 'class' => 'alert-info', 'text' => get_string(
+                'banner_recess',
+                'local_alertatemprana',
+                userdate($tl['recess'], get_string('strftimedaydate', 'langconfig'))
+            )];
+        }
         if (!$tl['use']) {
             return ['has' => false];
         }
@@ -124,7 +132,7 @@ class views {
                     'banner_initial',
                     'local_alertatemprana',
                     (object) [
-                    'week' => $tl['week'],
+                    'week' => $tl['classweek'] ?? $tl['week'],
                     'grace' => (int) ($tl['grace'] ?? $cfg['grace_weeks']),
                     ]
                 )];
@@ -291,9 +299,10 @@ class views {
         $series = snapshots::series((int) $course->id, array_keys($users));
         if (count($series) >= 2) {
             $labels = [];
+            $periods = recess::periods((int) $course->category);
             $by = [3 => [], 2 => [], 1 => []];
             foreach ($series as $date => $counts) {
-                $labels[] = helper::chart_date($date);
+                $labels[] = helper::chart_date($date) . recess::mark($periods, (int) $date);
                 foreach ([3, 2, 1] as $level) {
                     $by[$level][] = $counts[$level] ?? 0;
                 }
@@ -682,6 +691,7 @@ class views {
         $marks = [];
         $marksn = [];
         $prevasof = 0;
+        $periods = recess::periods((int) $course->category);
         for ($k = 9; $k >= 0; $k--) {
             if ($k === 0) {
                 $asof = $now;
@@ -694,7 +704,7 @@ class views {
             $tlk = calculator::timeline($course, $cfg, $asof);
             $labels[] = ($tlk['use'] && $tlk['week'] >= 1 ? get_string('tl_wk_short', 'local_alertatemprana', $tlk['week']) .
                 ' · ' : '')
-                . helper::chart_date($tlk['asof']);
+                . helper::chart_date($tlk['asof']) . recess::mark($periods, (int) $tlk['asof']);
             $points[] = $score;
             // Interventions between the previous point and this one: they are marked on the score line.
             $n = count(array_filter($interventions, fn($time) => $time > $prevasof && $time <= $asof));
@@ -2292,6 +2302,7 @@ class views {
                 array_values($page0->params())
             ),
             'filter' => $filter,
+            'recesses' => recess::notices(),
             'panorama' => $panorama,
             'highdays' => guideviews::HIGHDAYS,
             'pdfurl' => (new \moodle_url('/local/alertatemprana/global.php', ['export' => 'pdf']))->out(false),

@@ -254,6 +254,8 @@ class guideviews {
             $starts[(int) $row->courseid][(int) $row->userid] = (int) $row->lastlow > 0
                 ? (int) $row->lastlow + DAYSECS : (int) $row->firstsnap;
         }
+        // The days without classes do not count: the teacher could not attend the student.
+        $recesses = recess::course_periods(array_keys($candidates));
         foreach ($candidates as $cid => $list) {
             foreach ($list as $uid => $c) {
                 if (!$c['snapshots']) {
@@ -264,7 +266,7 @@ class guideviews {
                 }
                 // No snapshots of the student yet: the high risk has just started.
                 $start = $starts[$cid][$uid] ?? $today;
-                $days = (int) floor(($today - $start) / DAYSECS);
+                $days = (int) floor(recess::class_time($recesses[$cid], $start, $today) / DAYSECS);
                 if ($days >= self::HIGHDAYS && $c['fup'] < $start) {
                     $text = get_string(
                         'guide_unattended_item',

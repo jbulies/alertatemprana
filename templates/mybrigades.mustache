@@ -26,6 +26,8 @@
         {{/report}}
     </header>
 
+    {{#recess}}<div class="alert alert-info">{{recess}}</div>{{/recess}}
+
     {{! Each figure is a link to the list: with JavaScript, it also filters it by that situation. }}
     <div class="lat-kpis">
         {{#kpis}}<a class="lat-kpi lat-kpi-filter {{class}}" href="#lat-gstudents" data-lat-kpi="{{flag}}" title="{{#str}}guide_kpi_filter, local_alertatemprana{{/str}}"><div class="lat-kpi-value">{{value}}</div><div class="lat-kpi-label">{{label}}</div></a>{{/kpis}}

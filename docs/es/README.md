@@ -8,7 +8,7 @@
 <p align="center">
   <img alt="Moodle 5.0+" src="https://img.shields.io/badge/Moodle-5.0%2B-f98012?logo=moodle&logoColor=white">
   <img alt="PHP 8.3" src="https://img.shields.io/badge/PHP-8.3-777bb4?logo=php&logoColor=white">
-  <img alt="Versión 0.33.2" src="https://img.shields.io/badge/versión-0.33.2%20beta-0e7c7b">
+  <img alt="Versión 0.34.0" src="https://img.shields.io/badge/versión-0.34.0%20beta-0e7c7b">
   <a href="https://github.com/jbulies/alertatemprana/actions/workflows/ci.yml"><img alt="Pruebas" src="https://github.com/jbulies/alertatemprana/actions/workflows/ci.yml/badge.svg"></a>
   <img alt="Licencia GPL v3" src="https://img.shields.io/badge/licencia-GPL%20v3-6b7c8a">
   <a href="https://doi.org/10.5281/zenodo.25128498"><img alt="DOI" src="https://zenodo.org/badge/DOI/10.5281/zenodo.25128498.svg"></a>
@@ -176,6 +176,7 @@ Cada grupo (cohorte de la categoría del año) puede tener un **profesor tutor**
 - **Aviso diario (opcional):** si la administración lo activa, el tutor recibe cada noche los estudiantes de su grupo que pasan a riesgo alto.
 - **Alertas descartadas:** si el profesor descarta la alerta de un estudiante (baja médica, rotación…), esa asignatura no cuenta como riesgo para el tutor.
 - **Resumen semanal:** cada lunes, un mensaje con los estudiantes en riesgo alto y su evolución desde el resumen anterior (quiénes son nuevos, cuántos salieron), quiénes están sin seguimiento, las medidas vencidas y los avisos recibidos; al coordinador de año, el desglose por grupo. Solo nombres y cifras, nunca notas ni textos de seguimiento (los nombres se pueden quitar en los ajustes). Si no hay nada que contar, llega una sola línea «sin novedades»; si aún no hay evaluaciones calificadas, no se envía. Se desactiva en el sitio o en las preferencias de cada usuario.
+- **Recesos:** cuando las clases paran durante el curso, el gestor las suspende en todo el sitio o en algunas categorías (*Todos los cursos → Recesos*). Los días sin clases no cuentan como inactividad ni como días sin seguimiento, y no se envían avisos ni resúmenes semanales; las notas siguen contando.
 - **Uso del plugin:** con la medición del uso activada (desactivada por defecto), la página *Uso de Alerta temprana* muestra al gestor quién usa el plugin (días, visitas, lo que más usa y lo que registra), por persona y por asignatura, y su efecto: casos nuevos de riesgo alto atendidos en 7 días, días hasta la primera acción y casos sin seguimiento. Al desactivarla se borra lo medido.
 - **Período:** al terminar, el tutor conserva la consulta unos días (ajuste, 15 por defecto).
 - **Ayuda por papel:** el profesor tiene la ayuda en cada curso; el tutor y el coordinador de año, y la administración, tienen la suya (botón *Ayuda* en *Mi grupo*, *Mi año* y *Todos los cursos*). Cada uno ve solo la de sus papeles.
@@ -253,7 +254,7 @@ En un curso desactivado no se calcula ni se guarda nada y la tarea nocturna lo o
 
 <br>
 
-- **Permisos:** `view`, `followup`, `configure` y `receivealerts` para profesor, profesor sin edición y gestor; el rol estudiante los tiene **prohibidos**. `viewglobal` (sitio) para la vista institucional y `manageguides` (sitio) para nombrar coordinadores de año y profesores tutores. Con grupos separados, cada profesor ve solo a sus estudiantes.
+- **Permisos:** `view`, `followup`, `configure` y `receivealerts` para profesor, profesor sin edición y gestor; el rol estudiante los tiene **prohibidos**. `viewglobal` (sitio) para la vista institucional, `manageguides` (sitio) para nombrar coordinadores de año y profesores tutores y `managerecess` (sitio) para suspender y reanudar las clases. Con grupos separados, cada profesor ve solo a sus estudiantes.
 - **Trazabilidad:** quedan en el registro de Moodle las consultas de fichas, expedientes, vistas globales y grupos, las descargas de expedientes y cada nombramiento de tutores.
 - **Privacidad:** implementa la API de privacidad de Moodle (exportar y borrar datos). Si se borra un curso o un usuario, se borran sus datos. Al desinstalar se elimina todo lo propio del plugin (incluidas las notas de seguimiento: exporta antes lo que quieras conservar).
 - **Calidad:** el código cumple las normas oficiales de Moodle y tiene pruebas automáticas (PHPUnit) del cálculo, la caché, la activación, los grupos, los profesores tutores, el historial del caso, los expedientes y la privacidad; GitHub las ejecuta en cada cambio.

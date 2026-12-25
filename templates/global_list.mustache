@@ -22,6 +22,8 @@
         </div>
     </header>
 
+    {{#recesses}}<div class="alert alert-info">{{.}}</div>{{/recesses}}
+
     {{#panorama}}
     <details class="lat-panel lat-panorama"{{#open}} open{{/open}}>
         <summary><h4 class="d-inline">{{#str}}site_pan_title, local_alertatemprana{{/str}}</h4></summary>
