@@ -8,7 +8,7 @@
 <p align="center">
   <img alt="Moodle 5.0+" src="https://img.shields.io/badge/Moodle-5.0%2B-f98012?logo=moodle&logoColor=white">
   <img alt="PHP 8.3" src="https://img.shields.io/badge/PHP-8.3-777bb4?logo=php&logoColor=white">
-  <img alt="Version 0.34.1" src="https://img.shields.io/badge/version-0.34.1%20beta-0e7c7b">
+  <img alt="Version 0.35.0" src="https://img.shields.io/badge/version-0.35.0%20beta-0e7c7b">
   <a href="https://github.com/jbulies/alertatemprana/actions/workflows/ci.yml"><img alt="Tests" src="https://github.com/jbulies/alertatemprana/actions/workflows/ci.yml/badge.svg"></a>
   <img alt="License GPL v3" src="https://img.shields.io/badge/license-GPL%20v3-6b7c8a">
   <a href="https://doi.org/10.5281/zenodo.25128498"><img alt="DOI" src="https://zenodo.org/badge/DOI/10.5281/zenodo.25128498.svg"></a>
@@ -227,7 +227,7 @@ The plugin calculates the risk with the data of that date and compares it with w
 
 In a disabled course nothing is calculated or stored and the nightly task skips it. What was already stored is not deleted.
 
-**New cycle:** when the course is reset with the Moodle tool (removing enrolments or grades), or if the start date moves by 30 days or more, the plugin deletes its own data of the previous cycle and starts from scratch (after storing it in the history).
+**New cycle:** when the course is reset with the Moodle tool (removing enrolments or grades), or if the start date moves by 30 days or more once the previous cycle is over, the plugin deletes its own data of that cycle and starts from scratch (after storing its closing in the history). If the cycle was still running, nothing is deleted: the course asks whether it is a new cycle or a correction.
 
 </details>
 
@@ -251,6 +251,8 @@ In a disabled course nothing is calculated or stored and the nightly task skips 
 
 - Last access and activity come from the Moodle standard log; if old logs are cleaned, there is no frequency or trend for those dates.
 - Group assignments and assignments without a due date do not count; individual extensions do, user or group date overrides do not.
+- Activities restricted by group, grouping, profile or grade do not count for the students who cannot open them; restrictions by date or by completion of another activity do not exempt.
+- Hidden courses do not appear in the management, year and group views. When a course is shown again, the days it was hidden count as inactivity.
 - Calculated items (categories, course total) are not used as assessments; for quizzes the best attempt is taken.
 - Moodle shows at most 5 tabs in the course bar; this one takes the fifth and the last standard one moves to "More" (configurable in the site settings).
 

@@ -388,8 +388,9 @@ class usage {
             [$in, $params] = $DB->get_in_or_equal($chunk, SQL_PARAMS_NAMED, 'c');
             $records = $DB->get_records_select(
                 'course',
-                "id $in AND id <> :site AND startdate <= :now AND (enddate = 0 OR enddate <= startdate OR enddate >= :from)",
-                $params + ['site' => SITEID, 'now' => $now, 'from' => $from],
+                "id $in AND id <> :site AND startdate <= :now AND (enddate = 0 OR enddate <= startdate OR enddate >= :from)
+                    AND (visible = 1 OR (enddate > startdate AND enddate < :now2))",
+                $params + ['site' => SITEID, 'now' => $now, 'now2' => $now, 'from' => $from],
                 'shortname',
                 'id, shortname, fullname, category, startdate, enddate'
             );

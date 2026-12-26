@@ -828,6 +828,27 @@ class calculator {
         }
         $meta['hasforum'] = $forumtotal > 0;
 
+        // Activities that are not meant for some students (access restrictions), by instance or grade item.
+        $restrictions = new restrictions($modinfo, $students);
+        $blocked = ['q' => [], 'g' => [], 'a' => []];
+        $assignitem = [];
+        foreach ($meta['quizzes'] as $qid => $qi) {
+            $done = array_filter($quizbest, fn($r) => isset($r[$qid]));
+            $blocked['q'][$qid] = $restrictions->blocked($modinfo->get_cm($qi['cmid']), $done);
+        }
+        foreach ($meta['items'] as $iid => $item) {
+            if ($item['cmid']) {
+                $done = array_filter($gradepct, fn($r) => isset($r[$iid]));
+                $blocked['g'][$iid] = $restrictions->blocked($modinfo->get_cm($item['cmid']), $done);
+                if ($item['tracked']) {
+                    $assignitem[$item['cmid']] = $iid;
+                }
+            }
+        }
+        foreach ($meta['assigns'] as $aid => $ai) {
+            $blocked['a'][$aid] = $restrictions->blocked($modinfo->get_cm($ai['cmid']), $submissions[$aid] ?? []);
+        }
+
         // Calculation per student.
         $weights = config::weights($cfg);
         $users = [];
@@ -890,7 +911,7 @@ class calculator {
             foreach ($meta['quizzes'] as $qid => $qi) {
                 $w = $qi['weight'];
                 $counts = $qi['due'] && !($esince !== null && $qi['timeclose'] < $esince)
-                    && (isset($bests[$qid]) || !isset($quizwait[$uid][$qid]));
+                    && (isset($bests[$qid]) || !(isset($quizwait[$uid][$qid]) || isset($blocked['q'][$qid][$uid])));
                 if (isset($bests[$qid])) {
                     $pcts[] = $bests[$qid];
                     // Each quiz with its own pass mark (like the other assessments).
@@ -902,6 +923,8 @@ class calculator {
                     $states['q' . $qid] = ['pct' => $bests[$qid], 'grade' => null, 'state' => $isfail ? 'failed' : 'passed'];
                 } else if ($counts) {
                     $states['q' . $qid] = ['pct' => null, 'grade' => null, 'state' => 'missing'];
+                } else if (isset($blocked['q'][$qid][$uid]) && !isset($quizwait[$uid][$qid])) {
+                    $states['q' . $qid] = ['pct' => null, 'grade' => null, 'state' => 'notapplicable'];
                 } else {
                     $states['q' . $qid] = ['pct' => null, 'grade' => null, 'state' => 'pending'];
                 }
@@ -931,9 +954,11 @@ class calculator {
                 }
                 $applied = isset($ubrig[$uid]) && isset($item['appliedby'][$ubrig[$uid]])
                     ? $item['appliedby'][$ubrig[$uid]] : ($item['appliedcourse'] ?? $item['applied']);
-                $counts = $applied && !$item['tracked'] && empty($exempt[$uid][$iid])
+                $foreign = isset($blocked['g'][$iid][$uid]);
+                $counts = $applied && !$item['tracked'] && !$foreign && empty($exempt[$uid][$iid])
                     && !($esince !== null && $item['first'] !== null && $item['first'] < $esince);
-                $states['g' . $iid] = ['pct' => null, 'grade' => null, 'state' => $counts ? 'missing' : 'pending'];
+                $states['g' . $iid] = ['pct' => null, 'grade' => null, 'state' => $counts ? 'missing'
+                    : ($foreign ? 'notapplicable' : 'pending')];
                 if ($counts) {
                     $due++;
                     $missed++;
@@ -973,12 +998,21 @@ class calculator {
             foreach ($meta['assigns'] as $aid => $ai) {
                 $duedate = max($ai['duedate'], $extensions[$aid][$uid] ?? 0);
                 $subtime = $submissions[$aid][$uid] ?? null;
+                // Graded without an online submission (handed in on paper, for example). A 0 is how many teachers mark
+                // that nothing was handed in.
+                $graded = $subtime === null && ($gradepct[$uid][$assignitem[$ai['cmid']] ?? 0] ?? 0) > 0;
+                if ($subtime === null && !$graded && isset($blocked['a'][$aid][$uid])) {
+                    $astate[$aid] = 'notapplicable';
+                    continue;
+                }
                 if ($duedate > $asof || ($esince !== null && $duedate < $esince)) {
-                    $astate[$aid] = $subtime !== null ? 'submitted' : 'notdue';
+                    $astate[$aid] = $subtime !== null ? 'submitted' : ($graded ? 'graded' : 'notdue');
                     continue;
                 }
                 $assigndue++;
-                if ($subtime === null) {
+                if ($graded) {
+                    $astate[$aid] = 'graded';
+                } else if ($subtime === null) {
                     $missing++;
                     $astate[$aid] = 'missing';
                 } else if ($subtime > $duedate + 60) {

@@ -908,7 +908,8 @@ class xlsx_exports {
                 $lastletter = Coordinate::stringFromColumnIndex(count($header));
                 // Summary per assignment with formulas.
                 $sr = $res[2] + 2;
-                $labels = ['submitted', 'late', 'missing', 'notdue'];
+                $labels = ['submitted', 'graded', 'late', 'missing', 'notdue', 'notapplicable'];
+                $send = $sr + count($labels) - 1;
                 foreach ($labels as $i => $st) {
                     $x->put($ws, 1, $sr + $i, self::s('assignstate_' . $st));
                     foreach (array_keys(array_values($meta['assigns'])) as $j) {
@@ -917,9 +918,9 @@ class xlsx_exports {
                             self::s('assignstate_' . $st) . '")');
                     }
                 }
-                $ws->getStyle('A' . $sr . ':' . $lastletter . ($sr + 3))->getFont()->setBold(true);
+                $ws->getStyle('A' . $sr . ':' . $lastletter . $send)->getFont()->setBold(true);
                 $ws->getStyle('A' . $sr . ':' . $lastletter .
-                    ($sr + 3))->getFill()->setFillType(Fill::FILL_SOLID)->getStartColor()->setRGB('E9F3F4');
+                    $send)->getFill()->setFillType(Fill::FILL_SOLID)->getStartColor()->setRGB('E9F3F4');
             }
             $x->widths($ws, count($header), 24);
         }

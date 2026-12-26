@@ -74,7 +74,7 @@ class guideviews {
             $bycourse[(int) $row->courseid][] = (int) $row->userid;
         }
         unset($bycourse[SITEID]);
-        // All the courses at once; first those not running are discarded (without reading their settings).
+        // All the courses at once; first those hidden or not running are discarded (without reading their settings).
         $courses = $bycourse ? $DB->get_records_list('course', 'id', array_keys($bycourse)) : [];
         $candidates = [];
         foreach ($bycourse as $cid => $cuids) {
@@ -83,7 +83,7 @@ class guideviews {
                 continue;
             }
             $ended = (int) $course->enddate > (int) $course->startdate && (int) $course->enddate < $now;
-            if ((int) $course->startdate > $now || $ended || !config::is_enabled($cid)) {
+            if ((int) $course->startdate > $now || $ended || !$course->visible || !config::is_enabled($cid)) {
                 continue;
             }
             $data = calculator::get_course_result($course);

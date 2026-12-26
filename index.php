@@ -126,6 +126,11 @@ if ($action !== '') {
             cycle::purge($id);
             redirect($return, get_string('newcycle_done', 'local_alertatemprana'), null, notification::NOTIFY_SUCCESS);
             break;
+        case 'keepcycle':
+            require_capability('local/alertatemprana:configure', $context);
+            cycle::remember($id);
+            redirect($return, get_string('newcycle_kept', 'local_alertatemprana'), null, notification::NOTIFY_SUCCESS);
+            break;
         case 'reset':
             require_capability('local/alertatemprana:configure', $context);
             config::reset($id);
@@ -229,11 +234,20 @@ if (!$cfg['enabled'] && !in_array($view, ['settings', 'help', 'diagnostics'], tr
 
 if ($cfg['enabled'] && has_capability('local/alertatemprana:configure', $context)) {
     $cyclestate = cycle::check($id);
-    if ($cyclestate['newcycle'] && !$cfg['autoreset']) {
-        echo $OUTPUT->notification(get_string('newcycle_pending', 'local_alertatemprana', (object) [
+    if ($cyclestate['newcycle']) {
+        $cyclebuttons = '';
+        foreach (['newcycle' => 'newcycle_yes', 'keepcycle' => 'newcycle_keep'] as $cycleaction => $label) {
+            $cyclebuttons .= html_writer::div($OUTPUT->single_button(
+                new moodle_url($PAGE->url, ['action' => $cycleaction]),
+                get_string($label, 'local_alertatemprana'),
+                'post'
+            ));
+        }
+        // Not with notification(): it cleans the message and would remove the buttons.
+        echo html_writer::div(get_string('newcycle_pending', 'local_alertatemprana', (object) [
             'old' => userdate($cyclestate['old'], get_string('strftimedatefullshort', 'langconfig')),
             'new' => userdate($cyclestate['new'], get_string('strftimedatefullshort', 'langconfig')),
-        ]), notification::NOTIFY_WARNING);
+        ]) . html_writer::div($cyclebuttons, 'd-flex flex-wrap gap-2 mt-2'), 'alert alert-warning', ['role' => 'alert']);
     }
 }
 

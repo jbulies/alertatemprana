@@ -752,7 +752,8 @@ class views {
 
         // Assessments: quizzes and the whole gradebook (manual, face-to-face, assignments, others).
         $evaluations = [];
-        $stateclass = ['passed' => 'lat-lv1', 'failed' => 'lat-lv3', 'missing' => 'lat-lv2', 'pending' => 'lat-lv0'];
+        $stateclass = ['passed' => 'lat-lv1', 'failed' => 'lat-lv3', 'missing' => 'lat-lv2', 'pending' => 'lat-lv0',
+            'notapplicable' => 'lat-lv0'];
         foreach ($meta['quizzes'] as $qid => $qi) {
             $st = $r['items']['q' . $qid] ?? ['pct' => null, 'grade' => null, 'state' => 'pending'];
             $evaluations[] = [
@@ -795,7 +796,8 @@ class views {
                 'state' => get_string('assignstate_' . $state, 'local_alertatemprana'),
                 'stateclass' =>
                     $state === 'missing' ? 'lat-lv3'
-                        : ($state === 'late' ? 'lat-lv2' : ($state === 'submitted' ? 'lat-lv1' : 'lat-lv0')),
+                        : ($state === 'late' ? 'lat-lv2'
+                            : (in_array($state, ['submitted', 'graded'], true) ? 'lat-lv1' : 'lat-lv0')),
             ];
         }
 
@@ -1873,7 +1875,8 @@ class views {
                          WHERE snapdate >= :since
                       GROUP BY courseid) l ON l.courseid = s.courseid AND l.d = s.snapdate
                   JOIN {course} c ON c.id = s.courseid
-                 WHERE c.enddate = 0 OR c.enddate <= c.startdate OR c.enddate > :now";
+                 WHERE c.visible = 1 AND (c.enddate = 0 OR c.enddate <= c.startdate OR c.enddate > :now)";
+        // Hidden courses do not count (students cannot enter them).
         // Ended courses do not count (their risk is no longer actionable), nor one where Early warning was disabled
         // even if it has recent snapshots, nor one without assessments in Moodle (its last snapshot is older and
         // would give a risk that is no longer calculated).
@@ -2112,10 +2115,12 @@ class views {
         $out = [];
         if ($ids) {
             $years = guides::cohort_categories();
-            $courses = $DB->get_records_list('course', 'id', $ids, 'shortname', 'id, shortname, fullname, category, enddate');
+            $fields = 'id, shortname, fullname, category, enddate, visible';
+            $courses = $DB->get_records_list('course', 'id', $ids, 'shortname', $fields);
             foreach ($courses as $c) {
-                // Those already ended or with the plugin disabled leave the list.
-                if (((int) $c->enddate > 0 && (int) $c->enddate < time()) || !config::get((int) $c->id)['enabled']) {
+                // Those hidden, already ended or with the plugin disabled leave the list.
+                $ended = (int) $c->enddate > 0 && (int) $c->enddate < time();
+                if (!$c->visible || $ended || !config::get((int) $c->id)['enabled']) {
                     continue;
                 }
                 $context = \context_course::instance((int) $c->id);
@@ -2398,15 +2403,22 @@ class views {
                 continue;
             }
             $past = $timeline === COURSE_TIMELINE_PAST;
+            // A hidden running course does not count: the student cannot enter it.
+            if (!$past && !$course->visible) {
+                continue;
+            }
+            // An alert dismissed by the teacher counts as low risk, as in My year.
+            $dis = isset($mine['dis'][$cid]) ? (dismissals::active($cid)[$userid] ?? null) : null;
+            $level = $dis ? min((int) $r['level'], calculator::LEVEL_LOW) : (int) $r['level'];
             $allids[] = $cid;
             if (!$past) {
                 $courseids[] = $cid;
-                $levels[$r['level']]++;
+                $levels[$level]++;
                 if ($r['score'] !== null) {
                     $sum += $r['score'];
                     $scored++;
                 }
-                foreach (config::COMPONENTS as $key) {
+                foreach ($dis ? [] : config::COMPONENTS as $key) {
                     if (($r['components'][$key]['risk'] ?? null) !== null && $r['components'][$key]['risk'] >= 0.5) {
                         $factorcount[$key]++;
                     }
@@ -2419,7 +2431,7 @@ class views {
             // without being the reason of a rule (grey label with the name of the indicator).
             $reasons = helper::reason_items($r);
             $extra = helper::extra_factor_items($r, 2);
-            $row = dismissals::badge(isset($mine['dis'][$cid]) ? (dismissals::active($cid)[$userid] ?? null) : null) + [
+            $row = dismissals::badge($dis) + [
                 'enddate' => (int) $course->enddate > 0 ? userdate((int) $course->enddate, get_string(
                     'strftimedatefullshort',
                     'langconfig'
@@ -2433,10 +2445,10 @@ class views {
                 'ended' => $tl['phase'] === 'ended',
                 'score' => $r['score'] !== null ? round($r['score']) : '-',
                 'sortscore' => $r['score'] ?? -1,
-                'level' => $r['level'],
-                'levelclass' => helper::level_class($r['level']),
-                'levelname' => helper::level_name($r['level']),
-                'levelnote' => helper::level_note($r),
+                'level' => $level,
+                'levelclass' => helper::level_class($level),
+                'levelname' => helper::level_name($level),
+                'levelnote' => $dis ? '' : helper::level_note($r),
                 'reasons' => $reasons,
                 'factors' => $extra,
                 'last' => self::last_access_text($r),

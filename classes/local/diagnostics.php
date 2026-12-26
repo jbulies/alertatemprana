@@ -570,7 +570,7 @@ class diagnostics {
     private static function check_grademin(\stdClass $course, array $cfg, array $ctx): array {
         $items = [];
         foreach ($ctx['items'] as $item) {
-            if ((int) $item->gradetype !== 2 && abs((float) $item->grademin) > 1e-6 && (float) $item->gradepass <= 0) {
+            if ((int) $item->gradetype !== 2 && abs((float) $item->grademin) > 1e-6) {
                 $items[] = $item->label;
             }
         }

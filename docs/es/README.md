@@ -8,7 +8,7 @@
 <p align="center">
   <img alt="Moodle 5.0+" src="https://img.shields.io/badge/Moodle-5.0%2B-f98012?logo=moodle&logoColor=white">
   <img alt="PHP 8.3" src="https://img.shields.io/badge/PHP-8.3-777bb4?logo=php&logoColor=white">
-  <img alt="Versión 0.34.1" src="https://img.shields.io/badge/versión-0.34.1%20beta-0e7c7b">
+  <img alt="Versión 0.35.0" src="https://img.shields.io/badge/versión-0.35.0%20beta-0e7c7b">
   <a href="https://github.com/jbulies/alertatemprana/actions/workflows/ci.yml"><img alt="Pruebas" src="https://github.com/jbulies/alertatemprana/actions/workflows/ci.yml/badge.svg"></a>
   <img alt="Licencia GPL v3" src="https://img.shields.io/badge/licencia-GPL%20v3-6b7c8a">
   <a href="https://doi.org/10.5281/zenodo.25128498"><img alt="DOI" src="https://zenodo.org/badge/DOI/10.5281/zenodo.25128498.svg"></a>
@@ -245,7 +245,7 @@ El plugin calcula el riesgo con los datos de esa fecha y lo compara con quién s
 
 En un curso desactivado no se calcula ni se guarda nada y la tarea nocturna lo omite. Lo ya guardado no se borra.
 
-**Nuevo ciclo:** al reiniciar el curso con la herramienta de Moodle (quitando matrículas o notas), o si la fecha de inicio se corre 30 días o más, el plugin borra lo suyo del ciclo anterior y empieza de cero. Se puede pasar a manual en *Configuración*.
+**Nuevo ciclo:** al reiniciar el curso con la herramienta de Moodle (quitando matrículas o notas), o si la fecha de inicio se corre 30 días o más cuando el ciclo anterior ya terminó, el plugin borra lo suyo de ese ciclo y empieza de cero (su cierre queda en el historial). Si el ciclo seguía en marcha, no se borra nada: el curso pregunta si es un ciclo nuevo o una corrección. Se puede pasar a manual en *Configuración*.
 
 </details>
 

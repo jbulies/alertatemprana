@@ -45,6 +45,7 @@ class cycle {
         qexam::purge_scores($courseid);
         config::purge_results($courseid);
         expedientes::reset_seq($courseid);
+        unset_config('silentphase_' . $courseid, 'local_alertatemprana');
         self::remember($courseid);
     }
 
@@ -84,7 +85,49 @@ class cycle {
         global $DB;
         $start = (int) $DB->get_field('course', 'startdate', ['id' => $courseid]);
         set_config('cyclestart_' . $courseid, $start, 'local_alertatemprana');
+        self::remember_end($courseid);
         return $start;
+    }
+
+    /**
+     * Records the end date of the current cycle: once the start has moved, it says whether the previous cycle was over.
+     *
+     * @param int $courseid
+     */
+    public static function remember_end(int $courseid): void {
+        global $DB;
+        // Read from the database: get_course() may return the course as it was before saving it.
+        $course = $DB->get_record('course', ['id' => $courseid], 'id, startdate, enddate');
+        if ($course && (int) $course->startdate === (int) get_config('local_alertatemprana', 'cyclestart_' . $courseid)) {
+            set_config('cycleend_' . $courseid, (int) $course->enddate, 'local_alertatemprana');
+        }
+    }
+
+    /**
+     * Whether the recorded cycle was already over (without an end date it is not known: no).
+     *
+     * @param int $courseid
+     * @return bool
+     */
+    private static function was_over(int $courseid): bool {
+        $end = (int) get_config('local_alertatemprana', 'cycleend_' . $courseid);
+        return $end > self::recorded($courseid) && $end < time();
+    }
+
+    /**
+     * Whether something is stored for the course.
+     *
+     * @param int $courseid
+     * @return bool
+     */
+    private static function has_data(int $courseid): bool {
+        global $DB;
+        foreach (['snap', 'fup', 'exp', 'med', 'dis'] as $table) {
+            if ($DB->record_exists('local_alertatemprana_' . $table, ['courseid' => $courseid])) {
+                return true;
+            }
+        }
+        return false;
     }
 
     /**
@@ -104,7 +147,9 @@ class cycle {
      * @param int $courseid
      */
     public static function forget(int $courseid): void {
-        unset_config('cyclestart_' . $courseid, 'local_alertatemprana');
+        foreach (['cyclestart_', 'cycleend_', 'silentphase_'] as $name) {
+            unset_config($name . $courseid, 'local_alertatemprana');
+        }
     }
 
     /**
@@ -127,8 +172,9 @@ class cycle {
     }
 
     /**
-     * The course was updated: if the start date moved a month or more, it is a new cycle and everything starts from scratch.
-     * Small changes are considered corrections and only update the reference date.
+     * The course was updated. If the start date moved a month or more and the previous cycle was already over, it is a new
+     * cycle and everything starts from scratch; if it was still running, it may be a correction: nothing is deleted and
+     * the course asks. Small changes are corrections and only update the reference date.
      *
      * @param int $courseid
      * @return bool Whether data were deleted.
@@ -136,9 +182,13 @@ class cycle {
     public static function on_course_updated(int $courseid): bool {
         $state = self::check($courseid);
         if (!$state['changed']) {
+            self::remember_end($courseid);
             return false;
         }
-        if ($state['newcycle'] && config::get($courseid)['autoreset']) {
+        if (
+            $state['newcycle'] && config::get($courseid)['autoreset']
+            && (self::was_over($courseid) || !self::has_data($courseid))
+        ) {
             self::purge($courseid);
             return true;
         }

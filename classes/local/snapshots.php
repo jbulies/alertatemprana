@@ -35,6 +35,11 @@ class snapshots {
         global $DB;
         $cfg = config::get($course->id);
         cycle::recorded((int) $course->id);
+        cycle::remember_end((int) $course->id);
+        // Hidden course: the students cannot enter it, so there is no risk to store nor to notify about.
+        if (empty($course->visible)) {
+            return 0;
+        }
         $hash = calculator::cache_hash($course, $cfg);
         $result = calculator::compute($course, $cfg);
         $timeline = $result['meta']['timeline'];
@@ -58,7 +63,20 @@ class snapshots {
         // In a recess nobody is notified; on the first night with classes, the comparison is made with the last snapshot
         // before it, so that whoever reached high risk meanwhile (a grade, for example) is notified then.
         $periods = recess::periods((int) $course->category);
-        $previous = self::previous_levels((int) $course->id, $day, $periods);
+        $previousdate = self::previous_date((int) $course->id, $day, $periods);
+        $previous = $previousdate ? self::levels_on((int) $course->id, $previousdate) : [];
+        // Nobody was notified during the preliminary weeks: on the first night after them, all the red cases are new.
+        $phasemark = 'silentphase_' . $course->id;
+        $aftersilence = $timeline['phase'] === 'running' && get_config('local_alertatemprana', $phasemark);
+        // Nor about whoever had the alert dismissed: if it has expired and they are still in red, it is a new case.
+        $expired = $alerts && $previousdate ? dismissals::expired_since(
+            (int) $course->id,
+            (int) $DB->get_field(
+                'local_alertatemprana_snap',
+                'MAX(timecreated)',
+                ['courseid' => $course->id, 'snapdate' => $previousdate]
+            )
+        ) : [];
         $existing = $DB->get_records(
             'local_alertatemprana_snap',
             ['courseid' => $course->id, 'snapdate' => $day],
@@ -96,7 +114,10 @@ class snapshots {
             } else {
                 $DB->insert_record('local_alertatemprana_snap', $row);
             }
-            if ($previous && $r['level'] == calculator::LEVEL_HIGH && ($previous[$uid] ?? null) !== calculator::LEVEL_HIGH) {
+            if (
+                $previous && $r['level'] == calculator::LEVEL_HIGH
+                && ($aftersilence || isset($expired[$uid]) || ($previous[$uid] ?? null) !== calculator::LEVEL_HIGH)
+            ) {
                 $newreds[$uid] = $r;
             }
         }
@@ -115,6 +136,13 @@ class snapshots {
                 self::notify_guides($course, $cfg, $newreds, $result['students']);
             }
         }
+        if ($alerts && !$timeline['recess']) {
+            if ($timeline['phase'] === 'initial') {
+                set_config($phasemark, 1, 'local_alertatemprana');
+            } else if (get_config('local_alertatemprana', $phasemark)) {
+                unset_config($phasemark, 'local_alertatemprana');
+            }
+        }
         return count($result['users']);
     }
 
@@ -127,16 +155,35 @@ class snapshots {
      * @return int[] userid => level
      */
     public static function previous_levels(int $courseid, int $before, array $periods = []): array {
+        $date = self::previous_date($courseid, $before, $periods);
+        return $date ? self::levels_on($courseid, $date) : [];
+    }
+
+    /**
+     * Date of the last snapshot before the given date, outside the recesses.
+     *
+     * @param int $courseid
+     * @param int $before
+     * @param array[] $periods Recesses of the course (recess::periods()).
+     * @return int 0 if there is none.
+     */
+    private static function previous_date(int $courseid, int $before, array $periods): int {
         global $DB;
-        $date = $DB->get_field_select('local_alertatemprana_snap', 'MAX(snapdate)', 'courseid = :c AND snapdate < :d', ['c' =>
+        $date = (int) $DB->get_field_select('local_alertatemprana_snap', 'MAX(snapdate)', 'courseid = :c AND snapdate < :d', ['c' =>
             $courseid, 'd' => $before]);
-        if (!$date) {
-            return [];
-        }
-        $recess = recess::since($periods, (int) $date);
-        if ($recess) {
-            return self::previous_levels($courseid, $recess, $periods);
-        }
+        $recess = $date ? recess::since($periods, $date) : 0;
+        return $recess ? self::previous_date($courseid, $recess, $periods) : $date;
+    }
+
+    /**
+     * Levels stored on a date.
+     *
+     * @param int $courseid
+     * @param int $date
+     * @return int[] userid => level
+     */
+    private static function levels_on(int $courseid, int $date): array {
+        global $DB;
         $levels = [];
         foreach (
             $DB->get_records(

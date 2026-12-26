@@ -120,9 +120,6 @@ class observer {
      * @param \core\event\course_updated $event
      */
     public static function course_updated(\core\event\course_updated $event): void {
-        if (isset($event->other['updatedfields']) && !array_key_exists('startdate', $event->other['updatedfields'])) {
-            return;
-        }
         cycle::on_course_updated((int) $event->courseid);
     }
 

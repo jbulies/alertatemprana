@@ -3,6 +3,21 @@
 To upgrade, copy the plugin folder over the previous one and visit *Site administration → Notifications*.
 In brackets, the internal version number that each upgrade step applies.
 
+## 0.35.0 (2026122601)
+
+- **Activities meant for others do not count.** An activity the student cannot open because of its restrictions by group,
+  grouping, profile or grade (a resit only for those who failed, for example) is neither *no result* nor *not submitted*:
+  it shows as *Not for this student*. Restrictions by date or by completion of another activity do not exempt.
+- **Assignments graded without an online submission** (handed in on paper) count as submitted. With a 0 they do not.
+- **Red cases of the preliminary weeks:** on the first night after them, teachers are notified once about everyone at
+  high risk. They are also notified when a dismissal expires and the student is still at high risk.
+- **Moving the start date 30 days or more no longer deletes a running cycle.** The course asks whether it is a new cycle
+  or a correction. If the previous cycle was already over, it starts from scratch as before.
+- **Hidden courses** leave the management, year and group views, the student's page in all their courses and the weekly
+  summaries, and they store no snapshots and send no notices. The teacher still sees their course.
+- The student's page in all their courses counts dismissed alerts as low risk, like My year.
+- The course diagnostics warn about every assessment whose minimum grade is not 0.
+
 ## 0.34.1 (2026122600)
 
 - **A quiz still to be graded is no longer a 0.** An attempt with questions waiting for the teacher (essays) counts

@@ -111,6 +111,23 @@ class dismissals {
     }
 
     /**
+     * Students whose dismissal expired by itself since a date.
+     *
+     * @param int $courseid
+     * @param int $since
+     * @return array userid => anything
+     */
+    public static function expired_since(int $courseid, int $since): array {
+        global $DB;
+        return array_flip($DB->get_fieldset_select(
+            'local_alertatemprana_dis',
+            'DISTINCT userid',
+            'courseid = :c AND active = 1 AND timeuntil >= :since AND timeuntil < :now AND timeuntil > 0',
+            ['c' => $courseid, 'since' => $since, 'now' => time()]
+        ));
+    }
+
+    /**
      * Active dismissals of several courses at once.
      *
      * @param int[] $courseids

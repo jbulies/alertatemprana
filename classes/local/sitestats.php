@@ -191,8 +191,9 @@ class sitestats {
             "SELECT DISTINCT s.courseid
                FROM {local_alertatemprana_snap} s
                JOIN {course} c ON c.id = s.courseid
-              WHERE s.snapdate = :day AND (c.enddate = 0 OR c.enddate <= c.startdate OR c.enddate > :day2)",
-            ['day' => $day, 'day2' => $day]
+              WHERE s.snapdate = :day AND (c.enddate = 0 OR c.enddate <= c.startdate OR c.enddate > :day2)
+                    AND (c.visible = 1 OR (c.enddate > c.startdate AND c.enddate < :now))",
+            ['day' => $day, 'day2' => $day, 'now' => time()]
         );
         return array_values(array_filter(array_map('intval', $ids), fn($id) => config::is_enabled($id)));
     }

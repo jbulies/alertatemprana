@@ -60,7 +60,7 @@ class snapshot_task extends \core\task\scheduled_task {
             }
             // Overdue follow-up reviews and measures (up to two weeks after the end of the course).
             $ended = (int) $course->enddate > (int) $course->startdate && time() > (int) $course->enddate + 14 * DAYSECS;
-            if (!$ended) {
+            if (!$ended && $course->visible) {
                 try {
                     $sent = reviews::notify_due($course, $cfg);
                     if ($sent) {
