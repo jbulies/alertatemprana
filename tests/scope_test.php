@@ -225,9 +225,14 @@ final class scope_test extends \advanced_testcase {
         global $DB;
         config::save((int) $this->course->id, $cfg + ['notify_teachers' => true]);
         $this->forget();
-        // What was stored until now belongs to the previous day.
-        $DB->execute('UPDATE {local_alertatemprana_snap} SET snapdate = snapdate - ?, timecreated = timecreated - ?', [DAYSECS,
-            DAYSECS]);
+        // What was stored until now belongs to the previous day. Oldest first: each day has to be free when the next one moves
+        // to it (PostgreSQL checks the unique key row by row).
+        foreach ($DB->get_fieldset_sql('SELECT DISTINCT snapdate FROM {local_alertatemprana_snap} ORDER BY snapdate') as $day) {
+            $DB->execute(
+                'UPDATE {local_alertatemprana_snap} SET snapdate = snapdate - ?, timecreated = timecreated - ? WHERE snapdate = ?',
+                [DAYSECS, DAYSECS, $day]
+            );
+        }
         $DB->execute('UPDATE {local_alertatemprana_dis} SET timeuntil = timeuntil - ? WHERE timeuntil > 0', [DAYSECS]);
         $sink = $this->redirectMessages();
         snapshots::take($this->course, $alerts);
