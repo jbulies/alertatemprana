@@ -3,6 +3,17 @@
 To upgrade, copy the plugin folder over the previous one and visit *Site administration → Notifications*.
 In brackets, the internal version number that each upgrade step applies.
 
+## 0.37.0 (2026122603)
+
+- **Each student is measured with their own deadline.** User and group overrides of assignments and quizzes count, with the
+  rules of Moodle, as individual extensions already did. An activity with dates only for some groups or students counts for
+  each of them from theirs.
+- The student page and its Excel file show the date of the student and say when it is an extension or a date of their own.
+- *Item analysis* of an assignment: a submission within an extension or override is no longer late.
+- The risk is recalculated when an override changes and when a student changes group.
+- **Site overview and weekly summary:** a category with cohorts whose courses are not monitored is no longer listed as a year
+  without data.
+
 ## 0.36.0 (2026122602)
 
 - **Ended courses:** the weekly evolution and the activity map show the last weeks of the course, not those since it ended.

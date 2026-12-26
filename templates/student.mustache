@@ -156,7 +156,7 @@
                 </tr></thead>
                 <tbody>
                 {{#evaluations}}
-                <tr><td>{{#hasurl}}<a href="{{url}}">{{name}}</a>{{/hasurl}}{{^hasurl}}{{name}}{{/hasurl}}</td><td class="lat-card-sub">{{kind}}</td><td>{{result}}</td><td>{{groupavg}}</td><td>{{weight}}</td><td class="lat-card-side"><span class="lat-pill {{stateclass}}">{{state}}</span></td></tr>
+                <tr><td>{{#hasurl}}<a href="{{url}}">{{name}}</a>{{/hasurl}}{{^hasurl}}{{name}}{{/hasurl}}{{#deadline}}<div class="lat-muted">{{deadline}}</div>{{/deadline}}</td><td class="lat-card-sub">{{kind}}</td><td>{{result}}</td><td>{{groupavg}}</td><td>{{weight}}</td><td class="lat-card-side"><span class="lat-pill {{stateclass}}">{{state}}</span></td></tr>
                 {{/evaluations}}
                 </tbody>
             </table>
@@ -176,7 +176,7 @@
                 </tr></thead>
                 <tbody>
                 {{#assigns}}
-                <tr><td><a href="{{url}}">{{name}}</a></td><td>{{due}}</td><td class="lat-card-side"><span class="lat-pill {{stateclass}}">{{state}}</span></td></tr>
+                <tr><td><a href="{{url}}">{{name}}</a></td><td>{{due}}{{#deadline}} <span class="lat-muted">· {{deadline}}</span>{{/deadline}}</td><td class="lat-card-side"><span class="lat-pill {{stateclass}}">{{state}}</span></td></tr>
                 {{/assigns}}
                 </tbody>
             </table>

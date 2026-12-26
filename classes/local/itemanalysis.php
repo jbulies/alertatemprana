@@ -406,9 +406,12 @@ class itemanalysis {
               WHERE assignment = :a AND status = :s AND latest = 1 AND userid $insql",
             $params + ['a' => $assignid, 's' => 'submitted']
         );
+        // Each submission, with the deadline of its student.
+        $deadlines = new deadlines('assign', [$assignid], $userids);
         $late = 0;
         foreach ($rows as $row) {
-            if ($assign->duedate > 0 && (int) $row->timemodified > (int) $assign->duedate) {
+            $due = $deadlines->date($assignid, (int) $row->userid, (int) $assign->duedate);
+            if ($due > 0 && (int) $row->timemodified > $due) {
                 $late++;
             }
         }
@@ -417,7 +420,7 @@ class itemanalysis {
             'ontime' => count($rows) - $late,
             'late' => $late,
             'missing' => count($userids) - count($rows),
-            'hasdue' => $assign->duedate > 0,
+            'hasdue' => $assign->duedate > 0 || $deadlines->latest($assignid) > 0,
         ];
     }
 }

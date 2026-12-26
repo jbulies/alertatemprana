@@ -586,5 +586,11 @@ function xmldb_local_alertatemprana_upgrade($oldversion) {
         upgrade_plugin_savepoint(true, 2026122601, 'local', 'alertatemprana');
     }
 
+    if ($oldversion < 2026122603) {
+        // The deadline of each student (user and group overrides) changes the risk: today's snapshot again.
+        \local_alertatemprana\task\refresh_today_task::queue();
+        upgrade_plugin_savepoint(true, 2026122603, 'local', 'alertatemprana');
+    }
+
     return true;
 }

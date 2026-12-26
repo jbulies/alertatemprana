@@ -2005,7 +2005,10 @@ class xlsx_exports {
         $rows = [];
         $evalinfo = [];
         foreach ($meta['quizzes'] as $qid => $q) {
-            $evalinfo[] = ['q' . $qid, $q['name'], self::s('kind_quiz'), $q['avg'], (float) $q['passpct'], $q['weight'] ?? 0];
+            $own = $r['owndates']['q' . $qid] ?? $q['timeclose'];
+            $label = deadlines::label($own, $q['timeclose']);
+            $name = $q['name'] . ($label !== '' ? ' (' . $label . ($own ? ': ' . self::d($own) : '') . ')' : '');
+            $evalinfo[] = ['q' . $qid, $name, self::s('kind_quiz'), $q['avg'], (float) $q['passpct'], $q['weight'] ?? 0];
         }
         foreach ($meta['items'] as $iid => $it) {
             $evalinfo[] = ['g' . $iid, $it['name'], self::s('kind_' . $it['kind']), $it['avg'], (float) $it['passpct'],
@@ -2058,10 +2061,11 @@ class xlsx_exports {
             $ws->getStyle('A' . ($ar - 1))->getFont()->setBold(true);
             $arows = [];
             foreach ($meta['assigns'] as $aid => $ai) {
-                $arows[] = [$ai['name'], self::d((int) $ai['duedate']), self::s('assignstate_' . ($r['assignstate'][$aid] ??
-                    'notdue'))];
+                $due = $r['owndates']['a' . $aid] ?? $ai['duedate'];
+                $arows[] = [$ai['name'], self::d($due), self::s('assignstate_' . ($r['assignstate'][$aid] ?? 'notdue')),
+                    deadlines::label($due, $ai['duedate'])];
             }
-            $x->table($ws, $ar, [self::s('xl_activity'), self::s('xl_due'), self::s('xl_status')], $arows);
+            $x->table($ws, $ar, [self::s('xl_activity'), self::s('xl_due'), self::s('xl_status'), self::s('deadline_col')], $arows);
         }
         $x->widths($ws, 7, 34);
 

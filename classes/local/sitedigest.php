@@ -181,8 +181,8 @@ class sitedigest {
         $siteprev = $prev[0] ?? null;
 
         $years = [];
-        $cats = array_filter(guides::cohort_categories(), fn($cat) => !empty($rows[(int) $cat->id]['students']));
         $nodata = sitestats::years_without_data($rows, $date);
+        $cats = sitestats::shown_years($rows, $nodata);
         foreach ($cats as $catid => $cat) {
             $r = $rows[$catid];
             $p = $prev[$catid] ?? null;

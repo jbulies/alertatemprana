@@ -528,6 +528,21 @@ class sitestats {
     }
 
     /**
+     * Years to show: those with students, except the ones without data whose courses are not monitored (a postgraduate
+     * category with cohorts, for example): there will never be any.
+     *
+     * @param array[] $rows Category => row of the daily summary.
+     * @param bool[] $nodata From years_without_data().
+     * @return \core_course_category[] id => category
+     */
+    public static function shown_years(array $rows, array $nodata): array {
+        return array_filter(guides::cohort_categories(), function ($cat) use ($rows, $nodata) {
+            $id = (int) $cat->id;
+            return !empty($rows[$id]['students']) && (!isset($nodata[$id]) || config::category_monitored($id));
+        });
+    }
+
+    /**
      * Year of a course: the year category (the one with the groups) that contains it, even if the course is in a
      * subcategory (for example, of a semester). If it is not inside any year, the name of its own category.
      *
@@ -560,7 +575,7 @@ class sitestats {
         [$date, $rows] = self::latest();
         $years = [];
         $nodata = self::years_without_data($rows, $date);
-        $cats = array_filter(guides::cohort_categories(), fn($cat) => !empty($rows[(int) $cat->id]['students']));
+        $cats = self::shown_years($rows, $nodata);
         if ($cats) {
             // Current year coordinators and groups without a class tutor.
             $now = time();

@@ -8,7 +8,7 @@
 <p align="center">
   <img alt="Moodle 5.0+" src="https://img.shields.io/badge/Moodle-5.0%2B-f98012?logo=moodle&logoColor=white">
   <img alt="PHP 8.3" src="https://img.shields.io/badge/PHP-8.3-777bb4?logo=php&logoColor=white">
-  <img alt="Versión 0.36.0" src="https://img.shields.io/badge/versión-0.36.0%20beta-0e7c7b">
+  <img alt="Versión 0.37.0" src="https://img.shields.io/badge/versión-0.37.0%20beta-0e7c7b">
   <a href="https://github.com/jbulies/alertatemprana/actions/workflows/ci.yml"><img alt="Pruebas" src="https://github.com/jbulies/alertatemprana/actions/workflows/ci.yml/badge.svg"></a>
   <img alt="Licencia GPL v3" src="https://img.shields.io/badge/licencia-GPL%20v3-6b7c8a">
   <a href="https://doi.org/10.5281/zenodo.25128498"><img alt="DOI" src="https://zenodo.org/badge/DOI/10.5281/zenodo.25128498.svg"></a>
@@ -268,7 +268,7 @@ En un curso desactivado no se calcula ni se guarda nada y la tarea nocturna lo o
 <br>
 
 - El último acceso y la actividad salen del registro estándar de Moodle; si se limpian registros antiguos, no hay frecuencia ni tendencia para esas fechas.
-- Las tareas en equipo y las que no tienen fecha límite no cuentan; las prórrogas individuales sí, las anulaciones de fecha por usuario o grupo no.
+- Las tareas en equipo y las que no tienen fecha límite no cuentan. Cada estudiante se mide con su propio plazo: las prórrogas individuales y las excepciones por usuario o grupo, en tareas y cuestionarios.
 - Los elementos calculados (categorías, total del curso) no se usan; de los cuestionarios se toma el mejor intento.
 - Moodle muestra como máximo 5 pestañas en la barra del curso; esta ocupa la quinta y la última estándar pasa a «Más» (se puede cambiar en los ajustes del sitio).
 

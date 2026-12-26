@@ -199,6 +199,30 @@ class config {
     }
 
     /**
+     * Whether the courses of a category are monitored, by default or because some course inside it is enabled.
+     *
+     * @param int $categoryid
+     * @return bool
+     */
+    public static function category_monitored(int $categoryid): bool {
+        global $DB;
+        if (self::category_default($categoryid)) {
+            return true;
+        }
+        $enabled = self::enabled_courseids();
+        $path = (string) $DB->get_field('course_categories', 'path', ['id' => $categoryid]);
+        if (!$enabled || $path === '') {
+            return false;
+        }
+        $like = $DB->sql_like('cc.path', ':path');
+        $inside = $DB->get_fieldset_sql(
+            "SELECT c.id FROM {course} c JOIN {course_categories} cc ON cc.id = c.category WHERE cc.id = :cat OR $like",
+            ['cat' => $categoryid, 'path' => $DB->sql_like_escape($path) . '/%']
+        );
+        return (bool) array_intersect(array_map('intval', $inside), $enabled);
+    }
+
+    /**
      * Default value of a course according to the site settings and its category.
      *
      * @param int $courseid

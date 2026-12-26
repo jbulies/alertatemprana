@@ -797,6 +797,8 @@ class views {
             $st = $r['items']['q' . $qid] ?? ['pct' => null, 'grade' => null, 'state' => 'pending'];
             $evaluations[] = [
                 'name' => $qi['name'],
+                'deadline' => isset($r['owndates']['q' . $qid]) ? deadlines::label($r['owndates']['q' . $qid], $qi['timeclose'])
+                    . ($r['owndates']['q' . $qid] ? ': ' . helper::date($r['owndates']['q' . $qid]) : '') : '',
                 'url' => (new \moodle_url('/mod/quiz/view.php', ['id' => $qi['cmid']]))->out(false),
                 'hasurl' => true,
                 'kind' => get_string('kind_quiz', 'local_alertatemprana'),
@@ -814,6 +816,7 @@ class views {
             [$statetext, $class] = self::eval_state($meta, $r, 'g' . $iid);
             $evaluations[] = [
                 'name' => $item['name'],
+                'deadline' => '',
                 'url' => $url,
                 'hasurl' => $url !== '',
                 'kind' => get_string('kind_' . $item['kind'], 'local_alertatemprana'),
@@ -829,10 +832,12 @@ class views {
         $assigns = [];
         foreach ($meta['assigns'] as $aid => $ai) {
             $state = $r['assignstate'][$aid] ?? 'notdue';
+            $due = $r['owndates']['a' . $aid] ?? $ai['duedate'];
             $assigns[] = [
                 'name' => $ai['name'],
                 'url' => (new \moodle_url('/mod/assign/view.php', ['id' => $ai['cmid']]))->out(false),
-                'due' => helper::date($ai['duedate']),
+                'due' => helper::date($due),
+                'deadline' => deadlines::label($due, $ai['duedate']),
                 'state' => get_string('assignstate_' . $state, 'local_alertatemprana'),
                 'stateclass' => self::ASSIGNCLASS[$state],
             ];

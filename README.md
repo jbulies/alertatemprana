@@ -8,7 +8,7 @@
 <p align="center">
   <img alt="Moodle 5.0+" src="https://img.shields.io/badge/Moodle-5.0%2B-f98012?logo=moodle&logoColor=white">
   <img alt="PHP 8.3" src="https://img.shields.io/badge/PHP-8.3-777bb4?logo=php&logoColor=white">
-  <img alt="Version 0.36.0" src="https://img.shields.io/badge/version-0.36.0%20beta-0e7c7b">
+  <img alt="Version 0.37.0" src="https://img.shields.io/badge/version-0.37.0%20beta-0e7c7b">
   <a href="https://github.com/jbulies/alertatemprana/actions/workflows/ci.yml"><img alt="Tests" src="https://github.com/jbulies/alertatemprana/actions/workflows/ci.yml/badge.svg"></a>
   <img alt="License GPL v3" src="https://img.shields.io/badge/license-GPL%20v3-6b7c8a">
   <a href="https://doi.org/10.5281/zenodo.25128498"><img alt="DOI" src="https://zenodo.org/badge/DOI/10.5281/zenodo.25128498.svg"></a>
@@ -250,7 +250,7 @@ In a disabled course nothing is calculated or stored and the nightly task skips 
 <br>
 
 - Last access and activity come from the Moodle standard log; if old logs are cleaned, there is no frequency or trend for those dates.
-- Group assignments and assignments without a due date do not count; individual extensions do, user or group date overrides do not.
+- Group assignments and assignments without a due date do not count. Each student is measured with their own deadline: individual extensions and user or group overrides, in assignments and quizzes.
 - Activities restricted by group, grouping, profile or grade do not count for the students who cannot open them; restrictions by date or by completion of another activity do not exempt.
 - Hidden courses do not appear in the management, year and group views. When a course is shown again, the days it was hidden count as inactivity.
 - Calculated items (categories, course total) are not used as assessments; for quizzes the best attempt is taken.

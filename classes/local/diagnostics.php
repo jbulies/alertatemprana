@@ -677,7 +677,13 @@ class diagnostics {
      * @return array Result of the check.
      */
     private static function check_assignnodue(\stdClass $course, array $cfg, array $ctx): array {
-        return self::assign_check($course, $cfg, $ctx, fn($a) => (int) $a->duedate === 0);
+        $deadlines = new deadlines('assign', array_keys($ctx['modinfo']->get_instances_of('assign')), []);
+        return self::assign_check(
+            $course,
+            $cfg,
+            $ctx,
+            fn($a) => (int) $a->duedate === 0 && !$deadlines->latest((int) $a->id)
+        );
     }
 
     /**

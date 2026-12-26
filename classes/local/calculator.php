@@ -537,6 +537,7 @@ class calculator {
         $quizbest = [];
         $quizwait = [];
         $quizzes = $usable('quiz');
+        $quizdates = new deadlines('quiz', array_keys($quizzes), $ids);
         if ($quizzes) {
             [$qin, $qparams] = $DB->get_in_or_equal(array_keys($quizzes), SQL_PARAMS_NAMED, 'qz');
             $quizrows = $DB->get_records_select('quiz', "id $qin", $qparams, '', 'id, name, sumgrades, timeopen, timeclose');
@@ -562,7 +563,10 @@ class calculator {
                     continue; // Quiz without questions with marks.
                 }
                 if ($usedates && $q->timeclose > 0 && $q->timeclose < $coursestart) {
-                    continue; // It belongs to an earlier cycle.
+                    if ($quizdates->latest((int) $q->id) < $coursestart) {
+                        continue; // It belongs to an earlier cycle.
+                    }
+                    $q->timeclose = 0; // In this one, only the dates of some students or groups.
                 }
                 $meta['quizzes'][(int) $q->id] = [
                     'id' => (int) $q->id,
@@ -571,7 +575,8 @@ class calculator {
                     'sumgrades' => (float) $q->sumgrades,
                     'passpct' => $quizpass[(int) $q->id] ?? (float) $pass,
                     'timeclose' => (int) $q->timeclose,
-                    'due' => $q->timeclose > 0 && $q->timeclose <= $asof,
+                    // For someone; whether it counts for each student depends on their own date.
+                    'due' => ($q->timeclose > 0 && $q->timeclose <= $asof) || $quizdates->reached((int) $q->id, $asof),
                     'taken' => 0,
                     'avg' => null,
                 ];
@@ -614,23 +619,28 @@ class calculator {
 
         // Assignments with online submission (on time, late or pending).
         $submissions = [];
-        $extensions = [];
         $assigns = $usable('assign');
+        $assigndates = new deadlines('assign', array_keys($assigns), $ids);
         if ($assigns) {
             [$ain, $aparams] = $DB->get_in_or_equal(array_keys($assigns), SQL_PARAMS_NAMED, 'as');
             $assignrows = $DB->get_records_select(
                 'assign',
-                "id $ain AND nosubmissions = 0 AND teamsubmission = 0 AND duedate > 0 AND duedate >= :minlog",
-                $aparams + ['minlog' => $minlog],
+                "id $ain AND nosubmissions = 0 AND teamsubmission = 0",
+                $aparams,
                 'duedate',
                 'id, name, duedate'
             );
             foreach ($assignrows as $as) {
+                // With a date in this cycle, for everybody or for some student or group.
+                if (max((int) $as->duedate, $assigndates->latest((int) $as->id)) < max(1, $minlog)) {
+                    continue;
+                }
                 $meta['assigns'][(int) $as->id] = [
                     'id' => (int) $as->id,
                     'cmid' => (int) $assigns[$as->id]->id,
                     'name' => format_string($as->name),
-                    'duedate' => (int) $as->duedate,
+                    // A date of an earlier cycle is none: only the ones of some students or groups count.
+                    'duedate' => (int) $as->duedate >= $minlog ? (int) $as->duedate : 0,
                 ];
             }
             if ($meta['assigns']) {
@@ -644,13 +654,6 @@ class calculator {
                     $minlog]) as $s
                 ) {
                     $submissions[(int) $s->assignment][(int) $s->userid] = (int) $s->timemodified;
-                }
-                [$ain, $aparams] = $DB->get_in_or_equal(array_keys($meta['assigns']), SQL_PARAMS_NAMED, 'ex');
-                $sql = "SELECT id, assignment, userid, extensionduedate
-                          FROM {assign_user_flags}
-                         WHERE assignment $ain AND userid $uinsql AND extensionduedate > 0";
-                foreach (helper::fetch($sql, $aparams + $uparams) as $f) {
-                    $extensions[(int) $f->assignment][(int) $f->userid] = (int) $f->extensionduedate;
                 }
             }
         }
@@ -842,6 +845,7 @@ class calculator {
         $restrictions = new restrictions($modinfo, $students);
         $blocked = ['q' => [], 'g' => [], 'a' => []];
         $assignitem = [];
+        $itemassign = [];
         foreach ($meta['quizzes'] as $qid => $qi) {
             $done = array_filter($quizbest, fn($r) => isset($r[$qid]));
             $blocked['q'][$qid] = $restrictions->blocked($modinfo->get_cm($qi['cmid']), $done);
@@ -857,6 +861,9 @@ class calculator {
         }
         foreach ($meta['assigns'] as $aid => $ai) {
             $blocked['a'][$aid] = $restrictions->blocked($modinfo->get_cm($ai['cmid']), $submissions[$aid] ?? []);
+            if (isset($assignitem[$ai['cmid']])) {
+                $itemassign[$assignitem[$ai['cmid']]] = $aid;
+            }
         }
 
         // Calculation per student.
@@ -909,6 +916,7 @@ class calculator {
             // Assessments of the student: quizzes (by attempts) and the rest of the gradebook.
             $bests = $quizbest[$uid] ?? [];
             $states = [];
+            $owndates = [];
             $pcts = [];
             $failed = 0;
             $due = 0;
@@ -920,7 +928,11 @@ class calculator {
             $wmiss = 0.0;
             foreach ($meta['quizzes'] as $qid => $qi) {
                 $w = $qi['weight'];
-                $counts = $qi['due'] && !($esince !== null && $qi['timeclose'] < $esince)
+                $close = $quizdates->date($qid, $uid, $qi['timeclose']);
+                if ($close !== $qi['timeclose']) {
+                    $owndates['q' . $qid] = $close;
+                }
+                $counts = $close > 0 && $close <= $asof && !($esince !== null && $close < $esince)
                     && (isset($bests[$qid]) || !(isset($quizwait[$uid][$qid]) || isset($blocked['q'][$qid][$uid])));
                 if (isset($bests[$qid])) {
                     $pcts[] = $bests[$qid];
@@ -965,7 +977,11 @@ class calculator {
                 $applied = isset($ubrig[$uid]) && isset($item['appliedby'][$ubrig[$uid]])
                     ? $item['appliedby'][$ubrig[$uid]] : ($item['appliedcourse'] ?? $item['applied']);
                 $foreign = isset($blocked['g'][$iid][$uid]);
-                $counts = $applied && !$item['tracked'] && !$foreign && empty($exempt[$uid][$iid])
+                // An assignment with a date only for others is, for this student, one more assessment of the gradebook.
+                $aid = $itemassign[$iid] ?? 0;
+                $tracked = $item['tracked'] && (!$aid || $meta['assigns'][$aid]['duedate']
+                    || $assigndates->date($aid, $uid, 0));
+                $counts = $applied && !$tracked && !$foreign && empty($exempt[$uid][$iid])
                     && !($esince !== null && $item['first'] !== null && $item['first'] < $esince);
                 $states['g' . $iid] = ['pct' => null, 'grade' => null, 'state' => $counts ? 'missing'
                     : ($foreign ? 'notapplicable' : 'pending')];
@@ -1006,7 +1022,10 @@ class calculator {
             $late = 0;
             $astate = [];
             foreach ($meta['assigns'] as $aid => $ai) {
-                $duedate = max($ai['duedate'], $extensions[$aid][$uid] ?? 0);
+                $duedate = $assigndates->date($aid, $uid, $ai['duedate']);
+                if ($duedate !== $ai['duedate']) {
+                    $owndates['a' . $aid] = $duedate;
+                }
                 $subtime = $submissions[$aid][$uid] ?? null;
                 // Graded without an online submission (handed in on paper, for example). A 0 is how many teachers mark
                 // that nothing was handed in.
@@ -1015,7 +1034,7 @@ class calculator {
                     $astate[$aid] = 'notapplicable';
                     continue;
                 }
-                if ($duedate > $asof || ($esince !== null && $duedate < $esince)) {
+                if (!$duedate || $duedate > $asof || ($esince !== null && $duedate < $esince)) {
                     $astate[$aid] = $subtime !== null ? 'submitted' : ($graded ? 'graded' : 'notdue');
                     continue;
                 }
@@ -1109,6 +1128,7 @@ class calculator {
                 'failshare' => $failshare,
                 'items' => $states,
                 'assignstate' => $astate,
+                'owndates' => $owndates,
                 'enrolsince' => $since,
             ];
         }
