@@ -46,6 +46,7 @@ class cycle {
         config::purge_results($courseid);
         expedientes::reset_seq($courseid);
         unset_config('silentphase_' . $courseid, 'local_alertatemprana');
+        unset_config('unnotified_' . $courseid, 'local_alertatemprana');
         self::remember($courseid);
     }
 
@@ -147,7 +148,7 @@ class cycle {
      * @param int $courseid
      */
     public static function forget(int $courseid): void {
-        foreach (['cyclestart_', 'cycleend_', 'silentphase_'] as $name) {
+        foreach (['cyclestart_', 'cycleend_', 'silentphase_', 'unnotified_'] as $name) {
             unset_config($name . $courseid, 'local_alertatemprana');
         }
     }

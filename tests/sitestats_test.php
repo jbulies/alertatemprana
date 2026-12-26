@@ -306,7 +306,7 @@ final class sitestats_test extends \advanced_testcase {
      * The year of a course is the year category that contains it (even if it is in a subcategory); outside a year,
      * its own category. The year with the highest percentage at risk is highlighted only if there are at least two to compare.
      */
-    public function test_course_year_and_riskiest_year(): void {
+    public function test_course_year_and_riskiest_years(): void {
         $this->resetAfterTest();
         $gen = $this->getDataGenerator();
         $year = $gen->create_category(['name' => 'Primer Año']);
@@ -324,9 +324,15 @@ final class sitestats_test extends \advanced_testcase {
             ['id' => 8, 'students' => 10, 'high' => 2, 'medium' => 2],
             ['id' => 9, 'students' => 0, 'high' => 0, 'medium' => 0],
         ];
-        $this->assertSame(8, sitestats::riskiest_year($rows));
-        $this->assertSame(0, sitestats::riskiest_year([$rows[0], $rows[2]]));
-        $this->assertSame(0, sitestats::riskiest_year([
+        $this->assertSame([8], sitestats::riskiest_years($rows));
+        $this->assertSame([], sitestats::riskiest_years([$rows[0], $rows[2]]));
+        // Tied: all of them, unless there is nothing to tell apart. A year without data does not compare.
+        $tied = ['id' => 10, 'students' => 5, 'high' => 2, 'medium' => 0];
+        $this->assertSame([8, 10], sitestats::riskiest_years([...$rows, $tied]));
+        $this->assertSame([], sitestats::riskiest_years([$rows[1], $tied]));
+        $this->assertSame([], sitestats::riskiest_years([$tied, ['id' => 11, 'students' => 5, 'high' => 0, 'medium' => 0,
+            'nodata' => true]]));
+        $this->assertSame([], sitestats::riskiest_years([
             ['id' => 7, 'students' => 5, 'high' => 0, 'medium' => 0],
             ['id' => 8, 'students' => 5, 'high' => 0, 'medium' => 0],
         ]));

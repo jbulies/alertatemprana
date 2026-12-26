@@ -343,12 +343,7 @@ class xlsx_exports {
             if ($dis && !isset($dismissed[$uid])) {
                 continue;
             }
-            if (
-                $q !== '' && \core_text::strpos(
-                    \core_text::strtolower(fullname($data['students'][$uid])),
-                    \core_text::strtolower($q)
-                ) === false
-            ) {
+            if ($q !== '' && !helper::matches(fullname($data['students'][$uid]), $q)) {
                 continue;
             }
             $out[$uid] = $r;
@@ -658,7 +653,7 @@ class xlsx_exports {
         // Activity of the group: events per week (the data of the heat map) and days without access.
         $ws = $x->sheet(self::s('xl_sheet_activity'));
         $row = $x->heading($ws, self::s('heat_title'), $ctxlines);
-        $now = time();
+        $now = calculator::last_moment($tl);
         $weeks = 12;
         $daycounts = helper::day_counts($cid, array_keys($users), $now - ($weeks * 7 + 7) * DAYSECS, $now);
         $offset = calculator::tz_offset($now);
@@ -1983,6 +1978,7 @@ class xlsx_exports {
 
         // Weekly activity in the course (recorded events).
         $weeks = 12;
+        $now = calculator::last_moment($meta['timeline']);
         $counts = helper::day_counts($cid, [$userid], $now - ($weeks * 7 + 7) * DAYSECS, $now);
         $offset = calculator::tz_offset($now);
         $today = (int) floor(($now + $offset) / 86400);
@@ -2017,8 +2013,8 @@ class xlsx_exports {
         }
         foreach ($evalinfo as [$key, $name, $kind, $avg, $pass, $wt]) {
             $st = $r['items'][$key] ?? ['pct' => null, 'grade' => null, 'state' => 'pending'];
-            $rows[] = [$name, $kind, self::r($st['pct']), self::r($avg), null, $pass, round(100 * $wt, 2), self::s('evalstate_' .
-                $st['state'])];
+            $rows[] = [$name, $kind, self::r($st['pct']), self::r($avg), null, $pass, round(100 * $wt, 2),
+                views::eval_state($meta, $r, $key)[0]];
         }
         [$h, $f, $l] = $x->table($ws, $row, [self::s('xl_activity'), self::s('xl_type'), self::s('xl_studentpct'),
             self::s('xl_groupavg') . ' (%)', self::s('xl_diff'),

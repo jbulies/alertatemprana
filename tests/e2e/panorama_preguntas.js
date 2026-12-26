@@ -34,11 +34,18 @@ const check = (cond, msg) => {
     const heads = [...years.querySelectorAll('thead th')].map((t) => t.textContent.trim());
     const rows = [...years.querySelectorAll('tbody tr')].map((r) => [...r.children].map((c) => c.textContent.trim().replace(/\s+/g, ' ')));
     const subj = [...tables[1].querySelectorAll('tbody th')].map((t) => t.innerText.replace(/\n/g, ' | '));
-    return { heads, rows, subj, most: years.querySelectorAll('tr.lat-row-riskiest').length };
+    return { heads, rows, subj, most: [...years.querySelectorAll('tbody tr')].map((r) => r.classList.contains('lat-row-riskiest')) };
   });
   console.log(JSON.stringify(pan, null, 1));
-  check(pan.rows.length > 0 && pan.rows.every((r) => /^\d+ %/.test(r[2])), 'el % en riesgo junto a la barra de cada año');
-  check(pan.most === 1, 'un solo año marcado «Mayor riesgo»');
+  check(pan.rows.some((r) => r[2] !== '—') && pan.rows.every((r) => r[2] === '—' || /^\d+ %/.test(r[2])),
+    'el % en riesgo junto a la barra de cada año con datos');
+  // Los del porcentaje más alto, todos si empatan; ninguno si todos los años con datos tienen el mismo.
+  const pcts = pan.rows.map((r) => (r[2] === '—' ? null : parseInt(r[2], 10)));
+  const known = pcts.filter((v) => v !== null);
+  const max = Math.max(...known);
+  const differ = known.some((v) => v !== max);
+  check(differ ? pan.most.some(Boolean) && pan.most.every((m, i) => !m || pcts[i] === max) : !pan.most.some(Boolean),
+    `«Mayor riesgo» solo en los años del máximo (${pan.most.filter(Boolean).length} marcados)`);
   check(pan.subj.length > 0 && pan.subj.every((t) => t.includes(' · ')), 'cada asignatura muestra su año en la misma línea');
   const sec = await a.$('.lat-site-grid');
   await sec.screenshot({ path: path.join(out, 'panorama.png') });

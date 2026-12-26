@@ -479,23 +479,52 @@ class sitestats {
      * Year with the highest percentage of students at risk (high and medium), to highlight it in the table per year.
      *
      * @param array[] $years From panorama()['years'].
-     * @return int Its category; 0 if there are fewer than two years with students or none has risk.
+     * @return int[] Its category, or several if they are tied; none if there are fewer than two years with data, none has
+     *     risk or all have the same.
      */
-    public static function riskiest_year(array $years): int {
-        $best = 0;
-        $bestpct = 0.0;
-        $counted = 0;
+    public static function riskiest_years(array $years): array {
+        $pcts = [];
         foreach ($years as $y) {
-            if (empty($y['students'])) {
-                continue;
-            }
-            $counted++;
-            $pct = ($y['high'] + $y['medium']) / $y['students'];
-            if ($pct > $bestpct) {
-                [$best, $bestpct] = [(int) $y['id'], $pct];
+            if (!empty($y['students']) && empty($y['nodata'])) {
+                $pcts[(int) $y['id']] = ($y['high'] + $y['medium']) / $y['students'];
             }
         }
-        return $counted > 1 ? $best : 0;
+        $max = $pcts ? max($pcts) : 0;
+        $best = $max > 0 ? array_keys(array_filter($pcts, fn($pct) => abs($pct - $max) < 1e-9)) : [];
+        return count($best) < count($pcts) ? $best : [];
+    }
+
+    /**
+     * Years where no student was analysed on a day: their zeros mean "no data", not "no risk".
+     *
+     * @param array[] $rows Category => [high, medium] of that day.
+     * @param int $day
+     * @return bool[] category => true
+     */
+    public static function years_without_data(array $rows, int $day): array {
+        global $DB;
+        // Whoever has risk has data: only the rest is looked up.
+        $rows = array_filter($rows, fn($r) => $r['high'] + $r['medium'] === 0);
+        unset($rows[0]);
+        if (!$rows) {
+            return [];
+        }
+        $courseids = self::day_courses($day);
+        $seen = [];
+        if ($courseids) {
+            [$in, $params] = $DB->get_in_or_equal($courseids, SQL_PARAMS_NAMED, 'nd');
+            $seen = array_flip($DB->get_fieldset_select(
+                'local_alertatemprana_snap',
+                'DISTINCT userid',
+                "snapdate = :day AND courseid $in",
+                ['day' => $day] + $params
+            ));
+        }
+        $members = self::year_members();
+        return array_map(
+            fn() => true,
+            array_filter($rows, fn($catid) => !array_intersect_key($members[$catid] ?? [], $seen), ARRAY_FILTER_USE_KEY)
+        );
     }
 
     /**
@@ -530,6 +559,7 @@ class sitestats {
         global $DB;
         [$date, $rows] = self::latest();
         $years = [];
+        $nodata = self::years_without_data($rows, $date);
         $cats = array_filter(guides::cohort_categories(), fn($cat) => !empty($rows[(int) $cat->id]['students']));
         if ($cats) {
             // Current year coordinators and groups without a class tutor.
@@ -563,6 +593,7 @@ class sitestats {
                     'name' => $cat->get_formatted_name(),
                     'coordinator' => implode(', ', $coordnames[$catid] ?? []),
                     'students' => $r['students'],
+                    'nodata' => isset($nodata[$catid]),
                     'high' => $r['high'],
                     'medium' => $r['medium'],
                     'unattended' => $r['unattended'],

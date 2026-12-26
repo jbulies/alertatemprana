@@ -29,6 +29,14 @@ use core\chart_series;
  * @license    http://www.gnu.org/copyleft/gpl.html GNU GPL v3 or later
  */
 class views {
+    /** @var string[] Colour of each state of an assessment. */
+    private const EVALCLASS = ['passed' => 'lat-lv1', 'failed' => 'lat-lv3', 'missing' => 'lat-lv2', 'pending' => 'lat-lv0',
+        'notapplicable' => 'lat-lv0'];
+
+    /** @var string[] Colour of each state of an assignment. */
+    private const ASSIGNCLASS = ['submitted' => 'lat-lv1', 'graded' => 'lat-lv1', 'late' => 'lat-lv2', 'missing' => 'lat-lv3',
+        'notdue' => 'lat-lv0', 'notapplicable' => 'lat-lv0'];
+
     /** @var string[] Colour of each level (0 no data, 1 green, 2 yellow, 3 red). */
     private const LEVEL_COLORS = [0 => '#8a94a3', 1 => '#2f8f5b', 2 => '#e8a317', 3 => '#c8372d'];
 
@@ -323,8 +331,8 @@ class views {
 
         // Activity heat map.
         $weeks = 12;
-        $now = time();
         $tl = $data['meta']['timeline'];
+        $now = calculator::last_moment($tl);
         $heat = helper::heatmap(
             helper::day_counts((int) $course->id, array_keys($users), $now - ($weeks * 7 + 7) * DAYSECS, $now),
             $weeks,
@@ -493,7 +501,7 @@ class views {
             if ($dis && !isset($dismissed[$uid])) {
                 continue;
             }
-            if ($q !== '' && \core_text::strpos(\core_text::strtolower(fullname($user)), \core_text::strtolower($q)) === false) {
+            if ($q !== '' && !helper::matches(fullname($user), $q)) {
                 continue;
             }
             $rows[$uid] = $r;
@@ -616,6 +624,7 @@ class views {
             $bulkactions[] = ['value' => $ba, 'name' => get_string('bulk_' . $ba, 'local_alertatemprana')];
         }
 
+        $listparams = $base + ['sort' => $sort, 'dir' => $params['dir'], 'page' => $page];
         $pagingurl = helper::url($cid, 'students', $base + ['sort' => $sort, 'dir' => $params['dir']]);
         // The downloads carry the same filters as the list on screen.
         $filterparams = ['group' => $groupid, 'level' => $level, 'q' => $q, 'dis' => (int) $dis];
@@ -628,7 +637,7 @@ class views {
             'levelchips' => $levelchips,
             'paging' => $total > $perpage ? $OUTPUT->paging_bar($total, $page, $perpage, $pagingurl) : '',
             'filter' => self::group_filter($course, $groups, $groupid, 'students', ['level' => $level, 'sort' => $sort, 'dir' =>
-                $params['dir']]),
+                $params['dir'], 'dis' => (int) $dis]),
             'q' => $q,
             'exporturl' => $exporturl->out(false),
             'xlsxurl' => (new \moodle_url('/local/alertatemprana/xlsx.php', ['id' => $cid, 'type' =>
@@ -637,11 +646,40 @@ class views {
             'canbulk' => $canbulk,
             'bulkactions' => $bulkactions,
             'bulkurl' => (new \moodle_url('/local/alertatemprana/bulk.php'))->out(false),
+            // The list after a bulk action is the same one: filters, order and page.
+            'bulkfilters' => array_map(
+                fn($name, $value) => ['name' => $name, 'value' => $value],
+                array_keys($listparams),
+                $listparams
+            ),
             'courseid' => $cid,
             'sesskey' => sesskey(),
             'banner' => self::banner($data['meta']['timeline'], $cfg),
             'help' => helper::helps(['students', 'riskcol', 'whycol', 'levelchips', 'bulk']),
         ];
+    }
+
+    /**
+     * State of an assessment of a student. An assignment without a grade says the same as in the list of assignments (not
+     * submitted, submitted…) instead of a generic "pending".
+     *
+     * @param array $meta Data of the course.
+     * @param array $r Result of the student.
+     * @param string $key 'q' and the quiz, or 'g' and the grade item.
+     * @return string[] [text, class]
+     */
+    public static function eval_state(array $meta, array $r, string $key): array {
+        $state = $r['items'][$key]['state'] ?? 'pending';
+        $item = $key[0] === 'g' ? $meta['items'][(int) substr($key, 1)] : null;
+        if ($state === 'pending' && $item && $item['tracked']) {
+            foreach ($meta['assigns'] as $aid => $ai) {
+                if ($ai['cmid'] === $item['cmid']) {
+                    $astate = $r['assignstate'][$aid] ?? 'notdue';
+                    return [get_string('assignstate_' . $astate, 'local_alertatemprana'), self::ASSIGNCLASS[$astate]];
+                }
+            }
+        }
+        return [get_string('evalstate_' . $state, 'local_alertatemprana'), self::EVALCLASS[$state]];
     }
 
     /**
@@ -695,13 +733,15 @@ class views {
         $marksn = [];
         $prevasof = 0;
         $periods = recess::periods((int) $course->category);
+        // In an ended course, the last weeks of the course and not those since then.
+        $last = calculator::last_moment($meta['timeline']);
         for ($k = 9; $k >= 0; $k--) {
             if ($k === 0) {
-                $asof = $now;
+                $asof = $last;
                 $score = $r['score'];
             } else {
                 // At the close of that day: a fixed instant of the past, whose calculation is kept while the data do not change.
-                $asof = usergetmidnight($now - $k * 7 * DAYSECS) + DAYSECS - 1;
+                $asof = usergetmidnight($last - $k * 7 * DAYSECS) + DAYSECS - 1;
                 $score = calculator::past_score($course, $cfg, $userid, $asof);
             }
             $tlk = calculator::timeline($course, $cfg, $asof);
@@ -710,7 +750,8 @@ class views {
                 . helper::chart_date($tlk['asof']) . recess::mark($periods, (int) $tlk['asof']);
             $points[] = $score;
             // Interventions between the previous point and this one: they are marked on the score line.
-            $n = count(array_filter($interventions, fn($time) => $time > $prevasof && $time <= $asof));
+            $until = $k === 0 ? $now : $asof;
+            $n = count(array_filter($interventions, fn($time) => $time > $prevasof && $time <= $until));
             $marksn[] = $n;
             $marks[] = $n > 0 && $score !== null ? $score : null;
             $prevasof = $asof;
@@ -744,16 +785,14 @@ class views {
         $weeks = 12;
         $tl = $meta['timeline'];
         $heat = helper::heatmap(
-            helper::day_counts($cid, [$userid], $now - ($weeks * 7 + 7) * DAYSECS, $now),
+            helper::day_counts($cid, [$userid], $last - ($weeks * 7 + 7) * DAYSECS, $last),
             $weeks,
-            $now,
+            $last,
             $tl['use'] ? $tl['start'] : 0
         );
 
         // Assessments: quizzes and the whole gradebook (manual, face-to-face, assignments, others).
         $evaluations = [];
-        $stateclass = ['passed' => 'lat-lv1', 'failed' => 'lat-lv3', 'missing' => 'lat-lv2', 'pending' => 'lat-lv0',
-            'notapplicable' => 'lat-lv0'];
         foreach ($meta['quizzes'] as $qid => $qi) {
             $st = $r['items']['q' . $qid] ?? ['pct' => null, 'grade' => null, 'state' => 'pending'];
             $evaluations[] = [
@@ -764,14 +803,15 @@ class views {
                 'result' => $st['pct'] !== null ? round($st['pct']) . ' %' : '-',
                 'groupavg' => $qi['avg'] !== null ? round($qi['avg']) . ' %' : '-',
                 'weight' => round(100 * ($qi['weight'] ?? 0), 1) . ' %',
-                'state' => get_string('evalstate_' . $st['state'], 'local_alertatemprana'),
-                'stateclass' => $stateclass[$st['state']],
+                'state' => self::eval_state($meta, $r, 'q' . $qid)[0],
+                'stateclass' => self::eval_state($meta, $r, 'q' . $qid)[1],
             ];
         }
         foreach ($meta['items'] as $iid => $item) {
             $st = $r['items']['g' . $iid] ?? ['pct' => null, 'grade' => null, 'state' => 'pending'];
             $url = $item['cmid'] ? (new \moodle_url('/mod/' . $item['modname'] . '/view.php', ['id' =>
                 $item['cmid']]))->out(false) : '';
+            [$statetext, $class] = self::eval_state($meta, $r, 'g' . $iid);
             $evaluations[] = [
                 'name' => $item['name'],
                 'url' => $url,
@@ -780,8 +820,8 @@ class views {
                 'result' => $st['pct'] !== null ? scales::result($item, (float) $st['grade'], (float) $st['pct']) : '-',
                 'groupavg' => $item['avg'] !== null ? round($item['avg']) . ' %' : '-',
                 'weight' => round(100 * ($item['weight'] ?? 0), 1) . ' %',
-                'state' => get_string('evalstate_' . $st['state'], 'local_alertatemprana'),
-                'stateclass' => $stateclass[$st['state']],
+                'state' => $statetext,
+                'stateclass' => $class,
             ];
         }
 
@@ -794,10 +834,7 @@ class views {
                 'url' => (new \moodle_url('/mod/assign/view.php', ['id' => $ai['cmid']]))->out(false),
                 'due' => helper::date($ai['duedate']),
                 'state' => get_string('assignstate_' . $state, 'local_alertatemprana'),
-                'stateclass' =>
-                    $state === 'missing' ? 'lat-lv3'
-                        : ($state === 'late' ? 'lat-lv2'
-                            : (in_array($state, ['submitted', 'graded'], true) ? 'lat-lv1' : 'lat-lv0')),
+                'stateclass' => self::ASSIGNCLASS[$state],
             ];
         }
 
@@ -2001,11 +2038,14 @@ class views {
         $years = [];
         $brigades = 0;
         $noguide = 0;
-        $riskiest = sitestats::riskiest_year($p['years']);
+        $riskiest = sitestats::riskiest_years($p['years']);
         foreach ($p['years'] as $y) {
             $years[] = [
                 'name' => $y['name'],
-                'riskiest' => (int) $y['id'] === $riskiest,
+                'riskiest' => in_array((int) $y['id'], $riskiest, true),
+                // Nobody analysed: it is not a year without risk.
+                'nobar' => $y['nodata'],
+                'nobartitle' => get_string('site_year_nodata', 'local_alertatemprana'),
                 // The percentage at risk opens the list below filtered by the year.
                 'riskurl' => (new \moodle_url($page0, ['brigade' => 'y' . $y['id']], 'lat-glist'))->out(false),
                 'showtitle' => get_string('pan_brigade_show', 'local_alertatemprana', $y['name']),
@@ -2015,7 +2055,7 @@ class views {
                 'coordinator' => $y['coordinator'],
                 'nocoordinator' => $y['coordinator'] === '',
                 'students' => $y['students'],
-                'unattended' => $y['unattended'] >= 0 ? $y['unattended'] : '—',
+                'unattended' => $y['unattended'] >= 0 && !$y['nodata'] ? $y['unattended'] : '—',
                 // The view of the year with the students with pending follow-up.
                 'unattendedurl' => $y['unattended'] > 0 ? (new \moodle_url(
                     '/local/alertatemprana/mybrigades.php',
@@ -2142,7 +2182,7 @@ class views {
      * @return array
      */
     private static function year_failed(array $y): array {
-        if ($y['failing'] < 0) {
+        if ($y['failing'] < 0 || $y['nodata']) {
             return ['hasfailed' => false];
         }
         $pct = fn($n) => $y['students'] ? (int) round(100 * $n / $y['students']) : 0;
@@ -2355,6 +2395,7 @@ class views {
         require_once($CFG->dirroot . '/course/lib.php');
         $rows = [];
         $endedrows = [];
+        $nfactorcourses = 0;
         $courseids = [];
         $allids = [];
         $factorcount = array_fill_keys(config::COMPONENTS, 0);
@@ -2418,7 +2459,10 @@ class views {
                     $sum += $r['score'];
                     $scored++;
                 }
-                foreach ($dis ? [] : config::COMPONENTS as $key) {
+                // Without assessments the risk is not calculated: its indicators are not factors either.
+                $noevals = !empty($data['meta']['noevals']);
+                $nfactorcourses += $noevals ? 0 : 1;
+                foreach ($dis || $noevals ? [] : config::COMPONENTS as $key) {
                     if (($r['components'][$key]['risk'] ?? null) !== null && $r['components'][$key]['risk'] >= 0.5) {
                         $factorcount[$key]++;
                     }
@@ -2488,8 +2532,8 @@ class views {
                 $factors[] = [
                     'name' => helper::component_name($key),
                     'n' => $n,
-                    'total' => $ncourses,
-                    'pct' => round(100 * $n / $ncourses),
+                    'total' => $nfactorcourses,
+                    'pct' => round(100 * $n / $nfactorcourses),
                     'class' => $n >= 2 ? 'lat-lv3' : 'lat-lv2',
                 ];
             }

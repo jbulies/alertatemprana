@@ -74,7 +74,11 @@ const head = (p, url) => p.evaluate(async (u) => {
   check(cuarto && cuarto[0].includes('Sin jefe de año') && cuarto[6].startsWith('3 /'), `admin: año sin jefe y brigadas sin guía (${cuarto && cuarto.join(' | ')})`);
   const subj = await cells(2);
   check(subj.length === 10, `admin: 10 asignaturas visibles (${subj.map((s) => s[0]).join(', ')})`);
-  check((await p.$$('details.lat-panorama .lat-riskbar')).length === years.length + subj.length, 'admin: una barra por año y por asignatura');
+  // Un año sin estudiantes analizados no lleva barra, sino una raya en todas sus cifras.
+  const nodata = years.filter((y) => y[2] === '—');
+  check(nodata.every((y) => y[3] === '—' && y[4] === '—' && y[5] === '—'), `admin: ${nodata.length} años sin datos, con raya en sus cifras`);
+  check((await p.$$('details.lat-panorama .lat-riskbar')).length === years.length - nodata.length + subj.length,
+    'admin: una barra por año con datos y por asignatura');
   check(!!(await p.$('details.lat-panorama canvas')), 'admin: gráfico de evolución');
   await p.setViewport({ width: 1440, height: 1700 });
   await new Promise((r) => setTimeout(r, 1500));

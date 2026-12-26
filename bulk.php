@@ -44,7 +44,17 @@ $context = context_course::instance($course->id);
 require_capability('local/alertatemprana:view', $context);
 require_capability('local/alertatemprana:followup', $context);
 
-$back = helper::url($id, 'students');
+// The list from which the action was started: same filters, order and page.
+$filters = [
+    'group' => optional_param('group', 0, PARAM_INT),
+    'level' => optional_param('level', -1, PARAM_INT),
+    'q' => optional_param('q', '', PARAM_TEXT),
+    'dis' => optional_param('dis', 0, PARAM_INT),
+    'sort' => optional_param('sort', 'score', PARAM_ALPHA),
+    'dir' => optional_param('dir', 'desc', PARAM_ALPHA),
+    'page' => optional_param('page', 0, PARAM_INT),
+];
+$back = helper::url($id, 'students', $filters);
 if (!in_array($action, ['followup', 'message', 'expediente', 'dismiss'], true)) {
     throw new moodle_exception('invalidparameter');
 }
@@ -68,7 +78,7 @@ if (!$ids) {
     redirect($back, get_string('bulk_none', 'local_alertatemprana'), null, notification::NOTIFY_WARNING);
 }
 
-$url = new moodle_url('/local/alertatemprana/bulk.php', ['id' => $id, 'bulkaction' => $action]);
+$url = new moodle_url('/local/alertatemprana/bulk.php', ['id' => $id, 'bulkaction' => $action] + $filters);
 $PAGE->set_url($url);
 $PAGE->set_context($context);
 $PAGE->set_course($course);

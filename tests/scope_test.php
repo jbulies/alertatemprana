@@ -297,6 +297,87 @@ final class scope_test extends \advanced_testcase {
     }
 
     /**
+     * With the "Reset course" tool of Moodle there is nothing to ask, even with the cycle still running: whether the
+     * enrolments are removed or only the start date is moved.
+     */
+    public function test_moodle_reset_does_not_ask(): void {
+        global $DB;
+        $cid = (int) $this->course->id;
+        $start = (int) $this->course->startdate;
+        foreach ([['unenrol_users' => [(int) $DB->get_field('role', 'id', ['shortname' => 'student'])]], []] as $i => $options) {
+            followups::add($cid, (int) $this->users[0]->id, 'contacted', 'x', 70.0, 3, false, 0);
+            $new = $start + 100 * DAYSECS;
+            reset_course_userdata((object) ($options + ['id' => $cid, 'courseid' => $cid, 'reset_start_date' => $new,
+                'reset_start_date_old' => $start, 'reset_end_date_old' => (int) $this->course->enddate]));
+            $this->assertSame($new, (int) $DB->get_field('course', 'startdate', ['id' => $cid]));
+            $this->assertSame(0, $DB->count_records('local_alertatemprana_fup', ['courseid' => $cid]), "Caso $i");
+            $this->assertFalse(cycle::check($cid)['changed']);
+            $start = $new;
+        }
+    }
+
+    /**
+     * Whoever reached high risk in a snapshot by hand between two nights is notified that night, once.
+     */
+    public function test_snapshot_by_hand_keeps_the_notice(): void {
+        $this->getDataGenerator()->create_and_enrol($this->course, 'editingteacher');
+        $cfg = ['grace_weeks' => 0];
+        $this->grade($this->course, [$this->users[0]->id => 95, $this->users[1]->id => 95]);
+        $this->night($cfg);
+        $this->grade($this->course, [$this->users[0]->id => 0, $this->users[1]->id => 95]);
+        $this->grade($this->course, [$this->users[0]->id => 0, $this->users[1]->id => 95]);
+        snapshots::take($this->course);
+        snapshots::take($this->course);
+        $this->assertSame(1, $this->night($cfg));
+        $this->assertSame(0, $this->night($cfg));
+    }
+
+    /**
+     * In the list of assessments, an assignment without a grade has the same state as in the list of assignments.
+     */
+    public function test_same_state_in_both_lists(): void {
+        $assign = $this->assignment();
+        $data = calculator::compute($this->course, config::get((int) $this->course->id));
+        $r = $data['users'][$this->users[0]->id];
+        $iid = (int) \grade_item::fetch(['itemmodule' => 'assign', 'iteminstance' => $assign->id])->id;
+        $this->assertSame('pending', $r['items']['g' . $iid]['state']);
+        $this->assertSame(
+            get_string('assignstate_missing', 'local_alertatemprana'),
+            views::eval_state($data['meta'], $r, 'g' . $iid)[0]
+        );
+    }
+
+    /**
+     * In an ended course, the last moment is that of its calculation; in a running one, now.
+     */
+    public function test_last_moment(): void {
+        $ended = $this->make_course(['startdate' => time() - 200 * DAYSECS, 'enddate' => time() - 90 * DAYSECS]);
+        $moment = fn($course) => calculator::last_moment(calculator::timeline($course, config::get((int) $course->id), time()));
+        $this->assertSame((int) $ended->enddate, $moment($ended));
+        $this->assertEqualsWithDelta(time(), $moment($this->course), 5);
+    }
+
+    /**
+     * The search of the list ignores accents, and the filters travel with the bulk action.
+     */
+    public function test_list_search_and_filters(): void {
+        $user = $this->getDataGenerator()->create_user(['firstname' => 'José', 'lastname' => 'Pérez Núñez']);
+        $this->enrol($user, $this->course);
+        $cfg = config::get((int) $this->course->id);
+        $list = views::students(
+            $this->course,
+            \context_course::instance($this->course->id),
+            calculator::compute($this->course, $cfg),
+            $cfg,
+            ['group' => 0, 'level' => -1, 'q' => 'perez jose', 'sort' => 'name', 'dir' => 'asc', 'page' => 0, 'dis' => 0]
+        );
+        $this->assertSame([(int) $user->id], array_map('intval', array_column($list['rows'], 'uid')));
+        $filters = array_column($list['bulkfilters'], 'value', 'name');
+        $this->assertSame('perez jose', $filters['q']);
+        $this->assertSame('name', $filters['sort']);
+    }
+
+    /**
      * A hidden course leaves the global views and neither stores nor notifies; an ended one keeps its history.
      */
     public function test_hidden_course(): void {

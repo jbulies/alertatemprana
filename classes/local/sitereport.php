@@ -97,12 +97,12 @@ class sitereport {
             $y['name'],
             $y['coordinator'] !== '' ? $y['coordinator'] : self::s('site_nocoordinator'),
             $y['students'],
-            ...self::risk_columns($y['high'], $y['medium'], $y['students']),
-            $y['unattended'] >= 0 ? $y['unattended'] : '—',
+            ...($y['nodata'] ? ['—', '—', '—'] : self::risk_columns($y['high'], $y['medium'], $y['students'])),
+            $y['unattended'] >= 0 && !$y['nodata'] ? $y['unattended'] : '—',
             $y['noguide'] . ' / ' . $y['brigades'],
-            $y['failing'] >= 0 ? $y['failing'] . ' (' . self::pct($y['failing'], $y['students']) . ' %)' : '—',
-            $y['failing2'] >= 0 ? $y['failing2'] : '—',
-            $y['failed'] >= 0 ? $y['failed'] . ' (' . self::pct($y['failed'], $y['students']) . ' %)' : '—',
+            $y['failing'] >= 0 && !$y['nodata'] ? $y['failing'] . ' (' . self::pct($y['failing'], $y['students']) . ' %)' : '—',
+            $y['failing2'] >= 0 && !$y['nodata'] ? $y['failing2'] : '—',
+            $y['failed'] >= 0 && !$y['nodata'] ? $y['failed'] . ' (' . self::pct($y['failed'], $y['students']) . ' %)' : '—',
         ], $p['years']);
     }
 
@@ -306,8 +306,10 @@ class sitereport {
 
         if ($p['years']) {
             $html .= $h3(self::s('site_years')) . $note(self::s('site_years_doc'));
-            $bars = array_map(fn($y) => guidereports::bar($y['high'], $y['medium'], $y['students']), $p['years']);
-            $pcts = fn($r) => [$r[0], $r[1], $r[2], $r[3] . ' %', $r[4] . ' %', $r[5] . ' %', $r[6], $r[7], $r[8], $r[9],
+            $bars = array_map(fn($y) => $y['nodata'] ? ''
+                : guidereports::bar($y['high'], $y['medium'], $y['students']), $p['years']);
+            $pct = fn($v) => is_int($v) ? $v . ' %' : $v;
+            $pcts = fn($r) => [$r[0], $r[1], $r[2], $pct($r[3]), $pct($r[4]), $pct($r[5]), $r[6], $r[7], $r[8], $r[9],
                 $r[10]];
             $rows = array_map($pcts, self::year_rows($p));
             $html .= guidereports::htable_bars(

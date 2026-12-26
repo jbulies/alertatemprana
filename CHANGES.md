@@ -3,6 +3,19 @@
 To upgrade, copy the plugin folder over the previous one and visit *Site administration → Notifications*.
 In brackets, the internal version number that each upgrade step applies.
 
+## 0.36.0 (2026122602)
+
+- **Ended courses:** the weekly evolution and the activity map show the last weeks of the course, not those since it ended.
+- **A single name for each state:** in the list of assessments, an assignment without a grade says the same as in the list
+  of assignments (*Not submitted*, *Submitted*…) instead of *Pending*.
+- **Site overview:** all the years tied at the top are highlighted (none if they all have the same percentage), and a year
+  where nobody was analysed shows a dash instead of 0 % at risk (also in the Excel file, the PDF and the weekly summary).
+- *Recurring factors* leaves out the courses without assessments, whose risk is not calculated.
+- After a bulk action, the list keeps its filters, order and page. Searching no longer loses the *dismissed* filter.
+- The search of the course list ignores accents and the order of the words, on screen and in the downloads.
+- **No notice is lost:** whoever reached high risk between two nights and was already in red in a snapshot taken by hand is
+  notified that night.
+
 ## 0.35.0 (2026122601)
 
 - **Activities meant for others do not count.** An activity the student cannot open because of its restrictions by group,

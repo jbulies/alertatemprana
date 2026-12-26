@@ -50,6 +50,7 @@
     <form method="post" action="{{bulkurl}}" id="lat-bulkform">
     <input type="hidden" name="id" value="{{courseid}}">
     <input type="hidden" name="sesskey" value="{{sesskey}}">
+    {{#bulkfilters}}<input type="hidden" name="{{name}}" value="{{value}}">{{/bulkfilters}}
     {{#canbulk}}
     <div class="lat-bulkbar">
         <span class="lat-muted" id="lat-bulkcount" data-none="{{#str}}bulk_none, local_alertatemprana{{/str}}" data-some="{{#str}}bulk_selected, local_alertatemprana{{/str}}">{{#str}}bulk_none, local_alertatemprana{{/str}}</span>

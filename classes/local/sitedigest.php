@@ -182,6 +182,7 @@ class sitedigest {
 
         $years = [];
         $cats = array_filter(guides::cohort_categories(), fn($cat) => !empty($rows[(int) $cat->id]['students']));
+        $nodata = sitestats::years_without_data($rows, $date);
         foreach ($cats as $catid => $cat) {
             $r = $rows[$catid];
             $p = $prev[$catid] ?? null;
@@ -189,6 +190,7 @@ class sitedigest {
                 'id' => (int) $catid,
                 'name' => $cat->get_formatted_name(),
                 'students' => $r['students'],
+                'nodata' => isset($nodata[$catid]),
                 'high' => $r['high'],
                 'pct' => round(100 * $r['high'] / $r['students']),
                 'prevhigh' => $p ? $p['high'] : null,
@@ -370,8 +372,13 @@ class sitedigest {
         $footer = self::s('sitedigest_footer');
         $cols = ['sitedigest_col_year', 'digest_col_high', 'sitedigest_col_pct', 'sitedigest_col_change',
             'digest_col_unattended'];
-        $row = fn($y) => [$y['name'], $y['high'], $y['pct'] . ' %', $y['change'] === null ? '—' : self::signed($y['change']),
-            $y['unattended']];
+        $row = fn($y) => $y['nodata'] ? [$y['name'], '—', '—', '—', '—'] : [
+            $y['name'],
+            $y['high'],
+            $y['pct'] . ' %',
+            $y['change'] === null ? '—' : self::signed($y['change']),
+            $y['unattended'],
+        ];
 
         // Texto plano.
         $text = $greeting . "\n\n" . implode("\n", $status) . "\n\n" . self::s('sitedigest_attention') . "\n";

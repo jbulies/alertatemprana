@@ -81,10 +81,14 @@ class snapshots {
             'local_alertatemprana_snap',
             ['courseid' => $course->id, 'snapdate' => $day],
             '',
-            'userid, id'
+            'userid, id, level'
         );
         $now = time();
         $newreds = [];
+        // Red cases that a snapshot by hand (or an update) found between two nights: nobody was notified about them.
+        $unnotifiedkey = 'unnotified_' . $course->id;
+        $unnotified = array_flip(array_filter(explode(',', (string) get_config('local_alertatemprana', $unnotifiedkey))));
+        $found = [];
         // What each student failed (for the management overview), with the rules of My year.
         $failed = coursetotals::failed_summary(
             (int) $course->id,
@@ -108,6 +112,10 @@ class snapshots {
                 'totalfailing' => $failed[$uid]['totalfailing'] ?? null,
                 'timecreated' => $now,
             ];
+            $lastlevel = $existing[$uid]->level ?? $previous[$uid] ?? null;
+            if ($lastlevel !== null && $r['level'] == calculator::LEVEL_HIGH && (int) $lastlevel !== calculator::LEVEL_HIGH) {
+                $found[$uid] = true;
+            }
             if (isset($existing[$uid])) {
                 $row->id = $existing[$uid]->id;
                 $DB->update_record('local_alertatemprana_snap', $row);
@@ -116,7 +124,8 @@ class snapshots {
             }
             if (
                 $previous && $r['level'] == calculator::LEVEL_HIGH
-                && ($aftersilence || isset($expired[$uid]) || ($previous[$uid] ?? null) !== calculator::LEVEL_HIGH)
+                && ($aftersilence || isset($expired[$uid]) || isset($unnotified[$uid])
+                    || ($previous[$uid] ?? null) !== calculator::LEVEL_HIGH)
             ) {
                 $newreds[$uid] = $r;
             }
@@ -135,6 +144,11 @@ class snapshots {
             if (get_config('local_alertatemprana', 'guideriskalert')) {
                 self::notify_guides($course, $cfg, $newreds, $result['students']);
             }
+        }
+        if (!$alerts && $found) {
+            set_config($unnotifiedkey, implode(',', array_keys($unnotified + $found)), 'local_alertatemprana');
+        } else if ($alerts && $unnotified && !$timeline['recess']) {
+            unset_config($unnotifiedkey, 'local_alertatemprana');
         }
         if ($alerts && !$timeline['recess']) {
             if ($timeline['phase'] === 'initial') {

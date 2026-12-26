@@ -287,6 +287,16 @@ class calculator {
     }
 
     /**
+     * Last moment to show of a course: now or, in an ended course, the date to which its calculation refers.
+     *
+     * @param array $timeline From the result of the course.
+     * @return int
+     */
+    public static function last_moment(array $timeline): int {
+        return $timeline['phase'] === 'ended' ? min(time(), (int) $timeline['asof']) : time();
+    }
+
+    /**
      * Real end of activity of an ended course: the day when half of the students (of those who ever entered)
      * had already entered for the last time. It only counts if it is at least ACTIVITYGAP days before the end
      * date and at least ACTIVITYMIN students entered; otherwise the course is calculated at its end date, as always.
