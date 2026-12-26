@@ -304,7 +304,7 @@ class itemanalysis {
         if ($item->itemmodule === 'quiz') {
             $extra['questions'] = self::quiz_questions((int) $item->iteminstance, array_keys($students), config::minstart($cid));
         } else if ($item->itemmodule === 'assign') {
-            $extra['assign'] = self::assign_stats((int) $item->iteminstance, array_keys($students));
+            $extra['assign'] = self::assign_stats($course, (int) $item->iteminstance, $students, array_filter($pct));
         }
 
         return [
@@ -388,14 +388,18 @@ class itemanalysis {
     }
 
     /**
-     * Submissions of an assignment: on time, late and not submitted.
+     * Submissions of an assignment: on time, late and not submitted. As in the risk, whoever still has time, was graded
+     * without a submission or for whom the assignment is not meant has nothing missing.
      *
+     * @param \stdClass $course
      * @param int $assignid
-     * @param int[] $userids
+     * @param \stdClass[] $students userid => user
+     * @param float[] $graded userid => percentage, only of those with a grade above 0.
      * @return array|null
      */
-    private static function assign_stats(int $assignid, array $userids): ?array {
+    private static function assign_stats(\stdClass $course, int $assignid, array $students, array $graded): ?array {
         global $DB;
+        $userids = array_keys($students);
         $assign = $DB->get_record('assign', ['id' => $assignid], 'id, duedate');
         if (!$assign || !$userids) {
             return null;
@@ -415,11 +419,22 @@ class itemanalysis {
                 $late++;
             }
         }
+        $modinfo = get_fast_modinfo($course, -1);
+        $cm = $modinfo->get_instances_of('assign')[$assignid] ?? null;
+        $without = array_diff_key($students, array_column($rows, null, 'userid'), $graded);
+        if ($cm && $without) {
+            $without = array_diff_key($without, (new restrictions($modinfo, $students))->blocked($cm));
+        }
+        $now = time();
+        $missing = array_filter(
+            array_keys($without),
+            fn($uid) => $deadlines->date($assignid, (int) $uid, (int) $assign->duedate) <= $now
+        );
         return [
             'submitted' => count($rows),
             'ontime' => count($rows) - $late,
             'late' => $late,
-            'missing' => count($userids) - count($rows),
+            'missing' => count($missing),
             'hasdue' => $assign->duedate > 0 || $deadlines->latest($assignid) > 0,
         ];
     }

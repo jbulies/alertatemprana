@@ -5,11 +5,15 @@ In brackets, the internal version number that each upgrade step applies.
 
 ## 0.37.0 (2026122603)
 
+- **Fixed: a running course could lose its data.** If the start date had been moved 30 days or more and nobody had answered
+  whether it was a new cycle or a correction, editing anything in the course after the previous end date deleted its
+  follow-ups, risk files and dismissals. While the question has no answer, nothing is deleted.
 - **Each student is measured with their own deadline.** User and group overrides of assignments and quizzes count, with the
   rules of Moodle, as individual extensions already did. An activity with dates only for some groups or students counts for
   each of them from theirs.
 - The student page and its Excel file show the date of the student and say when it is an extension or a date of their own.
-- *Item analysis* of an assignment: a submission within an extension or override is no longer late.
+- *Item analysis* of an assignment: a submission within an extension or override is no longer late, and whoever still has
+  time, was graded without a submission or cannot open the assignment no longer counts as not submitted.
 - The risk is recalculated when an override changes and when a student changes group.
 - **Site overview and weekly summary:** a category with cohorts whose courses are not monitored is no longer listed as a year
   without data.

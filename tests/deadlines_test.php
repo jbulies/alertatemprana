@@ -19,6 +19,7 @@ namespace local_alertatemprana;
 use local_alertatemprana\local\calculator;
 use local_alertatemprana\local\config;
 use local_alertatemprana\local\deadlines;
+use local_alertatemprana\local\itemanalysis;
 use local_alertatemprana\local\sitestats;
 
 /**
@@ -209,6 +210,31 @@ final class deadlines_test extends \advanced_testcase {
         // Without any date it is still not followed.
         $assign = $this->activity('assign', [], 0);
         $this->assertArrayNotHasKey($assign, $this->compute()[$this->users[0]->id]['assignstate']);
+    }
+
+    /**
+     * The analysis of an assignment only counts as not submitted whoever has it missing.
+     */
+    public function test_item_analysis_missing(): void {
+        global $DB;
+        $uid = fn(int $i) => (int) $this->users[$i]->id;
+        $assign = $this->activity('assign', [['userid', $uid(3), time() + DAYSECS]]);
+        $item = \grade_item::fetch(['itemmodule' => 'assign', 'iteminstance' => $assign]);
+        $item->update_final_grade($uid(4), 80, 'test');
+        $item->update_final_grade($uid(0), 0, 'test');
+        $stats = fn() => itemanalysis::analyze(
+            $this->course,
+            \context_course::instance($this->course->id),
+            config::get((int) $this->course->id),
+            $DB->get_record('grade_items', ['id' => $item->id])
+        )['extra']['assign'];
+        // Without a submission: 0 (with a 0), 1 and 2; 3 has time and 4 was graded on paper.
+        $this->assertSame(3, $stats()['missing']);
+        $DB->set_field('course_modules', 'availability', json_encode(['op' => '&', 'showc' => [false],
+            'c' => [['type' => 'group', 'id' => $this->groups[0]]]]), ['instance' => $assign,
+            'module' => $DB->get_field('modules', 'id', ['name' => 'assign'])]);
+        rebuild_course_cache($this->course->id, true);
+        $this->assertSame(1, $stats()['missing']);
     }
 
     /**

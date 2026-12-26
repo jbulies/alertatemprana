@@ -100,7 +100,20 @@ class cycle {
         // Read from the database: get_course() may return the course as it was before saving it.
         $course = $DB->get_record('course', ['id' => $courseid], 'id, startdate, enddate');
         if ($course && (int) $course->startdate === (int) get_config('local_alertatemprana', 'cyclestart_' . $courseid)) {
-            set_config('cycleend_' . $courseid, (int) $course->enddate, 'local_alertatemprana');
+            self::store_end($courseid, (int) $course->enddate);
+        }
+    }
+
+    /**
+     * Stores the end date of the recorded cycle, only if it changes (it is called every night for each course).
+     *
+     * @param int $courseid
+     * @param int $end 0 = not known.
+     */
+    private static function store_end(int $courseid, int $end): void {
+        $stored = get_config('local_alertatemprana', 'cycleend_' . $courseid);
+        if ($stored === false || (int) $stored !== $end) {
+            set_config('cycleend_' . $courseid, $end, 'local_alertatemprana');
         }
     }
 
@@ -177,17 +190,20 @@ class cycle {
      * cycle and everything starts from scratch; if it was still running, it may be a correction: nothing is deleted and
      * the course asks. Small changes are corrections and only update the reference date.
      *
+     * While the question has no answer nothing is deleted, however long it takes and whatever else is edited.
+     *
      * @param int $courseid
+     * @param bool $startmoved Whether this update changed the start date.
      * @return bool Whether data were deleted.
      */
-    public static function on_course_updated(int $courseid): bool {
+    public static function on_course_updated(int $courseid, bool $startmoved = true): bool {
         $state = self::check($courseid);
         if (!$state['changed']) {
             self::remember_end($courseid);
             return false;
         }
         if (
-            $state['newcycle'] && config::get($courseid)['autoreset']
+            $startmoved && $state['newcycle'] && config::get($courseid)['autoreset']
             && (self::was_over($courseid) || !self::has_data($courseid))
         ) {
             self::purge($courseid);
@@ -195,6 +211,9 @@ class cycle {
         }
         if (!$state['newcycle']) {
             self::remember($courseid);
+        } else {
+            // The question is pending: the end of the previous cycle no longer decides anything.
+            self::store_end($courseid, 0);
         }
         return false;
     }

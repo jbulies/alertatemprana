@@ -302,6 +302,29 @@ final class scope_test extends \advanced_testcase {
     }
 
     /**
+     * While nobody answers the question nothing is deleted: neither when the end of the previous cycle has passed and
+     * something else is edited nor when the start moves again.
+     */
+    public function test_unanswered_question_deletes_nothing(): void {
+        global $DB;
+        $cid = (int) $this->course->id;
+        followups::add($cid, (int) $this->users[0]->id, 'contacted', 'x', 70.0, 3, false, 0);
+        $start = (int) $this->course->startdate;
+        update_course((object) ['id' => $cid, 'startdate' => $start + 31 * DAYSECS]);
+        // As stored by a version that kept the end date, now in the past.
+        set_config('cycleend_' . $cid, time() - DAYSECS, 'local_alertatemprana');
+        update_course((object) ['id' => $cid, 'fullname' => 'Another name']);
+        $this->assertSame(1, $DB->count_records('local_alertatemprana_fup', ['courseid' => $cid]));
+        $this->assertTrue(cycle::check($cid)['newcycle']);
+        update_course((object) ['id' => $cid, 'startdate' => $start + 40 * DAYSECS]);
+        $this->assertSame(1, $DB->count_records('local_alertatemprana_fup', ['courseid' => $cid]));
+        // Once answered, the end of the cycle counts again.
+        cycle::remember($cid);
+        $end = (int) $DB->get_field('course', 'enddate', ['id' => $cid]);
+        $this->assertSame($end, (int) get_config('local_alertatemprana', 'cycleend_' . $cid));
+    }
+
+    /**
      * With the "Reset course" tool of Moodle there is nothing to ask, even with the cycle still running: whether the
      * enrolments are removed or only the start date is moved.
      */
