@@ -533,10 +533,10 @@ class guideviews {
                 ) : '',
             ];
         }
-        // Each figure filters the list by that situation when clicked.
+        // Each figure filters the list by that situation when clicked. Same order and colours as in the site overview.
         $kpis = [];
-        $classes = ['high' => 'lat-lv3', 'medium' => 'lat-lv2', 'failing' => 'lat-lv3', 'failed' => 'lat-lv2',
-            'unattended' => 'lat-lv2', 'exp' => 'lat-kpi-total', 'overdue' => 'lat-lv3'];
+        $classes = ['high' => 'lat-lv3', 'medium' => 'lat-lv2', 'unattended' => 'lat-lv3', 'failing' => 'lat-lv3',
+            'failed' => 'lat-lv2', 'exp' => 'lat-kpi-total', 'overdue' => 'lat-lv3'];
         foreach ($classes as $key => $class) {
             if (!$showfailed && in_array($key, ['failing', 'failed'], true)) {
                 continue;

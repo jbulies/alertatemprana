@@ -109,7 +109,7 @@ $buttons = [];
 if (!$current) {
     $q = optional_param('q', '', PARAM_TEXT);
     $filter = optional_param('filter', 'risk', PARAM_ALPHANUM);
-    $filter = in_array($filter, ['risk', 'high', 'multi', 'failing', 'failing2', 'history'], true) ? $filter : 'risk';
+    $filter = in_array($filter, views::GLOBAL_FILTERS, true) ? $filter : 'risk';
     $content = $OUTPUT->render_from_template('local_alertatemprana/global_list', views::global_list(
         $q,
         $filter,

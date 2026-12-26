@@ -147,24 +147,7 @@ class sitestats {
             );
             $without = self::without_followup($candidates, $day);
         }
-        $count = function (array $uids) use ($levels, $without, $fails, $known): array {
-            $row = ['students' => count($uids), 'high' => 0, 'medium' => 0, 'unattended' => $without === null ? -1 : 0,
-                'failing' => $known ? 0 : -1, 'failing2' => $known ? 0 : -1, 'failed' => $known ? 0 : -1];
-            foreach ($uids as $uid => $unused) {
-                if ($known && isset($fails[$uid])) {
-                    $row['failing'] += (int) $fails[$uid]->nfailing >= 1 ? 1 : 0;
-                    $row['failing2'] += (int) $fails[$uid]->nfailing >= 2 ? 1 : 0;
-                    $row['failed'] += (int) $fails[$uid]->maxfailed > 0 ? 1 : 0;
-                }
-                $level = $levels[$uid] ?? -1;
-                $row['high'] += $level === calculator::LEVEL_HIGH ? 1 : 0;
-                $row['medium'] += $level === calculator::LEVEL_MEDIUM ? 1 : 0;
-                if ($without !== null && isset($without[$uid])) {
-                    $row['unattended']++;
-                }
-            }
-            return $row;
-        };
+        $count = fn(array $uids): array => self::count_students($uids, $levels, $fails, $known, $without);
         $now = time();
         // The whole site: the students with snapshots that day.
         $records = [(object) (['snapdate' => $day, 'categoryid' => 0, 'timecreated' => $now] + $count($levels))];
@@ -177,6 +160,100 @@ class sitestats {
         $DB->insert_records(self::TABLE, $records);
         $transaction->allow_commit();
         return true;
+    }
+
+    /**
+     * Figures of a set of students.
+     *
+     * @param array $uids userid => anything.
+     * @param int[] $levels userid => highest level among their courses.
+     * @param \stdClass[] $fails userid => (nfailing, maxfailed).
+     * @param bool $known Whether it is known what was failed (if not, -1).
+     * @param bool[]|null $without userid => true if without follow-up (null: not calculated, -1).
+     * @return int[] [students, high, medium, unattended, failing, failing2, failed]
+     */
+    private static function count_students(array $uids, array $levels, array $fails, bool $known, ?array $without): array {
+        $row = ['students' => count($uids), 'high' => 0, 'medium' => 0, 'unattended' => $without === null ? -1 : 0,
+            'failing' => $known ? 0 : -1, 'failing2' => $known ? 0 : -1, 'failed' => $known ? 0 : -1];
+        foreach ($uids as $uid => $unused) {
+            if ($known && isset($fails[$uid])) {
+                $row['failing'] += (int) $fails[$uid]->nfailing >= 1 ? 1 : 0;
+                $row['failing2'] += (int) $fails[$uid]->nfailing >= 2 ? 1 : 0;
+                $row['failed'] += (int) $fails[$uid]->maxfailed > 0 ? 1 : 0;
+            }
+            $level = $levels[$uid] ?? -1;
+            $row['high'] += $level === calculator::LEVEL_HIGH ? 1 : 0;
+            $row['medium'] += $level === calculator::LEVEL_MEDIUM ? 1 : 0;
+            if ($without !== null && isset($without[$uid])) {
+                $row['unattended']++;
+            }
+        }
+        return $row;
+    }
+
+    /**
+     * Figures of the site and of each year from the same rows as the global list, so that a card and the list it opens
+     * always say the same. The daily summary would not do: it keeps the figures of the night (without the dismissals and
+     * follow-ups recorded since) and leaves out a course without a snapshot that night, which the list does show.
+     *
+     * @param \stdClass[] $snaps From views::latest_snapshots().
+     * @return array [rows as in latest() (0 = the whole site), years where nobody was analysed (category => true)]
+     */
+    public static function current(array $snaps): array {
+        $levels = [];
+        $fails = [];
+        $known = false;
+        foreach ($snaps as $s) {
+            $uid = (int) $s->userid;
+            $levels[$uid] = max($levels[$uid] ?? -1, (int) $s->level);
+            $fails[$uid] ??= (object) ['nfailing' => 0, 'maxfailed' => 0];
+            $fails[$uid]->nfailing += (int) $s->totalfailing === 1 ? 1 : 0;
+            $fails[$uid]->maxfailed = max($fails[$uid]->maxfailed, (int) $s->failedevals);
+            $known = $known || $s->failedevals !== null;
+        }
+        $without = self::unattended($snaps);
+        $rows = [0 => self::count_students($levels, $levels, $fails, $known, $without)];
+        $nodata = [];
+        foreach (self::year_members() as $catid => $members) {
+            $rows[$catid] = self::count_students($members, $levels, $fails, $known, $without);
+            if (!array_intersect_key($members, $levels)) {
+                $nodata[$catid] = true;
+            }
+        }
+        return [$rows, $nodata];
+    }
+
+    /**
+     * Students without follow-up in some course (the rule of My year), from the last snapshot of each course.
+     *
+     * @param \stdClass[] $snaps From views::latest_snapshots() (a dismissed alert already comes as low risk).
+     * @return string[][] userid => short names of those courses
+     */
+    public static function unattended(array $snaps): array {
+        // Each course is measured up to its own last snapshot.
+        $bydate = [];
+        foreach ($snaps as $s) {
+            if ((int) $s->level === calculator::LEVEL_HIGH) {
+                $bydate[(int) $s->snapdate][(int) $s->userid][(int) $s->courseid] = format_string($s->shortname);
+            }
+        }
+        $out = [];
+        foreach ($bydate as $day => $byuser) {
+            // In batches of students, so as not to pass huge lists to the database.
+            foreach (array_chunk($byuser, 1000, true) as $chunk) {
+                $fups = self::last_followups(array_keys($chunk));
+                $list = [];
+                foreach ($chunk as $uid => $courses) {
+                    foreach ($courses as $cid => $short) {
+                        $list[$cid][$uid] = ['short' => $short, 'fup' => $fups[$cid][$uid] ?? 0, 'snapshots' => true];
+                    }
+                }
+                foreach (guideviews::without_followup($list, $day, true) as $uid => $found) {
+                    $out[$uid] = array_merge($out[$uid] ?? [], array_column($found, 'course'));
+                }
+            }
+        }
+        return $out;
     }
 
     /**
@@ -572,9 +649,10 @@ class sitestats {
      */
     public static function panorama(array $snaps): array {
         global $DB;
-        [$date, $rows] = self::latest();
+        // The daily summary gives the date and the evolution; the figures come from the rows of the list.
+        [$date, $stored] = self::latest();
+        [$rows, $nodata] = $date ? self::current($snaps) : [[], []];
         $years = [];
-        $nodata = self::years_without_data($rows, $date);
         $cats = self::shown_years($rows, $nodata);
         if ($cats) {
             // Current year coordinators and groups without a class tutor.
@@ -624,7 +702,7 @@ class sitestats {
         return [
             'date' => $date,
             // Time when it was calculated (the nightly task or the update that rebuilt today's snapshot).
-            'time' => (int) ($rows[0]['timecreated'] ?? 0),
+            'time' => (int) ($stored[0]['timecreated'] ?? 0),
             'site' => $rows[0] ?? null,
             'years' => $years,
             'subjects' => self::subjects($snaps),

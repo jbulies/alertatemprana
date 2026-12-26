@@ -3,6 +3,19 @@
 To upgrade, copy the plugin folder over the previous one and visit *Site administration → Notifications*.
 In brackets, the internal version number that each upgrade step applies.
 
+## 0.38.0 (2026122604)
+
+- **Site overview: the cards open their list.** High risk, medium risk, without follow-up, failed courses and failed
+  assessments show those students in the list below; the groups without a class tutor open the appointments (for whoever can
+  make them). There are three new filters: medium risk, without follow-up and failed assessments.
+- **A card and its list always say the same number.** The cards, the table per year, the Excel file and the PDF count the
+  same rows as the list: a follow-up or a dismissal recorded during the day counts at once, and a course without a snapshot
+  that night is no longer left out. The evolution and the weekly summary still use what is stored each night.
+- **Same cards on all the pages:** the ring on hover and of the chosen card has the colour of the card, an arrow shows which
+  ones can be pressed (also on a phone) and the keyboard focus is clearly visible. *At high risk without follow-up* is red and
+  comes third also in *My year* and *My group*.
+- **Recording a follow-up on a phone:** the text of each option goes next to its circle, instead of starting on the line below.
+
 ## 0.37.0 (2026122603)
 
 - **Fixed: a running course could lose its data.** If the start date had been moved 30 days or more and nobody had answered

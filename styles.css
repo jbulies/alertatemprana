@@ -169,29 +169,75 @@ body.lat-page {
     left: 0;
     border-radius: .5rem;
 }
+/* Cards that open a list: on hover, a ring of the colour of the card; the chosen one keeps it, thicker and with a light
+   tint. The ring is a shadow, so it takes no space and nothing moves. With the keyboard, an outline of the text colour:
+   amber on white is hardly visible. The arrow in the corner shows that they can be pressed also without a mouse. */
 .lat-kpi-link:hover,
-.lat-kpi-link:focus-visible {
-    box-shadow: 0 0 0 2px var(--lat-accent);
+a.lat-kpi-filter:hover {
+    box-shadow: 0 0 0 2px var(--lv, var(--lat-ink));
 }
-.lat-kpi-status.is-active {
-    box-shadow: 0 0 0 2px var(--lat-accent);
+.lat-kpi-link:focus-visible,
+a.lat-kpi-filter:focus-visible {
+    outline: 3px solid var(--lat-ink);
+    outline-offset: 2px;
+}
+.lat-kpi-status.is-active,
+a.lat-kpi-filter.lat-kpi-on {
+    background: color-mix(in srgb, var(--lv, var(--lat-ink)) 8%, var(--lat-surface));
+    box-shadow: 0 0 0 3px var(--lv, var(--lat-ink));
+}
+.lat-kpi-status.is-active .lat-kpi-label,
+a.lat-kpi-filter.lat-kpi-on .lat-kpi-label {
+    font-weight: 700;
+}
+.lat-kpi-link::after,
+a.lat-kpi-filter::after {
+    content: "";
+    position: absolute;
+    top: 1rem;
+    right: 1rem;
+    width: .5rem;
+    height: .5rem;
+    border: solid var(--lat-muted);
+    border-width: 2px 2px 0 0;
+    transform: rotate(45deg);
+}
+
+@media (prefers-reduced-motion: no-preference) {
+    .lat-kpi-link,
+    a.lat-kpi-filter {
+        transition: box-shadow .15s ease;
+    }
 }
 .lat-st-pending {
     --lv: #6d7480;
 }
-/* "What happened?" of the follow-up form: one option per line, evenly spaced. The options sit in a wrapping flex row:
-   each takes the whole line (otherwise two sit side by side on wide screens). */
+/* "What happened?" of the follow-up form: one option per line (otherwise two sit side by side on wide screens). Each one
+   reads as a paragraph with its circle on the left: on a phone, the text goes on below itself, not below the circle, and
+   the state follows the text. */
 body.lat-page #fgroup_id_statusgroup .form-check-inline {
     flex: 0 0 100%;
     width: 100%;
-    display: flex;
-    align-items: center;
-    flex-wrap: wrap;
-    gap: .4rem;
+    display: block;
+    position: relative;
     margin: 0 0 .45rem;
+    padding: 0 0 0 1.45rem;
+    line-height: 1.5;
+}
+body.lat-page #fgroup_id_statusgroup .form-check-inline input[type="radio"] {
+    position: absolute;
+    top: .25em;
+    left: 0;
+    float: none;
+    margin: 0;
+}
+body.lat-page #fgroup_id_statusgroup .form-check-inline > span:not(.lat-status) {
+    margin-right: .15rem;
 }
 body.lat-page #fgroup_id_statusgroup .form-check-inline .lat-status {
     font-size: .75rem;
+    vertical-align: middle;
+    white-space: nowrap;
 }
 /* Could not talk to the student: needs help (the tutor), in orange. */
 .lat-st-noreply {
@@ -2060,13 +2106,6 @@ a.lat-kpi-filter:hover,
 a.lat-kpi-filter:focus-visible {
     color: inherit;
     text-decoration: none;
-    box-shadow: 0 0 0 2px var(--lat-accent);
-}
-a.lat-kpi-filter.lat-kpi-on {
-    box-shadow: 0 0 0 3px var(--lat-accent);
-}
-a.lat-kpi-filter.lat-kpi-on .lat-kpi-label {
-    font-weight: 700;
 }
 .lat-gfilter-side {
     display: flex;

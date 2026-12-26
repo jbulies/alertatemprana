@@ -44,6 +44,11 @@ const setcfg = (name, value) => cli(['--name=' + name, '--set=' + value]);
     };
     check(await checked(), 'activada por la categoría: la casilla sale marcada');
     // Guardar los ajustes del curso sin tocar la casilla.
+    // La barra inferior de Moodle entra deslizándose: hasta entonces el botón está fuera de la pantalla.
+    await p.waitForFunction(() => {
+      const r = document.querySelector('#id_saveanddisplay').getBoundingClientRect();
+      return r.height > 0 && r.bottom <= window.innerHeight;
+    });
     await Promise.all([p.waitForNavigation({ waitUntil: 'load' }), p.click('#id_saveanddisplay')]);
     await p.goto(cfg.base + '/local/alertatemprana/index.php?id=' + COURSE, { waitUntil: 'load' });
     const disabled = await p.evaluate(() => !!document.querySelector('.lat-empty .lat-title')

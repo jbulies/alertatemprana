@@ -33,7 +33,10 @@
         <p class="lat-muted mt-2">{{asof}}{{#analyzed}} · {{analyzed}}{{/analyzed}}</p>
         {{#haskpis}}
         <div class="lat-kpis lat-site-kpis">
-            {{#kpis}}<div class="lat-kpi {{class}}"><div class="lat-kpi-value">{{value}}</div><div class="lat-kpi-label">{{label}}</div>{{#note}}<div class="lat-kpi-note">{{note}}</div>{{/note}}</div>{{/kpis}}
+            {{#kpis}}
+            {{#url}}<a class="lat-kpi lat-kpi-filter {{class}}{{#active}} lat-kpi-on{{/active}}" href="{{url}}" title="{{title}}"{{#active}} aria-current="true"{{/active}}><div class="lat-kpi-value">{{value}}</div><div class="lat-kpi-label">{{label}}</div>{{#note}}<div class="lat-kpi-note">{{note}}</div>{{/note}}</a>{{/url}}
+            {{^url}}<div class="lat-kpi {{class}}"><div class="lat-kpi-value">{{value}}</div><div class="lat-kpi-label">{{label}}</div>{{#note}}<div class="lat-kpi-note">{{note}}</div>{{/note}}</div>{{/url}}
+            {{/kpis}}
         </div>
         {{/haskpis}}
         {{#hasnoevals}}
@@ -216,6 +219,7 @@
                     {{^hasriskcourses}}<span class="lat-muted">—</span>{{/hasriskcourses}}
                     {{#hashistory}}<div class="lat-gcourse"><a class="lat-pill lat-lv2 lat-histpill" href="{{url}}#lat-history" title="{{historytext}}">{{#str}}hist_ante, local_alertatemprana{{/str}}</a><span class="visually-hidden"> {{historytext}}</span></div>{{/hashistory}}
                     {{#hasfailing}}<div class="lat-gcourse lat-gfailing"><span class="lat-muted">{{#str}}global_failing_label, local_alertatemprana{{/str}}</span> {{#failingcourses}}<a class="lat-gtotal" href="{{url}}" title="{{fullname}}">{{shortname}}</a> {{/failingcourses}}</div>{{/hasfailing}}
+                    {{#reason}}<div class="lat-greason lat-muted">{{reason}}</div>{{/reason}}
                 </td>
                 <td><span class="lat-pill {{maxclass}}">{{maxscore}}</span></td>
                 <td>{{avgscore}}</td>
@@ -243,4 +247,32 @@
 })();
 {{/js}}
 {{/hasbrigades}}
+{{#js}}
+(function() {
+    // Coming from a card, the page opens at the list. The charts above are drawn later and would push it down (on a phone,
+    // out of the screen): it is kept in place until they are ready, unless the person has started to move.
+    var list = document.getElementById('lat-glist');
+    var panorama = document.querySelector('.lat-panorama');
+    if (window.location.hash !== '#lat-glist' || !list || !panorama || !window.ResizeObserver) {
+        return;
+    }
+    var events = ['wheel', 'touchstart', 'pointerdown', 'keydown'];
+    var place = function() {
+        list.scrollIntoView({behavior: 'instant', block: 'start'});
+    };
+    var observer = new ResizeObserver(place);
+    var stop = function() {
+        observer.disconnect();
+        events.forEach(function(name) {
+            window.removeEventListener(name, stop);
+        });
+    };
+    events.forEach(function(name) {
+        window.addEventListener(name, stop, {passive: true});
+    });
+    place();
+    observer.observe(panorama);
+    window.setTimeout(stop, 5000);
+})();
+{{/js}}
 {{> local_alertatemprana/table_cards }}

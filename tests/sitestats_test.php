@@ -357,4 +357,97 @@ final class sitestats_test extends \advanced_testcase {
             $ctx['rows']
         ));
     }
+
+    /**
+     * Each card of the overview says the number of students of the list it opens, whatever happens after the night: a
+     * course without a snapshot, a follow-up, a dismissal, a hidden course or a deleted user. So does the table per year.
+     */
+    public function test_cards_match_the_list(): void {
+        global $DB;
+        $this->resetAfterTest();
+        $this->setAdminUser();
+        [$catid, $course, $users, $today] = $this->setup_year();
+        // Another course: student 0 fails it, student 2 is at high risk in it and student 4 only has this one.
+        $other = (int) $this->getDataGenerator()->create_course()->id;
+        foreach ([[0, calculator::LEVEL_LOW], [2, calculator::LEVEL_HIGH], [4, calculator::LEVEL_MEDIUM]] as [$i, $level]) {
+            for ($d = 10; $d >= 0; $d--) {
+                $this->snap($other, $users[$i], $today - $d * DAYSECS, $level);
+            }
+        }
+        $DB->set_field('local_alertatemprana_snap', 'failedevals', 0, []);
+        $DB->set_field('local_alertatemprana_snap', 'failedevals', 2, ['courseid' => $other, 'userid' => $users[0]]);
+        $DB->set_field('local_alertatemprana_snap', 'totalfailing', 1, ['courseid' => $other, 'userid' => $users[0]]);
+        sitestats::run();
+
+        $check = function (string $case, array $expected) use ($catid): void {
+            $snaps = views::latest_snapshots();
+            $p = sitestats::panorama($snaps);
+            $year = views::brigade_filter('y' . $catid)['userids'];
+            foreach (['high', 'medium', 'unattended', 'failing', 'failing2', 'failed'] as $i => $filter) {
+                $this->assertCount($p['site'][$filter], views::global_data('', $filter, null, $snaps), "$case: $filter");
+                $this->assertCount(
+                    $p['years'][0][$filter],
+                    views::global_data('', $filter, $year, $snaps),
+                    "$case: $filter in the year"
+                );
+                $this->assertSame($expected[$i], $p['site'][$filter], "$case: figure of $filter");
+            }
+        };
+        // High: 0, 1, 2 and 5 (3 is dismissed). Medium: 4. Without follow-up: 0, 2 and 5.
+        $check('after the night', [4, 1, 3, 1, 0, 1]);
+
+        $DB->insert_record('local_alertatemprana_fup', (object) ['courseid' => $course, 'userid' => $users[0],
+            'authorid' => 2, 'status' => 'contacted', 'note' => '', 'timecreated' => time()]);
+        $check('follow-up in the morning', [4, 1, 2, 1, 0, 1]);
+
+        $DB->insert_record('local_alertatemprana_dis', (object) ['courseid' => $other, 'userid' => $users[2],
+            'reason' => 'medical', 'note' => '', 'active' => 1, 'timeuntil' => 0, 'authorid' => 2, 'timecreated' => time()]);
+        $check('dismissal in the morning', [3, 2, 1, 1, 0, 1]);
+
+        // The course has no snapshot of the last night: its previous one counts, in the cards and in the list.
+        $DB->delete_records('local_alertatemprana_snap', ['courseid' => $other, 'snapdate' => $today]);
+        sitestats::store_day($today);
+        $check('course without a snapshot that night', [3, 2, 1, 1, 0, 1]);
+
+        $DB->set_field('user', 'deleted', 1, ['id' => $users[5]]);
+        $check('deleted user', [2, 2, 0, 1, 0, 1]);
+
+        $DB->set_field('course', 'visible', 0, ['id' => $other]);
+        $check('hidden course', [2, 1, 0, 0, 0, 0]);
+    }
+
+    /**
+     * The cards open the list of the whole site, the one in use is marked and the filters of the cards only have a button
+     * while they are on.
+     */
+    public function test_cards_open_their_list(): void {
+        $this->resetAfterTest();
+        $this->setAdminUser();
+        [$catid] = $this->setup_year();
+        sitestats::run();
+        $filters = fn(array $ctx) => array_map(
+            fn($c) => (new \moodle_url($c['url']))->get_param('filter'),
+            $ctx['chips']
+        );
+        $active = fn(array $ctx) => array_values(array_filter($ctx['panorama']['kpis'], fn($k) => $k['active']));
+        $ctx = views::global_list('', 'risk', 0);
+        $this->assertNotContains('medium', $filters($ctx));
+        $this->assertSame([], $active($ctx));
+
+        $ctx = views::global_list('', 'medium', 0);
+        $this->assertContains('medium', $filters($ctx));
+        $this->assertCount(1, $active($ctx));
+        $this->assertSame(1, $active($ctx)[0]['value']);
+        $this->assertSame('medium', (new \moodle_url($active($ctx)[0]['url']))->get_param('filter'));
+
+        // With a year chosen, the list is no longer that of the card.
+        $this->assertSame([], $active(views::global_list('', 'medium', 0, null, 'y' . $catid)));
+
+        // Whoever cannot appoint tutors has no link in the card of the groups without one.
+        $urls = array_column($ctx['panorama']['kpis'], 'url');
+        $this->assertStringContainsString('guides.php', end($urls));
+        $this->setUser($this->getDataGenerator()->create_user());
+        $urls = array_column(views::global_list('', 'risk', 0)['panorama']['kpis'], 'url');
+        $this->assertSame('', end($urls));
+    }
 }

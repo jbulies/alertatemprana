@@ -46,9 +46,9 @@ $canglobal = has_capability('local/alertatemprana:viewglobal', $system);
 
 if (!$userid) {
     admin_externalpage_setup('local_alertatemprana_global', '', ['filter' => $filter, 'q' => $q, 'brigade' => $brigade]);
-    $filter = in_array($filter, ['risk', 'high', 'multi', 'failing', 'failing2', 'history'], true) ? $filter : 'risk';
+    $filter = in_array($filter, views::GLOBAL_FILTERS, true) ? $filter : 'risk';
     if (optional_param('export', '', PARAM_ALPHA) === 'pdf') {
-        // Site overview for a meeting: it is read from the daily summary, it does not go through the snapshots.
+        // Site overview for a meeting: the same figures as on the screen.
         $pdf = \local_alertatemprana\local\sitereport::pdf(
             \local_alertatemprana\local\sitestats::panorama(views::latest_snapshots())
         );

@@ -29,6 +29,9 @@ use core\chart_series;
  * @license    http://www.gnu.org/copyleft/gpl.html GNU GPL v3 or later
  */
 class views {
+    /** @var string[] Situations the global list can be filtered by. */
+    public const GLOBAL_FILTERS = ['risk', 'high', 'medium', 'unattended', 'multi', 'failing', 'failing2', 'failed', 'history'];
+
     /** @var string[] Colour of each state of an assessment. */
     private const EVALCLASS = ['passed' => 'lat-lv1', 'failed' => 'lat-lv3', 'missing' => 'lat-lv2', 'pending' => 'lat-lv0',
         'notapplicable' => 'lat-lv0'];
@@ -1917,6 +1920,7 @@ class views {
                          WHERE snapdate >= :since
                       GROUP BY courseid) l ON l.courseid = s.courseid AND l.d = s.snapdate
                   JOIN {course} c ON c.id = s.courseid
+                  JOIN {user} u ON u.id = s.userid AND u.deleted = 0
                  WHERE c.visible = 1 AND (c.enddate = 0 OR c.enddate <= c.startdate OR c.enddate > :now)";
         // Hidden courses do not count (students cannot enter them).
         // Ended courses do not count (their risk is no longer actionable), nor one where Early warning was disabled
@@ -1943,9 +1947,10 @@ class views {
      * Global list: students at risk in one or several courses, according to the last snapshot of each course.
      *
      * @param string $q Search by name (searches among all, at risk or not).
-     * @param string $filter 'risk' (medium or high in some course), 'high' (high in some course), 'multi' (at risk in 2 or
-     *     more), 'failing' (some course with the total failing), 'failing2' (2 or more) or 'history' (with a background
-     *     in the history).
+     * @param string $filter One of GLOBAL_FILTERS: 'risk' (medium or high in some course), 'high' (high in some course),
+     *     'medium' (medium and not high in any), 'unattended' (without follow-up in some course), 'multi' (at risk in 2 or
+     *     more), 'failing' (some course with the total failing), 'failing2' (2 or more), 'failed' (some failed assessment)
+     *     or 'history' (with a background in the history).
      * @param bool[]|null $only Only these students (userid => true), for example those of a year or a group; null, all.
      * @param \stdClass[]|null $snaps From latest_snapshots(), if already read (so as not to repeat the query).
      * @return array Students sorted from most to least compromised, with the detail of each course.
@@ -1953,7 +1958,9 @@ class views {
     public static function global_data(string $q, string $filter, ?array $only = null, ?array $snaps = null): array {
         global $DB;
         $byuser = [];
-        foreach ($snaps ?? self::latest_snapshots() as $s) {
+        $snaps ??= self::latest_snapshots();
+        $unattended = $filter === 'unattended' ? sitestats::unattended($snaps) : [];
+        foreach ($snaps as $s) {
             $byuser[(int) $s->userid][] = $s;
         }
         if ($only !== null) {
@@ -1982,11 +1989,15 @@ class views {
             $failing = array_values(array_filter($snaps, fn($s) => (int) $s->totalfailing === 1));
             $ante = $filter === 'history' ? isset($antecedents[$uid]) : false;
             $nfailing = count($failing);
+            $nfailedevals = array_sum(array_map(fn($s) => (int) $s->failedevals, $snaps));
             $keep = match ($filter) {
                 'high' => $nhigh >= 1,
                 'multi' => $atrisk >= 2,
                 'failing' => $nfailing >= 1,
                 'failing2' => $nfailing >= 2,
+                'medium' => $nhigh === 0 && $nmed >= 1,
+                'unattended' => isset($unattended[$uid]),
+                'failed' => $nfailedevals > 0,
                 'history' => $ante,
                 default => $atrisk >= 1,
             };
@@ -2010,13 +2021,14 @@ class views {
                 'avgscore' => $scores ? array_sum($scores) / count($scores) : null,
                 'failing' => $failing,
                 'nfailing' => $nfailing,
-                'failedevals' => array_sum(array_map(fn($s) => (int) $s->failedevals, $snaps)),
+                'failedevals' => $nfailedevals,
+                'unattended' => $unattended[$uid] ?? [],
             ];
         }
         $byrisk = fn($a, $b) => ($b['nhigh'] <=> $a['nhigh']) ?: ($b['atrisk'] <=> $a['atrisk'])
             ?: ((float) $b['maxscore'] <=> (float) $a['maxscore']);
         // With the failing filters, first whoever has more failed courses and more failed assessments.
-        if (in_array($filter, ['failing', 'failing2'], true)) {
+        if (in_array($filter, ['failing', 'failing2', 'failed'], true)) {
             usort($list, fn($a, $b) => ($b['nfailing'] <=> $a['nfailing']) ?: ($b['failedevals'] <=> $a['failedevals'])
                 ?: $byrisk($a, $b));
         } else {
@@ -2031,9 +2043,10 @@ class views {
      * @param array $p From sitestats::panorama().
      * @param \moodle_url $page0 Page of the list (to filter by a year).
      * @param bool $open Whether it is shown open.
+     * @param string $current Filter of the list, to mark its card ('' if the list is of a year, a group or a search).
      * @return array With "pending" if there is no summary yet (until the first nightly task).
      */
-    private static function site_panorama(array $p, \moodle_url $page0, bool $open): array {
+    private static function site_panorama(array $p, \moodle_url $page0, bool $open, string $current = ''): array {
         if (!$p['date']) {
             return ['pending' => true];
         }
@@ -2106,23 +2119,37 @@ class views {
         $kpis = [];
         if ($site) {
             $unattended = max(0, $site['unattended']);
-            // Label => [value shown, figure that decides the colour, class with value, note].
+            // Label => [value shown, figure that decides the colour, class with value, note, filter of the list it opens].
             $cards = [
-                'guide_kpi_high' => [$site['high'], $site['high'], 'lat-lv3', ''],
-                'guide_kpi_medium' => [$site['medium'], $site['medium'], 'lat-lv2', ''],
-                'guide_kpi_unattended' => [$unattended, $unattended, 'lat-lv3', ''],
+                'guide_kpi_high' => [$site['high'], $site['high'], 'lat-lv3', '', 'high'],
+                'guide_kpi_medium' => [$site['medium'], $site['medium'], 'lat-lv2', '', 'medium'],
+                'guide_kpi_unattended' => [$unattended, $unattended, 'lat-lv3', '', 'unattended'],
             ];
             if ($showfailed) {
                 $note = get_string('site_failing2', 'local_alertatemprana', $site['failing2']);
-                $cards['guide_kpi_failing'] = [$site['failing'], $site['failing'], 'lat-lv3', $note];
-                $cards['guide_kpi_failed'] = [$site['failed'], $site['failed'], 'lat-lv2', ''];
+                $cards['guide_kpi_failing'] = [$site['failing'], $site['failing'], 'lat-lv3', $note, 'failing'];
+                $cards['guide_kpi_failed'] = [$site['failed'], $site['failed'], 'lat-lv2', '', 'failed'];
             }
             if ($brigades) {
-                $cards['site_col_noguide'] = [$noguide . ' / ' . $brigades, $noguide, 'lat-lv3', ''];
+                $cards['site_col_noguide'] = [$noguide . ' / ' . $brigades, $noguide, 'lat-lv3', '', ''];
             }
-            foreach ($cards as $label => [$value, $n, $class, $note]) {
-                $kpis[] = ['label' => get_string($label, 'local_alertatemprana'), 'value' => $value,
-                    'class' => helper::kpi_class((int) $n, $class), 'note' => $note];
+            // The groups without a class tutor are not a list of students: they open the appointments.
+            $guidesurl = guides::can_manage_all() ? (new \moodle_url(
+                '/local/alertatemprana/guides.php',
+                ['returnurl' => $page0->out_as_local_url(false)]
+            ))->out(false) : '';
+            foreach ($cards as $label => [$value, $n, $class, $note, $filter]) {
+                $kpis[] = [
+                    'label' => get_string($label, 'local_alertatemprana'),
+                    'value' => $value,
+                    'class' => helper::kpi_class((int) $n, $class),
+                    'note' => $note,
+                    // The figures are of the whole site: the list opens without year, group or search.
+                    'url' => $filter !== '' ? (new \moodle_url($page0, ['filter' => $filter], 'lat-glist'))->out(false)
+                        : $guidesurl,
+                    'title' => get_string($filter !== '' ? 'guide_kpi_filter' : 'guides_title', 'local_alertatemprana'),
+                    'active' => $filter !== '' && $filter === $current,
+                ];
             }
         }
         return [
@@ -2314,6 +2341,14 @@ class views {
                 'hasriskcourses' => !empty($riskcourses),
                 'failingcourses' => $failingcourses,
                 'hasfailing' => !empty($failingcourses),
+                // Why the student is in the list, with the filters that the rest of the row does not explain.
+                'reason' => match (true) {
+                    $q !== '' => '',
+                    $filter === 'unattended' => get_string('global_reason_unattended', 'local_alertatemprana',
+                        implode(', ', $item['unattended'])),
+                    $filter === 'failed' => get_string('global_reason_failed', 'local_alertatemprana', $item['failedevals']),
+                    default => '',
+                },
                 'hashistory' => isset($pageante[(int) $u->id]),
                 'historytext' => isset($pageante[(int) $u->id]) ? history::antecedents_text($pageante[(int) $u->id]) : '',
                 'maxscore' => $maxscore !== null ? round($maxscore) : '-',
@@ -2324,8 +2359,18 @@ class views {
         $base = new \moodle_url($page0, ['q' => $q] + $keep);
         $chips = [];
         // Open on arrival; collapsed while working with the list (another page, search or year filter).
-        $panorama = self::site_panorama(sitestats::panorama($snaps), $page0, $page === 0 && $q === '' && !$keep);
+        $panorama = self::site_panorama(
+            sitestats::panorama($snaps),
+            $page0,
+            $page === 0 && $q === '' && !$keep,
+            $q === '' && !$keep ? $filter : ''
+        );
         $chipclass = ['risk' => 'lat-chip-all', 'high' => 'lat-lv3', 'multi' => 'lat-lv2'];
+        // The filters that are reached from the cards only have a button while they are on, to know what the list shows.
+        $cardclass = ['medium' => 'lat-lv2', 'unattended' => 'lat-lv3', 'failed' => 'lat-chip-fail'];
+        if ($q === '' && isset($cardclass[$filter])) {
+            $chipclass[$filter] = $cardclass[$filter];
+        }
         // The failing filters, since the snapshot carries it (the first night with 0.19.0).
         if (!empty($panorama['showfailed']) || in_array($filter, ['failing', 'failing2'], true)) {
             $chipclass += ['failing' => 'lat-chip-fail', 'failing2' => 'lat-chip-fail'];
