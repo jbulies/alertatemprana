@@ -74,6 +74,9 @@ class views {
         if ($r['neverseen']) {
             return get_string('never');
         }
+        if ($r['daysinactive'] === null) {
+            return get_string('comp_nodata', 'local_alertatemprana');
+        }
         if ($r['daysinactive'] < 1) {
             return get_string('ago_today', 'local_alertatemprana');
         }
@@ -372,7 +375,7 @@ class views {
             $attention[] = [
                 'urgent' => $urgent,
                 'urgenttext' => $urgent ? get_string('urgent_weeks', 'local_alertatemprana', $tl['remaining']) : '',
-                'picture' => helper::picture($user, (int) $course->id, 40),
+                'picture' => helper::picture($user, (int) $course->id, 36),
                 'name' => fullname($user),
                 'url' => helper::url((int) $course->id, 'student', ['userid' => $uid])->out(false),
                 'score' => round($r['score'] ?? 0),

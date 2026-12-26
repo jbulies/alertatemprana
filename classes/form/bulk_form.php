@@ -125,6 +125,12 @@ class bulk_form extends \moodleform {
         ) {
             $errors['note'] = get_string('err_disnote', 'local_alertatemprana');
         }
+        if (
+            ($data['bulkaction'] ?? '') === 'dismiss' && !empty($data['timeuntil'])
+            && (int) $data['timeuntil'] < usergetmidnight(time())
+        ) {
+            $errors['timeuntil'] = get_string('err_dispast', 'local_alertatemprana');
+        }
         return $errors;
     }
 }

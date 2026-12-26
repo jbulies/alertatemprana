@@ -574,5 +574,11 @@ function xmldb_local_alertatemprana_upgrade($oldversion) {
         upgrade_plugin_savepoint(true, 2026121202, 'local', 'alertatemprana');
     }
 
+    if ($oldversion < 2026122600) {
+        // Attempts still to be graded and ended courses without logs change the risk: today's snapshot again.
+        \local_alertatemprana\task\refresh_today_task::queue();
+        upgrade_plugin_savepoint(true, 2026122600, 'local', 'alertatemprana');
+    }
+
     return true;
 }

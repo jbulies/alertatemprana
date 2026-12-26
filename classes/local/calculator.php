@@ -459,7 +459,32 @@ class calculator {
             }
         }
         $meta['haslogs'] = !empty($last);
-        if ($asof >= time() - DAYSECS) {
+        // Ended course whose logs Moodle has already deleted (the whole period or part of it): the activity of whoever
+        // entered again later is unknown, which is not the same as not having entered.
+        $unknown = [];
+        $nologs = false;
+        if ($usedates && $timeline['end'] > $coursestart && $timeline['end'] < time() && $asof < time() - DAYSECS) {
+            $lifetime = (int) get_config('logstore_standard', 'loglifetime');
+            $needed = min($w1, $asof - (int) $cfg['inactive_red'] * DAYSECS);
+            $nologs = !$last || ($lifetime > 0 && time() - $lifetime * DAYSECS > max($needed, $coursestart));
+        }
+        if ($nologs) {
+            $rows = $DB->get_records_select(
+                'user_lastaccess',
+                "courseid = :c AND userid $uinsql AND timeaccess >= :minlog",
+                ['c' => $courseid, 'minlog' => $minlog] + $uparams,
+                '',
+                'userid, timeaccess'
+            );
+            foreach ($rows as $row) {
+                $uid = (int) $row->userid;
+                if ((int) $row->timeaccess <= $asof) {
+                    $last[$uid] = max($last[$uid] ?? 0, (int) $row->timeaccess);
+                } else if (!isset($last[$uid])) {
+                    $unknown[$uid] = true;
+                }
+            }
+        } else if ($asof >= time() - DAYSECS) {
             // For the current moment, Moodle stores the last access of each student (one row per course and user).
             foreach (
                 $DB->get_records_select(
@@ -500,6 +525,7 @@ class calculator {
 
         // Quizzes (assessed by attempts: best attempt of each student).
         $quizbest = [];
+        $quizwait = [];
         $quizzes = $usable('quiz');
         if ($quizzes) {
             [$qin, $qparams] = $DB->get_in_or_equal(array_keys($quizzes), SQL_PARAMS_NAMED, 'qz');
@@ -544,10 +570,16 @@ class calculator {
                 [$qin, $qparams] = $DB->get_in_or_equal(array_keys($meta['quizzes']), SQL_PARAMS_NAMED, 'qa');
                 $sql = "SELECT id, quiz, userid, sumgrades
                           FROM {quiz_attempts}
-                         WHERE quiz $qin AND userid $uinsql AND state = :state AND preview = 0
+                         WHERE quiz $qin AND userid $uinsql AND state IN (:finished, :submitted) AND preview = 0
                                AND timefinish > 0 AND timefinish <= :asof AND timefinish >= :minlog";
-                $params = $qparams + $uparams + ['state' => 'finished', 'asof' => $asof, 'minlog' => $minlog];
+                $params = $qparams + $uparams + ['finished' => 'finished', 'submitted' => 'submitted', 'asof' => $asof,
+                    'minlog' => $minlog];
                 foreach (helper::fetch($sql, $params) as $a) {
+                    if ($a->sumgrades === null) {
+                        // Handed in, but the teacher (or the grading task) still has to grade it: it is not a 0.
+                        $quizwait[(int) $a->userid][(int) $a->quiz] = true;
+                        continue;
+                    }
                     $pct = 100 * (float) $a->sumgrades / $meta['quizzes'][(int) $a->quiz]['sumgrades'];
                     $pct = max(0, min(100, $pct));
                     $q = (int) $a->quiz;
@@ -820,11 +852,16 @@ class calculator {
                 'risk' => $days <= 1 ? 0.0 : min(1.0, ($days - 1) / max(1, $cfg['inactive_red'] - 1)),
                 'data' => ['days' => $days, 'never' => $never, 'recess' => $recessdays],
             ];
+            if (isset($unknown[$uid])) {
+                $never = false;
+                $days = null;
+                $comp['inactivity'] = ['risk' => null, 'data' => []];
+            }
 
             // 2. Frecuencia y 3. tendencia.
             [$adr, $adp] = $stats[$uid] ?? [0, 0];
             $effwindow = min($window, $enroldays);
-            if ($effwindow >= 3) {
+            if ($effwindow >= 3 && !$nologs) {
                 $expected = max(1.0, $cfg['activedays'] * $effwindow / $cfgwindow);
                 $comp['frequency'] = [
                     'risk' => 1 - min(1.0, $adr / $expected),
@@ -833,7 +870,7 @@ class calculator {
             } else {
                 $comp['frequency'] = ['risk' => null, 'data' => []];
             }
-            $comp['trend'] = ($adp > 0 && $enroldays > $window) ? [
+            $comp['trend'] = ($adp > 0 && $enroldays > $window && !$nologs) ? [
                 'risk' => max(0.0, min(1.0, ($adp - $adr) / $adp)),
                 'data' => ['recent' => $adr, 'prev' => $adp],
             ] : ['risk' => null, 'data' => []];
@@ -852,7 +889,8 @@ class calculator {
             $wmiss = 0.0;
             foreach ($meta['quizzes'] as $qid => $qi) {
                 $w = $qi['weight'];
-                $counts = $qi['due'] && !($esince !== null && $qi['timeclose'] < $esince);
+                $counts = $qi['due'] && !($esince !== null && $qi['timeclose'] < $esince)
+                    && (isset($bests[$qid]) || !isset($quizwait[$uid][$qid]));
                 if (isset($bests[$qid])) {
                     $pcts[] = $bests[$qid];
                     // Each quiz with its own pass mark (like the other assessments).
@@ -994,7 +1032,7 @@ class calculator {
             } else {
                 [$score, $forced] = self::apply_rules(
                     $score,
-                    $days,
+                    $days ?? 0,
                     $avg,
                     $gradecount,
                     $cfg,
@@ -1002,7 +1040,7 @@ class calculator {
                     $failshare,
                     $failed
                 );
-                $triggered = self::triggered_rules($days, $avg, $gradecount, $cfg, $timeline['phase'], $failshare, $failed);
+                $triggered = self::triggered_rules($days ?? 0, $avg, $gradecount, $cfg, $timeline['phase'], $failshare, $failed);
                 foreach ($triggered as $why => $floorvalue) {
                     $reasons[$why] = $floorvalue >= (int) $cfg['red'] ? self::LEVEL_HIGH : self::LEVEL_MEDIUM;
                 }

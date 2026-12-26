@@ -431,6 +431,10 @@ class settings_form extends \moodleform {
         if ($data['passpercent'] < 1 || $data['passpercent'] > 100) {
             $errors['passpercent'] = get_string('err_percent', 'local_alertatemprana');
         }
+        // Hidden without the Cuban profile: an error there could not be seen (config keeps them coherent).
+        if (!\local_alertatemprana\local\profile::is_cuba()) {
+            return $errors;
+        }
         if ($data['cut4'] <= $data['passpercent'] || $data['cut4'] > 99) {
             $errors['cut4'] = get_string('err_cut4', 'local_alertatemprana');
         }

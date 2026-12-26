@@ -99,22 +99,24 @@ class helper {
     }
 
     /**
-     * Students the current user can see (honours separate groups mode).
+     * Students a user can see (honours separate groups mode).
      *
      * @param \stdClass $course
      * @param \context_course $context
+     * @param int|null $userid Default, the current user.
      * @return int[]|null null = all.
      */
-    public static function allowed_userids(\stdClass $course, \context_course $context): ?array {
+    public static function allowed_userids(\stdClass $course, \context_course $context, ?int $userid = null): ?array {
         global $USER;
+        $userid = $userid ?? (int) $USER->id;
         if (
             groups_get_course_groupmode($course) != SEPARATEGROUPS
-                || has_capability('moodle/site:accessallgroups', $context)
+                || has_capability('moodle/site:accessallgroups', $context, $userid)
         ) {
             return null;
         }
         $ids = [];
-        foreach (array_keys(groups_get_all_groups($course->id, $USER->id, 0, 'g.id')) as $groupid) {
+        foreach (array_keys(groups_get_all_groups($course->id, $userid, 0, 'g.id')) as $groupid) {
             foreach (self::group_member_ids((int) $groupid) as $uid) {
                 $ids[$uid] = $uid;
             }

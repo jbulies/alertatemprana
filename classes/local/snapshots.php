@@ -222,7 +222,12 @@ class snapshots {
                 continue;
             }
             if (!empty($cfg['notify_teachers']) && is_enrolled($context, $guide, 'local/alertatemprana:receivealerts', true)) {
-                continue;
+                // As a teacher they are already notified about the students they see in the course (separate groups).
+                $allowed = helper::allowed_userids($course, $context, (int) $gid);
+                $list = $allowed === null ? [] : array_diff_key($list, array_flip($allowed));
+                if (!$list) {
+                    continue;
+                }
             }
             $lang = !empty($guide->lang) && get_string_manager()->translation_exists($guide->lang)
                 ? $guide->lang : current_language();
@@ -271,17 +276,23 @@ class snapshots {
         if (!empty($cfg['notify_teachers'])) {
             $recipients = get_enrolled_users($context, 'local/alertatemprana:receivealerts', 0, 'u.*', null, 0, 0, true);
             foreach ($recipients as $teacher) {
+                // With separate groups, only the students that the teacher sees on the screen.
+                $allowed = helper::allowed_userids($course, $context, (int) $teacher->id);
+                $list = $allowed === null ? $newreds : array_intersect_key($newreds, array_flip($allowed));
+                if (!$list) {
+                    continue;
+                }
                 $lang = !empty($teacher->lang) && get_string_manager()->translation_exists($teacher->lang)
                     ? $teacher->lang : current_language();
                 // The sentences of the factors are generated in the language of whoever receives the notification.
                 $previous = force_current_language($lang);
                 $lines = [];
-                foreach ($newreds as $uid => $r) {
+                foreach ($list as $uid => $r) {
                     $factors = helper::factors($r, 1);
                     $lines[] = '- ' . fullname($students[$uid]) . ' (' . $r['score'] . ')' . ($factors ? ': ' . $factors[0] : '');
                 }
                 $sm = get_string_manager();
-                $a = (object) ['n' => count($newreds), 'course' => format_string($course->shortname)];
+                $a = (object) ['n' => count($list), 'course' => format_string($course->shortname)];
                 $body = $sm->get_string('alert_body', 'local_alertatemprana', $a, $lang) . "\n\n" . implode("\n", $lines);
                 $subject = $sm->get_string('alert_subject', 'local_alertatemprana', $a, $lang);
                 $linkname = $sm->get_string('view_students', 'local_alertatemprana', null, $lang);

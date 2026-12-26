@@ -251,7 +251,7 @@ class xlsx_exports {
                 $line[] = $guidenames[$uid] ?? '';
             }
             $line = array_merge($line, [$r['score'] !== null ? (float) $r['score'] : null,
-                helper::level_name($r['level']), $r['neverseen'] ? null : (int) $r['daysinactive'],
+                helper::level_name($r['level']), $r['neverseen'] ? null : $r['daysinactive'],
                 $r['neverseen'] ? get_string('never') : self::d($r['lastaccess']), $r['gradeavg'] !== null ? round(
                     $r['gradeavg'],
                     1
@@ -515,7 +515,7 @@ class xlsx_exports {
             $rows[] = [++$n, $u->lastname, $u->firstname, implode(', ', $usergroups[$uid] ?? []), (float) $r['score'],
                 helper::level_name($r['level']),
                 $urgent ? self::s('urgent') : '',
-                implode('; ', helper::factors($r, 3)), $r['neverseen'] ? get_string('never') : (int) $r['daysinactive'],
+                implode('; ', helper::factors($r, 3)), $r['neverseen'] ? get_string('never') : $r['daysinactive'],
                 $r['gradeavg'] !== null ? round($r['gradeavg'], 1) : null,
                     $rec ? helper::status_name($rec->status) : self::s('xl_nofollowup'),
                 $rec ? self::d((int) $rec->timecreated) : null, $rec &&
@@ -611,7 +611,7 @@ class xlsx_exports {
                     if (isset($by[$r['level']])) {
                         $by[$r['level']]++;
                     }
-                    if (!$r['neverseen']) {
+                    if (!$r['neverseen'] && $r['daysinactive'] !== null) {
                         $days[] = (float) $r['daysinactive'];
                     }
                     if ($r['gradeavg'] !== null) {
@@ -696,7 +696,7 @@ class xlsx_exports {
         $edges = [[0, 2], [3, 6], [7, 13], [14, 29], [30, 9999]];
         $cnt = array_fill(0, count($edges), 0);
         foreach ($users as $r) {
-            if ($r['neverseen']) {
+            if ($r['neverseen'] || $r['daysinactive'] === null) {
                 continue;
             }
             foreach ($edges as $i => [$lo, $hi]) {
@@ -1093,7 +1093,7 @@ class xlsx_exports {
             $e = $exps[$uid] ?? null;
             $rows[] = [$u->lastname, $u->firstname, implode(', ', $usergroups[$uid] ?? []), (float) $r['score'],
                 helper::level_name($r['level']),
-                implode('; ', helper::factors($r, 3)), $r['neverseen'] ? get_string('never') : (int) $r['daysinactive'],
+                implode('; ', helper::factors($r, 3)), $r['neverseen'] ? get_string('never') : $r['daysinactive'],
                 !empty($e['exp']) ? self::s('tracked_hasexp') : self::s('tracked_noexp'), self::s('xl_open')];
             $order[] = $uid;
         }
@@ -1890,7 +1890,7 @@ class xlsx_exports {
             [self::s('guide_role_guide'), $ctx['guide'] !== '' ? $ctx['guide'] : self::s('guide_noguide')],
             [self::s('xl_enrolsince'), self::d($r['enrolsince'] ?? null)],
             [self::s('xl_lastaccess'), $r['neverseen'] ? get_string('never') : self::dt((int) $r['lastaccess'])],
-            [self::s('csv_daysinactive'), $r['neverseen'] ? null : (int) $r['daysinactive']],
+            [self::s('csv_daysinactive'), $r['neverseen'] ? null : $r['daysinactive']],
             [self::s('score'), $r['score'] !== null ? (float) $r['score'] : null],
             [self::s('csv_level'), $ctx['levelname']],
             [self::s('xl_rank'), $rank ? $rank . ' / ' . count($classscores) : ''],

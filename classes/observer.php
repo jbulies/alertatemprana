@@ -154,6 +154,8 @@ class observer {
         // Grades per question and history.
         \local_alertatemprana\local\qexam::delete_user($userid);
         $DB->delete_records('local_alertatemprana_hist', ['userid' => $userid]);
+        // Plugin usage.
+        $DB->delete_records('local_alertatemprana_usage', ['userid' => $userid]);
     }
 
     /**

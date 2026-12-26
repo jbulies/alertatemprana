@@ -87,9 +87,22 @@ class reviews {
         // Recipients: the author if they can still follow up; otherwise, the teachers who receive notifications.
         $fallback = null;
         $byrecipient = [];
+        $assigned = [];
+        // With separate groups, nobody is notified about a student they do not see in the course.
+        $allowed = [];
+        $sees = function (int $uid, int $studentid) use ($course, $context, &$allowed): bool {
+            if (!array_key_exists($uid, $allowed)) {
+                $ids = helper::allowed_userids($course, $context, $uid);
+                $allowed[$uid] = $ids === null ? null : array_flip($ids);
+            }
+            return $allowed[$uid] === null || isset($allowed[$uid][$studentid]);
+        };
         foreach ($items as $item) {
             $to = [];
-            if ($item['author'] && is_enrolled($context, $item['author'], 'local/alertatemprana:followup', true)) {
+            if (
+                $item['author'] && is_enrolled($context, $item['author'], 'local/alertatemprana:followup', true)
+                && $sees($item['author'], $item['userid'])
+            ) {
                 $to = [$item['author']];
             } else {
                 if ($fallback === null) {
@@ -104,7 +117,10 @@ class reviews {
                         true
                     ));
                 }
-                $to = $fallback;
+                $to = array_filter($fallback, fn($uid) => $sees((int) $uid, $item['userid']));
+            }
+            if ($to) {
+                $assigned[] = $item;
             }
             foreach ($to as $uid) {
                 $byrecipient[(int) $uid][] = $item;
@@ -154,8 +170,8 @@ class reviews {
             $sent++;
         }
 
-        // Each overdue item is notified only once.
-        foreach ($items as $item) {
+        // Each overdue item is notified only once; the ones without anybody to notify wait for a recipient.
+        foreach ($assigned as $item) {
             if ($item['type'] === 'review') {
                 $DB->set_field('local_alertatemprana_fup', 'reviewnotified', 1, ['id' => $item['id']]);
             } else {

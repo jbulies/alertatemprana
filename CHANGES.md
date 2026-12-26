@@ -3,6 +3,22 @@
 To upgrade, copy the plugin folder over the previous one and visit *Site administration → Notifications*.
 In brackets, the internal version number that each upgrade step applies.
 
+## 0.34.1 (2026122600)
+
+- **A quiz still to be graded is no longer a 0.** An attempt with questions waiting for the teacher (essays) counts
+  neither as failed nor as without result until it has a grade.
+- **Ended courses whose logs Moodle already deleted:** the last access stored by Moodle is used and, if it is later than
+  the end of the course, access shows *no data*. Before, everybody appeared as never having entered and at high risk.
+- **The history respects the scales:** an assessment passed with a Moodle scale is stored as passed. Closings already
+  stored do not change by themselves.
+- **Notices respect separate groups:** each teacher is only notified about the students they see in the course, both in
+  the high risk notices and in those of overdue reviews and measures.
+- **The course settings are saved with a pass mark of 75 % or more** also without the Cuban profile: a hidden field
+  prevented it without showing any error.
+- Dismissing alerts in bulk no longer accepts a date in the past, as already happened with a single one.
+- When a user is deleted, their plugin usage records are deleted too.
+- The initials of users without a picture are round again, and the week numbers of the activity map sit under their column.
+
 ## 0.34.0 (2026122500)
 
 - **Recesses: days without classes do not count.** When classes stop during the course, the management suspends them

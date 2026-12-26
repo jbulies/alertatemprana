@@ -61,7 +61,7 @@ class history {
         foreach ($DB->get_records(self::TABLE, ['courseid' => $cid, 'cyclestart' => $cyclestart], '', 'userid, id, closed') as $r) {
             $existing[(int) $r->userid] = $r;
         }
-        $evals = self::evaluations($cid, $data, $uids);
+        $evals = self::evaluations($cid, $data, $uids, (float) $cfg['passpercent']);
         $totals = coursetotals::bulk($cid, $uids, (float) $cfg['passpercent']);
         // The highest risk, only until the activity really ended (the weeks without classes do not count).
         $risk = self::risk_summary($cid, (int) ($data['meta']['timeline']['activityend'] ?? 0));
@@ -144,14 +144,17 @@ class history {
      * @param int $courseid
      * @param array $data Result of the course calculator.
      * @param int[] $userids
+     * @param float $passpercent Pass percentage of the settings.
      * @return array[] userid => [total, failed]
      */
-    private static function evaluations(int $courseid, array $data, array $userids): array {
+    private static function evaluations(int $courseid, array $data, array $userids, float $passpercent): array {
         global $DB;
         $meta = $data['meta'];
         $pass = [];
+        $scales = [];
         foreach ($meta['items'] as $iid => $item) {
             $pass[(int) $iid] = (float) $item['passpct'];
+            $scales[(int) $iid] = $item['scale'] ?? null;
         }
         if (!empty($meta['quizzes'])) {
             $quizitems = $DB->get_records_menu(
@@ -185,7 +188,10 @@ class history {
             if ($range <= 0 || $hidden($g->hidden) || $hidden($g->itemhidden) || $hidden($g->cathidden ?? 0)) {
                 continue;
             }
-            $pct = 100 * ((float) $g->finalgrade - (float) $g->grademin) / $range;
+            // With a scale, the equivalent percentage, as in the risk calculation.
+            $scale = $scales[(int) $g->itemid] ?? null;
+            $pct = $scale ? scales::pct((float) $g->finalgrade, $scale['count'], $scale['pass'], $passpercent)
+                : 100 * ((float) $g->finalgrade - (float) $g->grademin) / $range;
             $uid = (int) $g->userid;
             $out[$uid] = $out[$uid] ?? ['total' => 0, 'failed' => 0];
             $out[$uid]['total']++;
