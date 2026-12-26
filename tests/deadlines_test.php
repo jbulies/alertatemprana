@@ -253,6 +253,8 @@ final class deadlines_test extends \advanced_testcase {
      * The stored result is recalculated when an override or a group changes.
      */
     public function test_events_recalculate(): void {
+        // The observers wait for the transaction, and with PostgreSQL PHPUnit runs each test inside one.
+        $this->preventResetByRollback();
         $assign = $this->activity('assign');
         $uid = (int) $this->users[1]->id;
         $state = fn() => calculator::get_course_result($this->course)['users'][$uid]['assignstate'][$assign];
