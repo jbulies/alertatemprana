@@ -44,4 +44,4 @@ early warning, at-risk students, learning analytics, student retention, dropout,
 
 ## Screenshots
 
-`docs/img/summary.png`, `docs/img/student.png`, `docs/img/follow-up.png`, `docs/img/site-overview.png`, `docs/img/validation.png`.
+`docs/img/summary.png`, `docs/img/student.png`, `docs/img/follow-up.png`, `docs/img/site-overview.png`, `docs/img/my-year.png`, `docs/img/item-analysis.png`, `docs/img/validation.png`.

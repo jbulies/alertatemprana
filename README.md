@@ -8,7 +8,7 @@
 <p align="center">
   <img alt="Moodle 5.0+" src="https://img.shields.io/badge/Moodle-5.0%2B-f98012?logo=moodle&logoColor=white">
   <img alt="PHP 8.3" src="https://img.shields.io/badge/PHP-8.3-777bb4?logo=php&logoColor=white">
-  <img alt="Version 0.38.0" src="https://img.shields.io/badge/version-0.38.0%20beta-0e7c7b">
+  <img alt="Version 0.38.1" src="https://img.shields.io/badge/version-0.38.1%20beta-0e7c7b">
   <a href="https://github.com/jbulies/alertatemprana/actions/workflows/ci.yml"><img alt="Tests" src="https://github.com/jbulies/alertatemprana/actions/workflows/ci.yml/badge.svg"></a>
   <img alt="License GPL v3" src="https://img.shields.io/badge/license-GPL%20v3-6b7c8a">
   <a href="https://doi.org/10.5281/zenodo.25128498"><img alt="DOI" src="https://zenodo.org/badge/DOI/10.5281/zenodo.25128498.svg"></a>
@@ -38,10 +38,14 @@ It is only for teachers and management: students do not see their score.
 <table>
   <tr>
     <td width="50%"><img src="docs/img/student.png" alt="Student record with the score breakdown"><br><sub><b>Student record.</b> Why they have that score and their weekly evolution.</sub></td>
-    <td width="50%"><img src="docs/img/follow-up.png" alt="Follow-up with pending reviews and measures"><br><sub><b>Follow-up.</b> Statuses, next reviews and overdue measures.</sub></td>
+    <td width="50%"><img src="docs/img/follow-up.png" alt="Follow-up with the students to attend and the status of each case"><br><sub><b>Follow-up.</b> The to-do list: who to attend, with their reasons, and the status of each case.</sub></td>
   </tr>
   <tr>
     <td width="50%"><img src="docs/img/site-overview.png" alt="Site overview: risk per year, follow-up and what was failed"><br><sub><b>Management view.</b> Risk per year, students without follow-up and what was failed, with each year coordinator.</sub></td>
+    <td width="50%"><img src="docs/img/my-year.png" alt="Year coordinator view: figures, risk by course and risk by group"><br><sub><b>My year.</b> The year coordinator and the class tutors see their students in all their courses.</sub></td>
+  </tr>
+  <tr>
+    <td width="50%"><img src="docs/img/item-analysis.png" alt="Item analysis: results by group, pass rates and charts"><br><sub><b>Item analysis.</b> Results of any assessment by group, with its charts and highlights.</sub></td>
     <td width="50%"><img src="docs/img/validation.png" alt="Validation with ROC curve and confusion matrix"><br><sub><b>Validation.</b> Did the alert anticipate who failed? (simulated data)</sub></td>
   </tr>
 </table>

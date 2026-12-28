@@ -3,6 +3,13 @@
 To upgrade, copy the plugin folder over the previous one and visit *Site administration → Notifications*.
 In brackets, the internal version number that each upgrade step applies.
 
+## 0.38.1 (2026122800)
+
+- **Figure cards with the same height.** When the cards take several rows, all of them are as tall as the tallest one, on
+  phones, tablets and computers.
+- **Item analysis: each band with its own colour.** With grade letters or scales, *Grades by group* (also in the Excel file)
+  showed almost all the passing bands in the same green. They now go from dark green to amber, and the failing ones are red.
+
 ## 0.38.0 (2026122604)
 
 - **Site overview: the cards open their list.** High risk, medium risk, without follow-up, failed courses and failed

@@ -8,7 +8,7 @@
 <p align="center">
   <img alt="Moodle 5.0+" src="https://img.shields.io/badge/Moodle-5.0%2B-f98012?logo=moodle&logoColor=white">
   <img alt="PHP 8.3" src="https://img.shields.io/badge/PHP-8.3-777bb4?logo=php&logoColor=white">
-  <img alt="Versión 0.38.0" src="https://img.shields.io/badge/versión-0.38.0%20beta-0e7c7b">
+  <img alt="Versión 0.38.1" src="https://img.shields.io/badge/versión-0.38.1%20beta-0e7c7b">
   <a href="https://github.com/jbulies/alertatemprana/actions/workflows/ci.yml"><img alt="Pruebas" src="https://github.com/jbulies/alertatemprana/actions/workflows/ci.yml/badge.svg"></a>
   <img alt="Licencia GPL v3" src="https://img.shields.io/badge/licencia-GPL%20v3-6b7c8a">
   <a href="https://doi.org/10.5281/zenodo.25128498"><img alt="DOI" src="https://zenodo.org/badge/DOI/10.5281/zenodo.25128498.svg"></a>
@@ -38,10 +38,14 @@ Es solo para profesores y dirección: el estudiante no ve su puntaje.
 <table>
   <tr>
     <td width="50%"><img src="../img/student.png" alt="Ficha del estudiante con el desglose del puntaje"><br><sub><b>Ficha del estudiante.</b> Por qué tiene ese puntaje y su evolución semanal.</sub></td>
-    <td width="50%"><img src="../img/follow-up.png" alt="Seguimiento con revisiones y medidas pendientes"><br><sub><b>Seguimiento.</b> Estados, próximas revisiones y medidas vencidas.</sub></td>
+    <td width="50%"><img src="../img/follow-up.png" alt="Seguimiento con los estudiantes por atender y el estado de cada caso"><br><sub><b>Seguimiento.</b> La lista de tareas: a quién atender, con sus motivos, y el estado de cada caso.</sub></td>
   </tr>
   <tr>
     <td width="50%"><img src="../img/site-overview.png" alt="Panorama del sitio: riesgo por año, seguimiento y lo desaprobado"><br><sub><b>Vista de la dirección.</b> Riesgo por año, estudiantes sin seguimiento y lo desaprobado, con su coordinador de año.</sub></td>
+    <td width="50%"><img src="../img/my-year.png" alt="Vista del coordinador de año: cifras, riesgo por asignatura y riesgo por grupo"><br><sub><b>Mi año.</b> El coordinador de año y los tutores ven a sus estudiantes en todas sus asignaturas.</sub></td>
+  </tr>
+  <tr>
+    <td width="50%"><img src="../img/item-analysis.png" alt="Análisis de una evaluación: resultados por grupo, aprobados y gráficos"><br><sub><b>Análisis de evaluaciones.</b> Resultados de cualquier evaluación por grupo, con sus gráficos y lo más destacado.</sub></td>
     <td width="50%"><img src="../img/validation.png" alt="Validación con curva ROC y matriz de confusión"><br><sub><b>Validación.</b> ¿Anticipó la alerta a quienes suspendieron? (datos simulados)</sub></td>
   </tr>
 </table>

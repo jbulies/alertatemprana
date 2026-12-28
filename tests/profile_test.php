@@ -19,6 +19,7 @@ namespace local_alertatemprana;
 use local_alertatemprana\local\itemanalysis;
 use local_alertatemprana\local\profile;
 use local_alertatemprana\local\scales;
+use local_alertatemprana\local\views;
 
 /**
  * Institutional profile and bands of the item analysis.
@@ -31,6 +32,7 @@ use local_alertatemprana\local\scales;
 #[\PHPUnit\Framework\Attributes\CoversClass(profile::class)]
 #[\PHPUnit\Framework\Attributes\CoversClass(itemanalysis::class)]
 #[\PHPUnit\Framework\Attributes\CoversClass(scales::class)]
+#[\PHPUnit\Framework\Attributes\CoversClass(views::class)]
 final class profile_test extends \advanced_testcase {
     /**
      * A new installation stays in General and without notice; choosing a profile confirms it.
@@ -113,5 +115,26 @@ final class profile_test extends \advanced_testcase {
         profile::set(profile::CUBA);
         $this->assertSame(2, scales::pass_value($nopass));
         $this->assertSame([40.0, 60.0, 80.0, 100.0], array_map(fn($v) => (float) scales::pct($v, 4, 2, 60), [1, 2, 3, 4]));
+    }
+    /**
+     * Each band of the item analysis has its own colour, whatever the order and the number of bands.
+     */
+    public function test_band_colors(): void {
+        // Letters: dark green to amber if they pass, red if not.
+        $colors = views::band_colors(['A' => 90.0, 'B' => 80.0, 'C' => 70.0, 'D' => 60.0, 'F' => 0.0], 60);
+        $this->assertSame(['A' => '#14633f', 'B' => '#2f8f5b', 'C' => '#a9c64a', 'D' => '#e8a317', 'F' => '#c8372d'], $colors);
+        // A scale, from the lowest to the highest option: the same order as it came.
+        $colors = views::band_colors([1 => 0.0, 2 => 50.0, 3 => 100.0], 50);
+        $this->assertSame([1 => '#c8372d', 2 => '#e8a317', 3 => '#14633f'], $colors);
+        $this->assertSame([1 => '#c8372d', 2 => '#2f8f5b'], views::band_colors([1 => 0.0, 2 => 100.0], 60));
+        // The eleven default letters of Moodle, and several failing bands: none repeated.
+        $letters = [93.0, 90.0, 87.0, 83.0, 80.0, 77.0, 73.0, 70.0, 67.0, 60.0, 0.0];
+        foreach ([60, 75, 100] as $passpct) {
+            $colors = views::band_colors($letters, $passpct);
+            $this->assertCount(11, array_unique($colors));
+            foreach ($colors as $color) {
+                $this->assertMatchesRegularExpression('/^#[0-9a-f]{6}$/', $color);
+            }
+        }
     }
 }

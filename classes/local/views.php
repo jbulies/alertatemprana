@@ -1469,19 +1469,16 @@ class views {
             ];
         }
 
-        // Colour of each band: with 5/4/3/2, the usual one; otherwise, green if it passes and red if not.
+        // Colour of each band: with 5/4/3/2, the usual one; otherwise, one of its own from its percentage.
         if ($grades) {
             $catcolors = [5 => '#14633f', 4 => self::LEVEL_COLORS[1], 3 => self::LEVEL_COLORS[2], 2 => self::LEVEL_COLORS[3]];
         } else {
-            $catcolors = [];
             $n = $isscale ? count($a['options']) : 0;
-            $first = true;
+            $bandpcts = [];
             foreach (array_keys($a['labels']) as $key) {
-                $bandpct = $isscale ? ($n > 1 ? 100 * ($key - 1) / ($n - 1) : 100) : $a['bounds'][$key];
-                $pass = $bandpct >= $a['passpct'] - 1e-6;
-                $catcolors[$key] = $pass ? ($first ? '#14633f' : self::LEVEL_COLORS[1]) : self::LEVEL_COLORS[3];
-                $first = false;
+                $bandpcts[$key] = (float) ($isscale ? ($n > 1 ? 100 * ($key - 1) / ($n - 1) : 100) : $a['bounds'][$key]);
             }
+            $catcolors = self::band_colors($bandpcts, (float) $a['passpct']);
         }
 
         // Chart: students per band in each group.
@@ -1686,6 +1683,45 @@ class views {
             'qa' => qviews::section($course, $context, $a, $qgroup),
         ]);
         return $ctx;
+    }
+
+    /**
+     * A different colour for each band of the item analysis: the passing ones, from dark green (the best) to amber (the one
+     * that just passes); the failing ones, from light to dark red.
+     *
+     * @param float[] $bandpcts Band => its percentage of the maximum grade.
+     * @param float $passpct Percentage to pass.
+     * @return string[] Band => colour (#rrggbb), in the same order
+     */
+    public static function band_colors(array $bandpcts, float $passpct): array {
+        $sorted = $bandpcts;
+        arsort($sorted);
+        $pass = array_keys(array_filter($sorted, fn($pct) => $pct >= $passpct - 1e-6));
+        $fail = array_keys(array_filter($sorted, fn($pct) => $pct < $passpct - 1e-6));
+        $colors = [];
+        $scales = [
+            [$pass, ['#14633f', self::LEVEL_COLORS[1], '#a9c64a', self::LEVEL_COLORS[2]], self::LEVEL_COLORS[1]],
+            [$fail, ['#e8857b', self::LEVEL_COLORS[3], '#7d1a13'], self::LEVEL_COLORS[3]],
+        ];
+        foreach ($scales as [$keys, $stops, $single]) {
+            $last = count($keys) - 1;
+            foreach ($keys as $i => $key) {
+                if (!$last) {
+                    $colors[$key] = $single;
+                    continue;
+                }
+                // Position among the reference colours, and mixture of the two around it.
+                $pos = $i / $last * (count($stops) - 1);
+                $from = min((int) floor($pos), count($stops) - 2);
+                $rgb = array_map(
+                    fn($x, $y) => (int) round($x + ($y - $x) * ($pos - $from)),
+                    sscanf($stops[$from], '#%02x%02x%02x'),
+                    sscanf($stops[$from + 1], '#%02x%02x%02x')
+                );
+                $colors[$key] = vsprintf('#%02x%02x%02x', $rgb);
+            }
+        }
+        return array_replace($bandpcts, $colors);
     }
 
     /**
