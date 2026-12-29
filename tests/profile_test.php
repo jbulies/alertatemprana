@@ -137,4 +137,30 @@ final class profile_test extends \advanced_testcase {
             }
         }
     }
+
+    /**
+     * Cuban terms to import: the ones still with the text of the plugin, not the imported ones nor those the site
+     * customised with its own text.
+     */
+    public function test_pending_terms(): void {
+        $original = ['a' => 'grupo', 'b' => 'tutor', 'c' => 'nota', 'd' => 'igual'];
+        $terms = ['a' => 'brigada', 'b' => 'guía', 'c' => 'evaluación', 'd' => 'igual', 'e' => 'retirado'];
+        $this->assertSame(['a', 'b', 'c'], profile::pending_terms($terms, $original, $original));
+        // One imported and one customised by the site.
+        $current = ['a' => 'brigada', 'b' => 'mentor'] + $original;
+        $this->assertSame(['c'], profile::pending_terms($terms, $original, $current));
+        $this->assertSame([], profile::pending_terms($terms, $original, $terms));
+    }
+
+    /**
+     * In a site that has not imported anything, all the terms of the file that change a text are to be imported.
+     */
+    public function test_cuban_terms_pending(): void {
+        if (!is_readable(__DIR__ . '/../lang/es/local_alertatemprana.php')) {
+            $this->markTestSkipped('Spanish not in the package');
+        }
+        $pending = profile::cuban_terms_pending();
+        $this->assertContains('term_group', $pending);
+        $this->assertContains('fup_note_desc', $pending);
+    }
 }

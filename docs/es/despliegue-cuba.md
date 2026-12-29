@@ -29,7 +29,7 @@ Si el sitio ya tenía el plugin de una versión anterior, aparece un aviso amari
 
 El plugin dice por defecto «grupo», «profesor tutor» y «coordinador de año». Para que diga **brigada**, **profesor guía** y **jefe de año**:
 
-1. En la página de ajustes del plugin, con el perfil cubano, un aviso ofrece **Descargue el archivo de términos** (también está en el ZIP: `terminology/cuba/local_alertatemprana.php`).
+1. En la página de ajustes del plugin, con el perfil cubano, usa el enlace **Descargue el archivo de términos** (también está en el ZIP: `terminology/cuba/local_alertatemprana.php`). El enlace está siempre ahí y, si una versión nueva trae términos sin importar, un aviso amarillo dice cuántos: repite entonces la importación.
 2. Pulsa el enlace **Personalización de idioma → Importar cadenas personalizadas** del mismo aviso (o ve a *Administración del sitio → Idioma → Personalización de idioma*, elige **Español (es)** y pulsa **Importar cadenas personalizadas**). Moodle actualiza primero su copia del paquete de idioma, con una barra de progreso, y después abre la importación.
 3. Sube el archivo y confirma. Todas las cadenas deben salir en verde; si alguna dice «no encontrada», Moodle no actualizó su copia: vuelve al paso 2.
 4. Pulsa **Guardar los cambios en el paquete de idioma**.

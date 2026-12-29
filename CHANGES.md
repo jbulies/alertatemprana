@@ -16,8 +16,9 @@ In brackets, the internal version number that each upgrade step applies.
   written notes should know.
 - **Student page on tablets and medium windows:** the score and the buttons no longer cover the details of the student; the
   buttons go to the next line when there is no room.
-
-To use the Cuban terminology in the corrected texts, import its file again.
+- **Cuban profile: the links to download and import the terms are always in the plugin settings.** They disappeared after the
+  first import, although later versions brought new terms. A notice says how many are still to be imported, as after
+  this upgrade; the ones the site customised with its own text do not count.
 
 ## 0.38.1 (2026122800)
 

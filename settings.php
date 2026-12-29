@@ -71,19 +71,29 @@ if ($hassiteconfig) {
         );
         $profile->set_updatedcallback([\local_alertatemprana\local\profile::class, 'confirm']);
         $settings->add($profile);
-        // With the Cuban profile, the terms (brigada, profesor guía, jefe de año) are imported separately.
-        if (\local_alertatemprana\local\profile::is_cuba() && !\local_alertatemprana\local\profile::cuban_terms_imported()) {
+        // With the Cuban profile, the terms (brigada, profesor guía, jefe de año) are imported separately. The links are always
+        // there, because a new version can bring more terms; the notice stands out while there are any to import.
+        if (
+            \local_alertatemprana\local\profile::is_cuba()
+            && is_readable(\local_alertatemprana\local\profile::cuban_terms_file())
+        ) {
+            $pending = count(\local_alertatemprana\local\profile::cuban_terms_pending());
+            $terms = get_string('set_cubanterms', 'local_alertatemprana', (object) [
+                'download' => (new moodle_url('/local/alertatemprana/terms.php'))->out(),
+                // Like Moodle's own "Import custom strings" button: refresh the language pack copy first, so that
+                // the strings added by the last upgrade are found, then open the import.
+                'import' => (new moodle_url('/admin/tool/customlang/index.php', [
+                    'action' => 'checkout', 'lng' => 'es', 'next' => 'import', 'sesskey' => sesskey(),
+                ]))->out(),
+            ]);
+            if ($pending) {
+                $terms = html_writer::tag('strong', get_string('set_cubanterms_pending', 'local_alertatemprana', $pending)) .
+                    ' ' . $terms;
+            }
             $settings->add(new admin_setting_heading(
                 'local_alertatemprana/cubanterms',
                 '',
-                html_writer::div(get_string('set_cubanterms', 'local_alertatemprana', (object) [
-                    'download' => (new moodle_url('/local/alertatemprana/terms.php'))->out(),
-                    // Like Moodle's own "Import custom strings" button: refresh the language pack copy first, so that
-                    // the strings added by the last upgrade are found, then open the import.
-                    'import' => (new moodle_url('/admin/tool/customlang/index.php', [
-                        'action' => 'checkout', 'lng' => 'es', 'next' => 'import', 'sesskey' => sesskey(),
-                    ]))->out(),
-                ]), 'alert alert-warning')
+                html_writer::div($terms, $pending ? 'alert alert-warning' : 'form-text text-muted mb-3')
             ));
         }
         $settings->add(new admin_setting_configcheckbox(

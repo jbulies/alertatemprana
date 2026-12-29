@@ -82,18 +82,42 @@ class profile {
     }
 
     /**
-     * Whether the Cuban terms are imported in the Spanish of the site.
+     * Strings of the Cuban terms file still to be imported in the Spanish of the site: all of them the first time, and
+     * later the ones added by each version of the plugin.
      *
-     * @return bool
+     * @return string[] Keys of the strings.
      */
-    public static function cuban_terms_imported(): bool {
-        $string = [];
+    public static function cuban_terms_pending(): array {
         if (!is_readable(self::cuban_terms_file())) {
-            return true; // Without the file there is nothing to import: no notice.
+            return [];
         }
+        $string = [];
         include(self::cuban_terms_file());
-        $now = get_string_manager()->get_string('term_group', 'local_alertatemprana', null, 'es');
-        return $now === ($string['term_group'] ?? null);
+        $manager = get_string_manager();
+        return self::pending_terms(
+            $string,
+            $manager->load_component_strings('local_alertatemprana', 'es', true, true),
+            $manager->load_component_strings('local_alertatemprana', 'es')
+        );
+    }
+
+    /**
+     * Terms that the site still shows with the text of the plugin. Those that the site customised with a text of its own
+     * do not count: that was a decision of the administration.
+     *
+     * @param string[] $terms Key => text of the terms file.
+     * @param string[] $original Key => text of the plugin, without customisation.
+     * @param string[] $current Key => text that the site shows.
+     * @return string[] Keys of the strings.
+     */
+    public static function pending_terms(array $terms, array $original, array $current): array {
+        $pending = [];
+        foreach ($terms as $key => $text) {
+            if (isset($original[$key]) && $text !== $original[$key] && ($current[$key] ?? null) === $original[$key]) {
+                $pending[] = $key;
+            }
+        }
+        return $pending;
     }
 
     /**

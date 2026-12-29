@@ -2272,7 +2272,8 @@ $string['review_subject'] = '{$a->course}: {$a->n} revisões ou medidas vencidas
 $string['review_update_measure'] = 'Atualizar medida';
 $string['score'] = 'Pontuação de risco';
 $string['scoretag'] = 'pontuação {$a}';
-$string['set_cubanterms'] = 'Os termos cubanos (brigada, professor guia, chefe de ano, avaliações com 2…) não estão importados em espanhol. <a href="{$a->download}">Descarregue o ficheiro de termos</a> e importe-o em <a href="{$a->import}">Personalização de idioma → Importar cadeias personalizadas</a>; depois guarde as alterações no pacote de idioma. Só altera os textos do Alerta precoce, não o resto do Moodle.';
+$string['set_cubanterms'] = 'Os termos cubanos (brigada, professor guia, chefe de ano, avaliações com 2…) importam-se à parte, em espanhol. <a href="{$a->download}">Descarregue o ficheiro de termos</a> e importe-o em <a href="{$a->import}">Personalização de idioma → Importar cadeias personalizadas</a>; depois guarde as alterações no pacote de idioma. Só altera os textos do Alerta precoce, não o resto do Moodle.';
+$string['set_cubanterms_pending'] = 'Termos cubanos por importar: {$a}.';
 $string['set_default_activedays'] = 'Dias ativos esperados';
 $string['set_default_activedays_desc'] = '';
 $string['set_default_amber'] = 'Limiar de risco médio';
