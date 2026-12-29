@@ -630,15 +630,19 @@ body.lat-page #fgroup_id_statusgroup .form-check-inline .lat-status {
     line-height: 1.35;
 }
 
-/* Student record */
+/* Student record: the buttons go to the next line when the details of the student would be left without width. */
 .lat-hero {
-    display: grid;
-    grid-template-columns: minmax(0, 1fr) auto auto;
+    display: flex;
+    flex-wrap: wrap;
     gap: 1rem 1.5rem;
     align-items: center;
     border-left: 8px solid var(--lv);
 }
+.lat-hero > * {
+    min-width: 0;
+}
 .lat-hero-who {
+    flex: 1 1 20rem;
     display: flex;
     align-items: center;
     gap: 1rem;
@@ -653,7 +657,7 @@ body.lat-page #fgroup_id_statusgroup .form-check-inline .lat-status {
     text-align: center;
 }
 .lat-forced {
-    grid-column: 1 / -1;
+    flex: 0 0 100%;
     margin: 0;
     padding: .5rem .75rem;
     font-size: .875rem;
@@ -664,7 +668,7 @@ body.lat-page #fgroup_id_statusgroup .form-check-inline .lat-status {
     overflow-wrap: anywhere;
 }
 .lat-reasons {
-    grid-column: 1 / -1;
+    flex: 0 0 100%;
     padding: .6rem .85rem;
     font-size: .9rem;
     background: var(--lat-overlay);
@@ -680,7 +684,7 @@ body.lat-page #fgroup_id_statusgroup .form-check-inline .lat-status {
     margin: .25rem 0;
 }
 .lat-thermo-wrap {
-    grid-column: 1 / -1;
+    flex: 0 0 100%;
     position: relative;
     padding: 1.7rem 0 1.3rem;
 }
@@ -742,8 +746,10 @@ body.lat-page #fgroup_id_statusgroup .form-check-inline .lat-status {
 }
 
 @media (max-width: 760px) {
-    .lat-hero {
-        grid-template-columns: minmax(0, 1fr);
+    .lat-hero-who,
+    .lat-hero-score,
+    .lat-hero-actions {
+        flex: 0 0 100%;
     }
 }
 .lat-comp {

@@ -1195,10 +1195,12 @@ class calculator {
                 $reason = $why;
             }
         }
-        // The signals add up: whoever both has days without entering and a low academic result rises to high. The
-        // low average and the failed assessments are the same signal (the grades): together they do not add up.
+        // The signals add up: whoever both reaches the high risk days without entering and has a low academic result rises
+        // to high. Where inactivity alone can reach high risk (online courses), the medium risk days are enough. The low
+        // average and the failed assessments are the same signal (the grades): together they do not add up.
         $academic = isset($triggered['performance']) || isset($triggered['failures']);
-        if (isset($triggered['inactivity']) && $academic && $floor < (int) $cfg['red']) {
+        $inactive = isset($triggered['inactivity']) && (empty($cfg['inactivecap']) || $days >= (int) $cfg['inactive_red']);
+        if ($inactive && $academic && $floor < (int) $cfg['red']) {
             $floor = (int) $cfg['red'];
             $reason = 'combined';
         }

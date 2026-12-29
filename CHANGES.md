@@ -3,6 +3,22 @@
 To upgrade, copy the plugin folder over the previous one and visit *Site administration → Notifications*.
 In brackets, the internal version number that each upgrade step applies.
 
+## 0.39.0 (2026122900)
+
+- **Fewer students at high risk because of a few days without logging in.** Inactivity and an academic signal (performance or
+  failed assessments) now add up to high risk from the *Days without access for high risk* of the course (14 by default),
+  not from the ones for medium risk (7). After upgrading, some students go down from high to medium risk. Whoever is at high
+  risk because of their grades alone stays there, and courses with *Inactivity alone reaches at most medium risk* turned off
+  (online courses) do not change.
+- **Corrected: who reads the follow-up note.** The form and the help of the history said that only the course teachers could
+  see it. The class tutor and the year coordinator of the student, management and administrators also read it, in the view of
+  the student across all their courses. Who can see it has not changed: only the text was wrong. Teachers who have already
+  written notes should know.
+- **Student page on tablets and medium windows:** the score and the buttons no longer cover the details of the student; the
+  buttons go to the next line when there is no room.
+
+To use the Cuban terminology in the corrected texts, import its file again.
+
 ## 0.38.1 (2026122800)
 
 - **Figure cards with the same height.** When the cards take several rows, all of them are as tall as the tallest one, on

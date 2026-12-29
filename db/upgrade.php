@@ -592,5 +592,13 @@ function xmldb_local_alertatemprana_upgrade($oldversion) {
         upgrade_plugin_savepoint(true, 2026122603, 'local', 'alertatemprana');
     }
 
+    if ($oldversion < 2026122900) {
+        // Inactivity and an academic signal add up from the high risk days: past results and today's snapshot again.
+        \cache::make('local_alertatemprana', 'results')->purge();
+        \cache::make('local_alertatemprana', 'pastresults')->purge();
+        \local_alertatemprana\task\refresh_today_task::queue();
+        upgrade_plugin_savepoint(true, 2026122900, 'local', 'alertatemprana');
+    }
+
     return true;
 }

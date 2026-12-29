@@ -8,7 +8,7 @@
 <p align="center">
   <img alt="Moodle 5.0+" src="https://img.shields.io/badge/Moodle-5.0%2B-f98012?logo=moodle&logoColor=white">
   <img alt="PHP 8.3" src="https://img.shields.io/badge/PHP-8.3-777bb4?logo=php&logoColor=white">
-  <img alt="Versión 0.38.1" src="https://img.shields.io/badge/versión-0.38.1%20beta-0e7c7b">
+  <img alt="Versión 0.39.0" src="https://img.shields.io/badge/versión-0.39.0%20beta-0e7c7b">
   <a href="https://github.com/jbulies/alertatemprana/actions/workflows/ci.yml"><img alt="Pruebas" src="https://github.com/jbulies/alertatemprana/actions/workflows/ci.yml/badge.svg"></a>
   <img alt="Licencia GPL v3" src="https://img.shields.io/badge/licencia-GPL%20v3-6b7c8a">
   <a href="https://doi.org/10.5281/zenodo.25128498"><img alt="DOI" src="https://zenodo.org/badge/DOI/10.5281/zenodo.25128498.svg"></a>
@@ -111,7 +111,7 @@ Cada indicador va de 0 (sin riesgo) a 1 (riesgo máximo). Los que no tienen dato
 **Pesos del libro de calificaciones.** Se respetan los pesos y las categorías del libro (media ponderada, media simple, natural…), de modo que un examen final pesa más que un seminario. Las evaluaciones con peso 0 y el crédito extra no cuentan.
 
 **Reglas.** Se evalúan por separado y todas las que se cumplen aparecen como motivo:
-- *Inactividad*: días sin acceso para riesgo medio y alto. Sola llega como máximo a riesgo medio: el alto exige además una señal académica (regla combinada) o el doble de días sin entrar. Donde Moodle acompaña a las clases presenciales, no entrar no es abandono si las notas van bien. En cursos en línea se desactiva (*La inactividad sola llega como máximo a riesgo medio*).
+- *Inactividad*: días sin acceso para riesgo medio y alto. Sola llega como máximo a riesgo medio: al llegar a los días de riesgo alto, el alto exige además una señal académica (regla combinada), o el doble de esos días sin entrar. Donde Moodle acompaña a las clases presenciales, no entrar no es abandono si las notas van bien. En cursos en línea se desactiva (*La inactividad sola llega como máximo a riesgo medio*).
 - *Rendimiento*: promedio por debajo del aprobado (medio) o de un umbral más bajo (alto).
 - *Evaluaciones desaprobadas*: 25 % del peso desaprobado (medio) o 50 % con al menos dos (alto).
 

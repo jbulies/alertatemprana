@@ -158,19 +158,32 @@ final class calculator_test extends \advanced_testcase {
     }
 
     /**
-     * The signals add up: inactivity and an academic rule at once raise to high; the two academic ones together, not.
+     * The signals add up: the high risk days without logging in and an academic rule at once raise to high; with fewer
+     * days, or the two academic ones together, not.
      */
     public function test_combined_rules(): void {
         $cfg = config::get($this->course->id);
         $amberdays = (int) $cfg['inactive_amber'];
+        $reddays = (int) $cfg['inactive_red'];
+        $this->assertSame([7, 14], [$amberdays, $reddays]);
         // Only failed (30 %): medium.
         [$score, $why] = calculator::apply_rules(10.0, 0, 70.0, 10, $cfg, 'running', 0.30, 3);
         $this->assertSame((float) $cfg['amber'], $score);
         $this->assertSame('failures', $why);
-        // Failed and days without logging in (in medium): high, by several signals.
-        [$score, $why] = calculator::apply_rules(10.0, $amberdays, 70.0, 10, $cfg, 'running', 0.30, 3);
+        // Failed and days without logging in, from the medium risk days to the day before the high risk ones: medium.
+        foreach ([$amberdays, $reddays - 1] as $days) {
+            [$score, $why] = calculator::apply_rules(10.0, $days, 70.0, 10, $cfg, 'running', 0.30, 3);
+            $this->assertSame((float) $cfg['amber'], $score, "$days days");
+            $this->assertNotSame('combined', $why, "$days days");
+        }
+        // From the high risk days: high, by several signals.
+        [$score, $why] = calculator::apply_rules(10.0, $reddays, 70.0, 10, $cfg, 'running', 0.30, 3);
         $this->assertSame((float) $cfg['red'], $score);
         $this->assertSame('combined', $why);
+        // Fewer days, but grades that are high risk on their own: high because of the grades.
+        [$score, $why] = calculator::apply_rules(10.0, $amberdays, 70.0, 10, $cfg, 'running', 0.60, 6);
+        $this->assertSame((float) $cfg['red'], $score);
+        $this->assertSame('failures', $why);
         // Low average and failed (same signal): still medium.
         [$score, $why] = calculator::apply_rules(10.0, 0, 50.0, 10, $cfg, 'running', 0.30, 3);
         $this->assertSame((float) $cfg['amber'], $score);
@@ -182,6 +195,14 @@ final class calculator_test extends \advanced_testcase {
         [$score, $why] = calculator::apply_rules(80.0, $amberdays, 70.0, 10, $cfg, 'running', 0.30, 3);
         $this->assertSame(80.0, $score);
         $this->assertNull($why);
+        // Where inactivity alone can reach high risk (online courses), the medium risk days are enough to add up.
+        $cfg['inactivecap'] = false;
+        [$score, $why] = calculator::apply_rules(10.0, $amberdays, 70.0, 10, $cfg, 'running', 0.30, 3);
+        $this->assertSame((float) $cfg['red'], $score);
+        $this->assertSame('combined', $why);
+        [$score, $why] = calculator::apply_rules(10.0, $amberdays - 1, 70.0, 10, $cfg, 'running', 0.30, 3);
+        $this->assertSame((float) $cfg['amber'], $score);
+        $this->assertSame('failures', $why);
     }
 
     /**

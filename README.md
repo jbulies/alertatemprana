@@ -8,7 +8,7 @@
 <p align="center">
   <img alt="Moodle 5.0+" src="https://img.shields.io/badge/Moodle-5.0%2B-f98012?logo=moodle&logoColor=white">
   <img alt="PHP 8.3" src="https://img.shields.io/badge/PHP-8.3-777bb4?logo=php&logoColor=white">
-  <img alt="Version 0.38.1" src="https://img.shields.io/badge/version-0.38.1%20beta-0e7c7b">
+  <img alt="Version 0.39.0" src="https://img.shields.io/badge/version-0.39.0%20beta-0e7c7b">
   <a href="https://github.com/jbulies/alertatemprana/actions/workflows/ci.yml"><img alt="Tests" src="https://github.com/jbulies/alertatemprana/actions/workflows/ci.yml/badge.svg"></a>
   <img alt="License GPL v3" src="https://img.shields.io/badge/license-GPL%20v3-6b7c8a">
   <a href="https://doi.org/10.5281/zenodo.25128498"><img alt="DOI" src="https://zenodo.org/badge/DOI/10.5281/zenodo.25128498.svg"></a>
@@ -116,7 +116,7 @@ Each indicator goes from 0 (no risk) to 1 (maximum risk). Those without enough d
 **Gradebook weights.** The weights and categories of the gradebook are respected (weighted mean, simple mean, natural…), so a final exam weighs more than a seminar. Assessments with weight 0 and extra credit do not count.
 
 **Rules.** They are evaluated separately and all those met appear as reasons:
-- *Inactivity*: days without access for medium and high risk. Alone it reaches at most medium risk: high also requires an academic signal (combined rule) or double the days without logging in. It can be turned off for online courses.
+- *Inactivity*: days without access for medium and high risk. Alone it reaches at most medium risk: on reaching the high-risk days, high also requires an academic signal (combined rule), or double those days without logging in. It can be turned off for online courses.
 - *Performance*: average below the pass mark (medium) or below a lower threshold (high).
 - *Failed assessments*: 25 % of the weight failed (medium) or 50 % with at least two (high).
 
