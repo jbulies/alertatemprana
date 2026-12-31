@@ -349,12 +349,14 @@ class usage {
             }
         }
         foreach (
-            helper::fetch('SELECT authorid, courseid, COUNT(1) AS n
+            helper::fetch('SELECT authorid, courseid, kind, COUNT(1) AS n
                              FROM {local_alertatemprana_gnote}
                             WHERE timecreated >= :from
-                         GROUP BY authorid, courseid', $p) as $r
+                         GROUP BY authorid, courseid, kind', $p) as $r
         ) {
-            $add((int) $r->authorid, (int) $r->courseid, 'notes', (int) $r->n);
+            // The note of a tutor about a course is not activity of the teachers of that course.
+            $cid = $r->kind === guidenotes::KIND_NOTICE ? (int) $r->courseid : 0;
+            $add((int) $r->authorid, $cid, 'notes', (int) $r->n);
         }
         foreach (
             helper::fetch('SELECT authorid, courseid, COUNT(1) AS n

@@ -70,6 +70,7 @@ class history {
             ['c' => $cid]
         );
         $latest = casehistory::latest($cid);
+        $actions = casehistory::archive($cid, $uids);
         $exps = $DB->get_records('local_alertatemprana_exp', ['courseid' => $cid], '', 'userid, id, seq');
         $dismissed = dismissals::active($cid);
         $cohorts = guides::course_cohorts($cid, $uids);
@@ -119,6 +120,7 @@ class history {
                 'expcode' => $exp ? expedientes::code($cid, (int) $exp->seq) : null,
                 'expdoc' => $doc ? json_encode($doc) : null,
                 'measures' => $doc ? json_encode(self::measure_counts($doc['measures'])) : null,
+                'actions' => $actions[$uid] ?? null,
                 'dismissed' => isset($dismissed[$uid]) ? (string) $dismissed[$uid]->reason : null,
                 'closed' => $close ? 1 : 0,
                 'timemodified' => $now,

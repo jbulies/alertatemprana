@@ -8,7 +8,7 @@
 <p align="center">
   <img alt="Moodle 5.0+" src="https://img.shields.io/badge/Moodle-5.0%2B-f98012?logo=moodle&logoColor=white">
   <img alt="PHP 8.3" src="https://img.shields.io/badge/PHP-8.3-777bb4?logo=php&logoColor=white">
-  <img alt="Version 0.39.0" src="https://img.shields.io/badge/version-0.39.0%20beta-0e7c7b">
+  <img alt="Version 0.40.0" src="https://img.shields.io/badge/version-0.40.0%20beta-0e7c7b">
   <a href="https://github.com/jbulies/alertatemprana/actions/workflows/ci.yml"><img alt="Tests" src="https://github.com/jbulies/alertatemprana/actions/workflows/ci.yml/badge.svg"></a>
   <img alt="License GPL v3" src="https://img.shields.io/badge/license-GPL%20v3-6b7c8a">
   <a href="https://doi.org/10.5281/zenodo.25128498"><img alt="DOI" src="https://zenodo.org/badge/DOI/10.5281/zenodo.25128498.svg"></a>
@@ -177,6 +177,7 @@ Each group (cohort of the year category) can have a **class tutor**, and each ye
 - **What they do not see:** grades the student cannot see yet, course contents, the full gradebook, or editing of follow-ups and risk files. The *Grades the class tutor sees* setting can show only the level or all graded assessments.
 - **Reports (Excel and PDF):** the *Group report* for the tutor and the *Year report* for the coordinator, designed to compare groups and courses.
 - **Notify the class tutor:** from the student record, the teacher sends a notice to the tutor of the group (or, if there is none, to the year coordinator). It arrives as a Moodle message and stays in the student's history.
+- **Notes from the tutor:** the tutor or the year coordinator writes about one course; its teacher gets a message, reads the note in the case history and finds it at the top of *Follow-up* until something is recorded. A private note is not shown to the course teachers. The page of the student joins follow-ups, measures, notices and notes, course by course.
 - **Tutor notes, optional daily notification and weekly summary** (names and figures only, never grades or follow-up texts).
 - **Recesses:** when classes stop during the course, the manager suspends them on the whole site or in some categories (*All courses → Recesses*). Days without classes do not count as inactivity nor as days without follow-up, and no notices or weekly summaries are sent; grades still count.
 - **Plugin usage:** with usage tracking enabled (off by default), the *Early warning usage* page shows who uses the plugin, per person and per course, and its effect on high risk cases.
@@ -191,6 +192,7 @@ Each group (cohort of the year category) can have a **class tutor**, and each ye
 
 - **Follow-up:** "What happened?" in the teacher's words (contacted, no reply, monitoring, resolved), note of what was discussed, a proposed review date and message to the student. The Follow-up screen is a to-do list: students to attend (including relapses), cases to review and open cases. Overdue reviews and measures are flagged, notified and shown to the tutor.
 - **Case history:** follow-ups, risk file, measures and dismissed alerts in a single timeline.
+- **Continuation sheet:** prints only the chosen measures, to add them to a risk file that is already signed.
 - **Evolution and interventions:** the evolution chart marks the weeks when someone acted, to see how the risk changed after each intervention.
 - **Dismiss an alert:** false alarm, sick leave, rotation, repeating student, leave or another reason, with an optional end date. The score is still calculated, but the student leaves the attention lists and the notifications.
 - **Bulk actions:** record follow-up, send a message, create risk files or dismiss alerts for several students at once.

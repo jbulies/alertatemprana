@@ -278,4 +278,133 @@ final class guidenotes_test extends \advanced_testcase {
         $this->assertStringContainsString('guides.php', $result['fixurl']);
         $this->assertSame(get_string('diag_guides_unused', 'local_alertatemprana'), $result['text']);
     }
+
+    /**
+     * A note about a course reaches the teacher who carries the case, and without one, those who receive the alerts. It
+     * cannot be changed and does not count as a follow-up.
+     */
+    public function test_note_about_a_course_reaches_its_teacher(): void {
+        global $DB;
+        $this->preventResetByRollback();
+        $sid = (int) $this->student->id;
+        $cid = (int) $this->course->id;
+        $other = $this->getDataGenerator()->create_user();
+        $this->getDataGenerator()->enrol_user($other->id, $cid, 'editingteacher');
+        // Nobody carries the case yet: both teachers.
+        $this->assertEqualsCanonicalizing(
+            [(int) $this->teacher->id, (int) $other->id],
+            array_map('intval', array_keys(guidenotes::teachers($this->course, $sid)))
+        );
+        $this->setUser($this->teacher);
+        \local_alertatemprana\local\followups::add($cid, $sid, 'contacted', 'Hablé con él.', null, null);
+        $before = \local_alertatemprana\local\casehistory::latest($cid)[$sid];
+
+        $sink = $this->redirectMessages();
+        $this->setUser($this->guide);
+        $id = guidenotes::add_note($sid, 'La familia está avisada.', $this->course);
+        $messages = $sink->get_messages();
+        $sink->close();
+        $this->assertCount(1, $messages);
+        $this->assertSame((int) $this->teacher->id, (int) $messages[0]->useridto);
+        $this->assertSame('tutornote', $messages[0]->eventtype);
+        $this->assertStringContainsString('La familia está avisada.', $messages[0]->fullmessage);
+        $note = $DB->get_record(guidenotes::TABLE, ['id' => $id]);
+        $this->assertSame($cid, (int) $note->courseid);
+        $this->assertFalse(guidenotes::can_edit($note));
+        $this->assertEquals($before, \local_alertatemprana\local\casehistory::latest($cid)[$sid]);
+        $this->assertSame([], guidenotes::recent_notices([$sid], 0));
+
+        // If the author carries the case, there is nobody else to notify.
+        $this->assertSame([], guidenotes::teachers($this->course, $sid, (int) $this->teacher->id));
+
+        // If the account of whoever carried the case is suspended, the note reaches the other teachers.
+        $DB->set_field('user', 'suspended', 1, ['id' => $this->teacher->id]);
+        $this->assertSame(
+            [(int) $other->id],
+            array_map('intval', array_keys(guidenotes::teachers($this->course, $sid)))
+        );
+    }
+
+    /**
+     * The teachers of the course read the note about it, never a private one nor that of another course. The text of a notice
+     * is only for whoever sent it.
+     */
+    public function test_what_the_teachers_of_the_course_read(): void {
+        $this->preventResetByRollback();
+        $this->redirectMessages();
+        $sid = (int) $this->student->id;
+        $cid = (int) $this->course->id;
+        $second = $this->getDataGenerator()->create_course(['category' => $this->year->id]);
+        $this->setUser($this->guide);
+        guidenotes::add_note($sid, 'Privada');
+        guidenotes::add_note($sid, 'De esta', $this->course);
+        guidenotes::add_note($sid, 'De la otra', $second);
+        $this->setUser($this->teacher);
+        guidenotes::notify($this->course, $this->student, 'Mi aviso');
+        $texts = fn() => array_column(\local_alertatemprana\local\casehistory::events($cid, [$sid]), 'text', 'type');
+        $this->assertEquals(['notice' => 'Mi aviso', 'tutornote' => 'De esta'], $texts());
+        $colleague = $this->getDataGenerator()->create_user();
+        $this->setUser($colleague);
+        $this->assertEquals(['notice' => '', 'tutornote' => 'De esta'], $texts());
+        // Without the notes, for the record of the case itself.
+        $this->assertSame([], \local_alertatemprana\local\casehistory::events($cid, [$sid], false));
+    }
+
+    /**
+     * With separate groups, only a teacher who sees the student receives the note.
+     */
+    public function test_note_honours_separate_groups(): void {
+        $gen = $this->getDataGenerator();
+        $course = $gen->create_course(['category' => $this->year->id, 'groupmode' => SEPARATEGROUPS, 'groupmodeforce' => 1]);
+        $gen->enrol_user($this->student->id, $course->id, 'student');
+        $in = $gen->create_user();
+        $out = $gen->create_user();
+        $gen->enrol_user($in->id, $course->id, 'teacher');
+        $gen->enrol_user($out->id, $course->id, 'teacher');
+        $g1 = $gen->create_group(['courseid' => $course->id]);
+        $g2 = $gen->create_group(['courseid' => $course->id]);
+        groups_add_member($g1->id, $this->student->id);
+        groups_add_member($g1->id, $in->id);
+        groups_add_member($g2->id, $out->id);
+        $this->assertSame(
+            [(int) $in->id],
+            array_map('intval', array_keys(guidenotes::teachers($course, (int) $this->student->id)))
+        );
+    }
+
+    /**
+     * A new cycle: the follow-ups stay in the history with their text; the note leaves the course, but not the tutor's page.
+     */
+    public function test_new_cycle_keeps_what_was_written(): void {
+        global $DB;
+        $this->preventResetByRollback();
+        $this->redirectMessages();
+        $sid = (int) $this->student->id;
+        $cid = (int) $this->course->id;
+        $this->setUser($this->teacher);
+        \local_alertatemprana\local\followups::add($cid, $sid, 'contacted', 'Faltó por enfermedad.', null, null);
+        $this->setUser($this->guide);
+        guidenotes::add_note($sid, 'Hablé con la familia.', $this->course);
+        $this->setAdminUser();
+        $DB->set_field('course', 'startdate', time() - 90 * DAYSECS, ['id' => $cid]);
+        rebuild_course_cache($cid, true);
+        get_fast_modinfo(0, 0, true);
+        \local_alertatemprana\local\cycle::purge($cid);
+        $this->assertFalse($DB->record_exists('local_alertatemprana_fup', ['courseid' => $cid]));
+        $this->assertSame([], \local_alertatemprana\local\casehistory::events($cid, [$sid]));
+
+        $page = new \moodle_url('/local/alertatemprana/global.php', ['userid' => $sid]);
+        $courses = [$cid => ['name' => 'C', 'shortname' => 'c', 'past' => false, 'active' => false, 'hasdata' => true,
+            'levelclass' => '', 'levelname' => '']];
+        $file = \local_alertatemprana\local\casefile::build($sid, $courses, $page, true);
+        $this->assertSame([], $file['casegroups']);
+        $this->assertCount(1, $file['endedcases']);
+        $notes = array_column($file['endedcases'][0]['items'], 'note');
+        $this->assertEqualsCanonicalizing(['Faltó por enfermedad.', 'Hablé con la familia.'], $notes);
+        // The person who recorded it is deleted: their name is not kept.
+        delete_user($this->teacher);
+        $file = \local_alertatemprana\local\casefile::build($sid, $courses, $page, true);
+        $authors = array_column($file['endedcases'][0]['items'], 'author', 'note');
+        $this->assertSame('', $authors['Faltó por enfermedad.']);
+    }
 }

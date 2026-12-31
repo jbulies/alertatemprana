@@ -600,5 +600,16 @@ function xmldb_local_alertatemprana_upgrade($oldversion) {
         upgrade_plugin_savepoint(true, 2026122900, 'local', 'alertatemprana');
     }
 
+    if ($oldversion < 2026123100) {
+        // The history also keeps the actions of the case (follow-ups, measures and dismissed alerts).
+        $dbman = $DB->get_manager();
+        $table = new xmldb_table('local_alertatemprana_hist');
+        $field = new xmldb_field('actions', XMLDB_TYPE_TEXT, null, null, null, null, null, 'measures');
+        if (!$dbman->field_exists($table, $field)) {
+            $dbman->add_field($table, $field);
+        }
+        upgrade_plugin_savepoint(true, 2026123100, 'local', 'alertatemprana');
+    }
+
     return true;
 }

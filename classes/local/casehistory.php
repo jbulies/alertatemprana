@@ -25,6 +25,18 @@ namespace local_alertatemprana\local;
  * @license    http://www.gnu.org/copyleft/gpl.html GNU GPL v3 or later
  */
 class casehistory {
+    /** @var string[] Fields that say who recorded an action. */
+    private const AUTHORS = ['authorid', 'usermodified', 'revokedby'];
+
+    /** @var string[][] Fields of each table kept when the course closes. No field of AUTHORS goes last (see forget_author()). */
+    private const ARCHIVED = [
+        'fup' => ['id', 'authorid', 'status', 'note', 'messagesent', 'nextreview', 'score', 'level', 'timecreated'],
+        'exp' => ['id', 'usermodified', 'seq', 'timecreated'],
+        'med' => ['id', 'usermodified', 'mtype', 'measure', 'duedate', 'result', 'outcome', 'progress', 'assessment',
+            'timecreated', 'timemodified'],
+        'dis' => ['id', 'authorid', 'revokedby', 'reason', 'note', 'active', 'timecreated', 'timerevoked'],
+    ];
+
     /**
      * Latest case status of each student: their last follow-up or, if they have an open risk file and no follow-up
      * of their own, "in follow-up" because of the risk file.
@@ -140,14 +152,30 @@ class casehistory {
      *
      * @param int $courseid
      * @param int[]|null $userids Students (null = all of the course).
-     * @return array[] Each action: type, time, userid, courseid, status, label, text, authorid, messagesent, review,
-     *                 score, level, overdue.
+     * @param bool $notes With the notices to the class tutor and the notes the tutor wrote about this course.
+     * @return array[] Each action: type, time, created, userid, courseid, status, label, text, to, authorid, messagesent,
+     *                 review, score, level, overdue.
      */
-    public static function events(int $courseid, ?array $userids = null): array {
-        global $DB;
+    public static function events(int $courseid, ?array $userids = null, bool $notes = true): array {
         if ($userids !== null && !$userids) {
             return [];
         }
+        $events = self::build($courseid, self::raw($courseid, $userids));
+        if ($notes) {
+            $events = self::sort(array_merge($events, guidenotes::course_events($courseid, $userids)));
+        }
+        return $events;
+    }
+
+    /**
+     * Records of the cases of a course, as they are stored.
+     *
+     * @param int $courseid
+     * @param int[]|null $userids Students (null = all of the course).
+     * @return \stdClass[][] fup, exp, med and dis => records.
+     */
+    private static function raw(int $courseid, ?array $userids): array {
+        global $DB;
         $where = 'courseid = :c';
         $params = ['c' => $courseid];
         if ($userids !== null) {
@@ -155,16 +183,97 @@ class casehistory {
             $where .= " AND userid $in";
             $params += $inparams;
         }
+        $raw = [];
+        foreach (array_keys(self::ARCHIVED) as $table) {
+            $raw[$table] = $DB->get_records_select('local_alertatemprana_' . $table, $where, $params);
+        }
+        return $raw;
+    }
+
+    /**
+     * Records of the cases of each student, to keep them in the history when the course closes.
+     *
+     * @param int $courseid
+     * @param int[] $userids
+     * @return string[] userid => JSON (only the students with something recorded).
+     */
+    public static function archive(int $courseid, array $userids): array {
+        $byuser = [];
+        foreach ($userids ? self::raw($courseid, $userids) : [] as $table => $records) {
+            foreach ($records as $r) {
+                $row = [];
+                foreach (self::ARCHIVED[$table] as $field) {
+                    $value = $r->$field;
+                    $row[$field] = in_array($field, self::AUTHORS, true) || $field === 'id' ? (int) $value : $value;
+                }
+                $byuser[(int) $r->userid][$table][] = $row;
+            }
+        }
+        return array_map(fn($data) => json_encode($data, JSON_UNESCAPED_UNICODE), $byuser);
+    }
+
+    /**
+     * Actions kept in the history of a student (a closed course).
+     *
+     * @param int $courseid
+     * @param int $userid
+     * @param string|null $json From archive().
+     * @return array[] Same shape as events().
+     */
+    public static function archived_events(int $courseid, int $userid, ?string $json): array {
+        $data = $json ? json_decode($json, true) : null;
+        if (!is_array($data)) {
+            return [];
+        }
+        $raw = [];
+        foreach (array_keys(self::ARCHIVED) as $table) {
+            $raw[$table] = array_map(fn($r) => (object) ($r + ['userid' => $userid]), $data[$table] ?? []);
+        }
+        // Nothing is overdue in a closed course.
+        return array_map(fn($e) => ['overdue' => false, 'review' => 0] + $e, self::build($courseid, $raw));
+    }
+
+    /**
+     * Unlinks a person from the archived actions they recorded.
+     *
+     * @param int $userid
+     */
+    public static function forget_author(int $userid): void {
+        global $DB;
+        $table = history::TABLE;
+        foreach (self::AUTHORS as $i => $field) {
+            $like = $DB->sql_like('actions', ':a' . $i);
+            $params = ['a' . $i => '%"' . $field . '":' . $userid . ',%'];
+            $rows = $DB->get_records_select($table, $like, $params, '', 'id, actions');
+            foreach ($rows as $row) {
+                $DB->set_field($table, 'actions', str_replace(
+                    '"' . $field . '":' . $userid . ',',
+                    '"' . $field . '":0,',
+                    $row->actions
+                ), ['id' => $row->id]);
+            }
+        }
+    }
+
+    /**
+     * Actions of the given records, from the most recent to the oldest.
+     *
+     * @param int $courseid
+     * @param \stdClass[][] $raw From raw().
+     * @return array[]
+     */
+    private static function build(int $courseid, array $raw): array {
         $today = usergetmidnight(time());
         $events = [];
         $base = ['courseid' => $courseid, 'messagesent' => false, 'review' => 0, 'score' => null, 'level' => null,
-            'overdue' => false];
+            'overdue' => false, 'to' => ''];
 
-        foreach ($DB->get_records_select('local_alertatemprana_fup', $where, $params) as $f) {
+        foreach ($raw['fup'] as $f) {
             $events[] = [
                 'type' => 'followup',
                 'id' => (int) $f->id,
                 'time' => (int) $f->timecreated,
+                'created' => (int) $f->timecreated,
                 'userid' => (int) $f->userid,
                 'status' => $f->status,
                 'label' => helper::status_name($f->status),
@@ -176,14 +285,13 @@ class casehistory {
                 'level' => $f->level,
             ] + $base;
         }
-        $codes = [];
-        foreach ($DB->get_records_select('local_alertatemprana_exp', $where, $params) as $e) {
+        foreach ($raw['exp'] as $e) {
             $code = expedientes::code($courseid, (int) $e->seq);
-            $codes[(int) $e->userid] = $code;
             $events[] = [
                 'type' => 'expediente',
                 'id' => (int) $e->id,
                 'time' => (int) $e->timecreated,
+                'created' => (int) $e->timecreated,
                 'userid' => (int) $e->userid,
                 'status' => 'exp',
                 'label' => get_string('case_exp_opened', 'local_alertatemprana'),
@@ -191,7 +299,7 @@ class casehistory {
                 'authorid' => (int) $e->usermodified,
             ] + $base;
         }
-        foreach ($DB->get_records_select('local_alertatemprana_med', $where, $params) as $m) {
+        foreach ($raw['med'] as $m) {
             $parts = [(string) $m->measure];
             if ($m->outcome !== 'pending') {
                 $result = get_string('moutcome_' . $m->outcome, 'local_alertatemprana');
@@ -211,6 +319,7 @@ class casehistory {
                 'type' => 'measure',
                 'id' => (int) $m->id,
                 'time' => self::measure_time($m),
+                'created' => max((int) $m->timecreated, (int) $m->timemodified),
                 'userid' => (int) $m->userid,
                 'status' => $m->outcome === 'pending' ? 'measure-pending' : 'measure',
                 'label' => get_string('mtype_' . $m->mtype, 'local_alertatemprana'),
@@ -219,11 +328,12 @@ class casehistory {
                 'overdue' => $m->outcome === 'pending' && (int) $m->duedate > 0 && (int) $m->duedate < $today,
             ] + $base;
         }
-        foreach ($DB->get_records_select('local_alertatemprana_dis', $where, $params) as $d) {
+        foreach ($raw['dis'] as $d) {
             $events[] = [
                 'type' => 'dismissal',
                 'id' => (int) $d->id,
                 'time' => (int) $d->timecreated,
+                'created' => (int) $d->timecreated,
                 'userid' => (int) $d->userid,
                 'status' => 'dismissed',
                 'label' => get_string('case_dismissed', 'local_alertatemprana'),
@@ -236,6 +346,7 @@ class casehistory {
                     'type' => 'reactivated',
                     'id' => (int) $d->id,
                     'time' => (int) $d->timerevoked,
+                    'created' => (int) $d->timerevoked,
                     'userid' => (int) $d->userid,
                     'status' => 'reactivated',
                     'label' => get_string('case_reactivated', 'local_alertatemprana'),
@@ -244,7 +355,18 @@ class casehistory {
                 ] + $base;
             }
         }
-        $order = ['reactivated' => 5, 'dismissal' => 4, 'followup' => 3, 'measure' => 2, 'expediente' => 1];
+        return self::sort($events);
+    }
+
+    /**
+     * Sorts actions from the most recent to the oldest.
+     *
+     * @param array[] $events
+     * @return array[]
+     */
+    public static function sort(array $events): array {
+        $order = ['tutornote' => 7, 'notice' => 6, 'reactivated' => 5, 'dismissal' => 4,
+            'followup' => 3, 'measure' => 2, 'expediente' => 1];
         usort($events, fn($a, $b) => ($b['time'] <=> $a['time']) ?: ($order[$b['type']] <=> $order[$a['type']])
             ?: ($b['id'] <=> $a['id']));
         return $events;
@@ -299,6 +421,7 @@ class casehistory {
                 'statusclass' => 'lat-st-' . $e['status'],
                 'note' => s($e['text']),
                 'hasnote' => trim($e['text']) !== '',
+                'to' => $e['to'],
                 'author' => isset($authors[$e['authorid']]) ? fullname($authors[$e['authorid']]) : '',
                 'messagesent' => $e['messagesent'],
                 'hasreview' => !empty($e['review']),

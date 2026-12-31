@@ -47,7 +47,19 @@ class cycle {
         expedientes::reset_seq($courseid);
         unset_config('silentphase_' . $courseid, 'local_alertatemprana');
         unset_config('unnotified_' . $courseid, 'local_alertatemprana');
+        // The notices and notes about the course stay in the history of the student, but not in the new cycle.
+        set_config('cyclepurged_' . $courseid, time(), 'local_alertatemprana');
         self::remember($courseid);
+    }
+
+    /**
+     * When the current cycle started from scratch: what is older belongs to a previous one.
+     *
+     * @param int $courseid
+     * @return int 0 = never.
+     */
+    public static function purged(int $courseid): int {
+        return (int) get_config('local_alertatemprana', 'cyclepurged_' . $courseid);
     }
 
     /**
@@ -161,7 +173,7 @@ class cycle {
      * @param int $courseid
      */
     public static function forget(int $courseid): void {
-        foreach (['cyclestart_', 'cycleend_', 'silentphase_', 'unnotified_'] as $name) {
+        foreach (['cyclestart_', 'cycleend_', 'cyclepurged_', 'silentphase_', 'unnotified_'] as $name) {
             unset_config($name . $courseid, 'local_alertatemprana');
         }
     }

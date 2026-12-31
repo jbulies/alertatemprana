@@ -1154,6 +1154,10 @@ class views {
 
         // History of the cases of the course; with a chosen status, only the follow-ups with that status.
         $events = casehistory::events($cid, $allowed);
+        $tutornotes = array_map(
+            fn($n) => $n + ['canfollow' => $canedit],
+            self::tutor_notes($cid, $events, $data['students'])
+        );
         if ($status !== '') {
             $events = array_values(array_filter($events, fn($e) => $e['type'] === 'followup' && $e['status'] === $status));
         }
@@ -1163,6 +1167,8 @@ class views {
             'due' => $due,
             'hasdue' => !empty($due),
             'ndue' => count(array_filter($due, fn($d) => $d['overdue'])),
+            'tutornotes' => $tutornotes,
+            'hastutornotes' => !empty($tutornotes),
             'summary' => $summary,
             'tracked' => $tracked,
             'hastracked' => !empty($tracked),
@@ -1182,8 +1188,36 @@ class views {
             'clearurl' => helper::url($cid, 'followup')->out(false),
             'xlsxurl' => (new \moodle_url('/local/alertatemprana/xlsx.php', ['id' => $cid, 'type' => 'followup']))->out(false),
             'banner' => self::banner($data['meta']['timeline'], $cfg),
-            'help' => helper::helps(['followup_summary', 'tracked', 'pending', 'history_all', 'due']),
+            'help' => helper::helps(['tnotes', 'followup_summary', 'tracked', 'pending', 'history_all', 'due']),
         ];
+    }
+
+    /**
+     * Recent notes of the class tutors nobody has acted on yet: they wait on the follow-up page until something is recorded
+     * about the student.
+     *
+     * @param int $courseid
+     * @param array[] $events Result of casehistory::events().
+     * @param \stdClass[] $students userid => user
+     * @return array[]
+     */
+    private static function tutor_notes(int $courseid, array $events, array $students): array {
+        global $USER;
+        $since = time() - guidenotes::RECENTDAYS * DAYSECS;
+        $acted = [];
+        foreach ($events as $e) {
+            if ($e['type'] !== 'tutornote') {
+                $acted[$e['userid']] = max($acted[$e['userid']] ?? 0, $e['created']);
+            }
+        }
+        $notes = array_values(array_filter($events, fn($e) => $e['type'] === 'tutornote' && $e['time'] >= $since
+            && $e['authorid'] !== (int) $USER->id && $e['time'] > ($acted[$e['userid']] ?? 0)));
+        $rows = casehistory::rows($courseid, $notes, $students);
+        foreach ($rows as $i => $row) {
+            $rows[$i]['followurl'] = (new \moodle_url('/local/alertatemprana/followup.php', ['id' => $courseid,
+                'userid' => $notes[$i]['userid']]))->out(false);
+        }
+        return $rows;
     }
 
     /**
@@ -1804,7 +1838,13 @@ class views {
                 'hasresult' => $m['result'] !== '',
             ];
         }
+        // For the continuation sheet, the last measure added comes already ticked.
+        $lastid = $measures ? max(array_column($measures, 'id')) : 0;
+        foreach ($measures as $i => $m) {
+            $measures[$i]['islast'] = $m['id'] === $lastid;
+        }
         $doc['measures'] = $measures;
+        $running = !(int) $course->enddate || (int) $course->enddate > time();
         $fup = casehistory::latest($cid)[$uid] ?? null;
         return $doc + [
             'hasfup' => (bool) $fup,
@@ -1815,6 +1855,10 @@ class views {
             'canfollow' => $canedit,
             'followupsurl' => helper::url($cid, 'followup')->out(false),
             'hasmeasures' => !empty($measures),
+            'cancontinue' => $running && $measures,
+            'exporturl' => (new \moodle_url('/local/alertatemprana/expediente_export.php'))->out(false),
+            'courseid' => $cid,
+            'userid' => $uid,
             'canedit' => $canedit,
             'picture' => helper::picture($student, $cid, 56),
             'levelname' => helper::level_name($result['level']),
@@ -2484,6 +2528,7 @@ class views {
         $nfactorcourses = 0;
         $courseids = [];
         $allids = [];
+        $casecourses = [];
         $factorcount = array_fill_keys(config::COMPONENTS, 0);
         $levels = [0 => 0, 1 => 0, 2 => 0, 3 => 0];
         $sum = 0;
@@ -2555,6 +2600,15 @@ class views {
                 }
             }
             $fup = isset($mine['fup'][$cid]) || isset($mine['exp'][$cid]) ? (casehistory::latest($cid)[$userid] ?? null) : null;
+            $casecourses[$cid] = [
+                'name' => format_string($course->fullname, true, ['context' => $context]),
+                'shortname' => format_string($course->shortname, true, ['context' => $context]),
+                'past' => $past,
+                'active' => $level >= calculator::LEVEL_MEDIUM || ($fup && $fup->status !== 'resolved'),
+                'hasdata' => isset(($mine['fup'] + $mine['exp'] + $mine['med'] + $mine['dis'])[$cid]),
+                'levelclass' => helper::level_class($level),
+                'levelname' => helper::level_name($level),
+            ];
             $taskdata = $r['components']['assign']['data'] ?? [];
             $tl = $data['meta']['timeline'];
             // Reasons of the rules met (label with the colour of the level) and up to two more indicators that add points
@@ -2669,11 +2723,11 @@ class views {
             }
         }
 
-        // The last actions in any of their courses (also the ended ones: it is history).
+        // The last actions in any of their courses (also the ended ones: it is history). Whoever tutors the student sees all of
+        // them by course instead (casefile).
         $events = [];
-        $withcase = $mine['fup'] + $mine['exp'] + $mine['med'] + $mine['dis'];
-        foreach ($allids as $acid) {
-            if (isset($withcase[$acid])) {
+        foreach ($canglobal ? [] : $allids as $acid) {
+            if ($casecourses[$acid]['hasdata']) {
                 $events = array_merge($events, casehistory::events((int) $acid, [$userid]));
             }
         }
@@ -2715,6 +2769,8 @@ class views {
             'hasfactors' => !empty($factors),
             'chart' => $chart,
             'haschart' => $chart !== '',
+            'showrecent' => !$canglobal,
+            'casecourses' => $casecourses,
             'recent' => $recent,
             'hasrecent' => !empty($recent),
             'canglobal' => $canglobal,

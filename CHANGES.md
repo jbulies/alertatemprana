@@ -3,6 +3,26 @@
 To upgrade, copy the plugin folder over the previous one and visit *Site administration → Notifications*.
 In brackets, the internal version number that each upgrade step applies.
 
+## 0.40.0 (2026123100)
+
+- **The class tutor can write to the teacher.** Each note of the tutor or the year coordinator now says which course it is
+  about, and the list shows which teacher will get it. The teacher receives a Moodle message, reads the note in the case
+  history of the course and finds it at the top of *Follow-up* until something is recorded about the student (14 days at
+  most). *Reply*, next to the notice of a teacher, opens the form with the course already chosen. A note does not count as a
+  follow-up and, once sent, cannot be changed. *None: private note* keeps the previous behaviour: the course teachers do
+  not see it and its author can correct it for 24 hours. The notes written before this version are private.
+- **One section with everything done, course by course.** For the tutor, the year coordinator and management, the page of the
+  student joins the follow-ups, measures, notices and notes of each course. The courses at risk or with an open case come
+  first and unfolded; the ones that ended are at the end.
+- **The follow-ups are kept when the course closes.** The history of the student stores their text, for the tutor, the year
+  coordinator and management. What was deleted by a reset before this version cannot be recovered.
+- **Risk file: continuation sheet.** It prints only the ticked measures, to add them to a file that is already signed.
+- **Risk file: more room to write by hand.** The rows of the measures plan are taller (14 mm), there are always at least 3
+  blank ones and the heading repeats if the plan goes on to another page. With 3 or more measures the file usually takes two
+  pages.
+- **Corrected:** when the message of a notice to the tutor could not be sent, the page also said that it had been sent.
+- **Cuban profile:** there are new terms to import from the plugin settings.
+
 ## 0.39.0 (2026122900)
 
 - **Fewer students at high risk because of a few days without logging in.** Inactivity and an academic signal (performance or

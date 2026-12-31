@@ -73,6 +73,7 @@ const G1 = process.argv[2];
   // Guía: nota nueva, corregirla y borrarla (24 horas).
   await p.go('/local/alertatemprana/global.php?userid=' + STUDENT);
   ok('Vista global: línea del profesor guía', /Profesor guía: Gustavo Guía Prueba/.test(await p.text()));
+  await p.select('#lat-note-course', '0');
   await p.type('#lat-note-text', 'Nota de prueba para corregir (se borra en la prueba).');
   await Promise.all([p.waitForNavigation({ waitUntil: 'load' }), p.click('.lat-note-form button')]);
   await wait(1200);
@@ -104,7 +105,7 @@ const G1 = process.argv[2];
     await Promise.all([p.waitForNavigation({ waitUntil: 'load' }), p.click('form button.btn-primary[type=submit]')]);
     await wait(1000);
   }
-  const noticeedit = await p.$$eval('.lat-note', (n) => n.filter((x) => x.querySelector('.lat-pill.lat-lv2') && x.querySelector('.lat-note-edit')).length);
+  const noticeedit = await p.$$eval('.lat-note', (n) => n.filter((x) => x.querySelector('.lat-st-notice') && x.querySelector('.lat-note-edit')).length);
   ok('Los avisos de los profesores no ofrecen corrección', noticeedit === 0);
 
   // Profesor (Pepe), guía de 4to - G1: en la ficha de su propio guiado no aparece «Avisar al profesor guía».

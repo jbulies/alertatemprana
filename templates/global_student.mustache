@@ -233,37 +233,83 @@
         <form method="post" action="{{noteaction}}" class="lat-note-form mb-3">
             <input type="hidden" name="sesskey" value="{{sesskey}}">
             <input type="hidden" name="addnote" value="1">
-            <label class="visually-hidden" for="lat-note-text">{{#str}}gnote_add, local_alertatemprana{{/str}}</label>
-            <textarea class="form-control" id="lat-note-text" name="note" rows="3" maxlength="{{notemax}}" required placeholder="{{#str}}gnote_placeholder, local_alertatemprana{{/str}}"></textarea>
+            <label for="lat-note-course">{{#str}}gnote_course, local_alertatemprana{{/str}}</label>
+            <select class="form-select lat-note-course" id="lat-note-course" name="notecourse" required aria-describedby="lat-note-rules">
+                <option value="">{{#str}}choosedots{{/str}}</option>
+                {{#noteoptions}}<option value="{{value}}"{{#selected}} selected{{/selected}}>{{text}}</option>
+                {{/noteoptions}}
+            </select>
+            <label class="visually-hidden" for="lat-note-text">{{#str}}gnote_edit_label, local_alertatemprana{{/str}}</label>
+            <textarea class="form-control mt-2" id="lat-note-text" name="note" rows="3" maxlength="{{notemax}}" required placeholder="{{#str}}gnote_placeholder, local_alertatemprana{{/str}}">{{notetext}}</textarea>
+            <p class="lat-muted small mt-1 mb-0" id="lat-note-rules">{{#str}}gnote_rules, local_alertatemprana{{/str}}</p>
             <button type="submit" class="btn btn-primary btn-sm mt-2">{{#str}}gnote_add, local_alertatemprana{{/str}}</button>
         </form>
         {{/canwritenote}}
-        {{#hasnotes}}
-        {{#notes}}
-        <div class="lat-note">
-            <div class="lat-note-top"><span class="lat-pill {{#notice}}lat-lv2{{/notice}}{{^notice}}lat-mine{{/notice}}">{{kind}}</span> <span class="lat-muted">{{date}} · {{author}}{{#course}} · {{course}}{{/course}}{{#recipients}} · {{#str}}gnote_to, local_alertatemprana, {{recipients}}{{/str}}{{/recipients}}</span></div>
-            <div class="lat-usertext">{{{text}}}</div>
-            {{#edited}}<div class="lat-muted small">{{#str}}gnote_edited, local_alertatemprana, {{edited}}{{/str}}</div>{{/edited}}
-            {{#canedit}}
-            <details class="lat-note-edit">
-                <summary class="lat-muted small">{{#str}}gnote_edit, local_alertatemprana, {{until}}{{/str}}</summary>
-                <form method="post" action="{{noteaction}}" class="mt-2">
-                    <input type="hidden" name="sesskey" value="{{sesskey}}">
-                    <input type="hidden" name="editnote" value="{{id}}">
-                    <label class="visually-hidden" for="lat-note-edit-{{id}}">{{#str}}gnote_edit_label, local_alertatemprana{{/str}}</label>
-                    <textarea class="form-control" id="lat-note-edit-{{id}}" name="note" rows="3" maxlength="{{notemax}}" required>{{raw}}</textarea>
-                    <button type="submit" class="btn btn-primary btn-sm mt-2">{{#str}}savechanges{{/str}}</button>
-                    <a class="btn btn-link btn-sm text-danger mt-2" href="{{deleteurl}}">{{#str}}gnote_delete, local_alertatemprana{{/str}}</a>
-                </form>
-            </details>
-            {{/canedit}}
-        </div>
-        {{/notes}}
-        {{/hasnotes}}
-        {{^hasnotes}}<p class="lat-muted mb-0">{{#str}}gnote_none, local_alertatemprana{{/str}}</p>{{/hasnotes}}
+        {{#nocases}}<p class="lat-muted mb-0">{{#str}}gnote_none, local_alertatemprana{{/str}}</p>{{/nocases}}
+        {{#casegroups}}
+        <details class="lat-casegroup"{{#open}} open{{/open}}>
+            <summary><strong>{{course}}</strong> <span class="lat-muted">{{detail}}</span> <span class="lat-pill {{levelclass}}">{{levelname}}</span> <span class="lat-muted">({{n}})</span></summary>
+            <div class="lat-casegroup-body">
+                {{#items}}
+                <div class="lat-note">
+                    <div class="lat-note-top"><span class="lat-status {{statusclass}}">{{status}}</span> <span class="lat-muted">{{date}} · {{author}}{{#to}} · {{#str}}gnote_to, local_alertatemprana, {{to}}{{/str}}{{/to}}</span>{{#replyurl}} <a class="btn btn-link btn-sm p-0" href="{{replyurl}}">{{#str}}gnote_reply, local_alertatemprana{{/str}}</a>{{/replyurl}}</div>
+                    {{#hasnote}}<div class="lat-usertext">{{{note}}}</div>{{/hasnote}}
+                    {{#overdue}}<div><span class="lat-urgent">{{#str}}review_overdue, local_alertatemprana{{/str}}</span></div>{{/overdue}}
+                    {{#hasreview}}<div class="lat-muted">{{#str}}review_next, local_alertatemprana, {{review}}{{/str}}</div>{{/hasreview}}
+                </div>
+                {{/items}}
+            </div>
+        </details>
+        {{/casegroups}}
+        {{#hasprivatenotes}}
+        <details class="lat-casegroup" open>
+            <summary><strong>{{#str}}gnote_privatenotes, local_alertatemprana{{/str}}</strong></summary>
+            <div class="lat-casegroup-body">
+                {{#privatenotes}}
+                <div class="lat-note">
+                    <div class="lat-note-top"><span class="lat-status {{statusclass}}">{{status}}</span> <span class="lat-muted">{{date}} · {{author}}</span></div>
+                    <div class="lat-usertext">{{{note}}}</div>
+                    {{#edited}}<div class="lat-muted small">{{#str}}gnote_edited, local_alertatemprana, {{edited}}{{/str}}</div>{{/edited}}
+                    {{#canedit}}
+                    <details class="lat-note-edit">
+                        <summary class="lat-muted small">{{#str}}gnote_edit, local_alertatemprana, {{until}}{{/str}}</summary>
+                        <form method="post" action="{{noteaction}}" class="mt-2">
+                            <input type="hidden" name="sesskey" value="{{sesskey}}">
+                            <input type="hidden" name="editnote" value="{{id}}">
+                            <label class="visually-hidden" for="lat-note-edit-{{id}}">{{#str}}gnote_edit_label, local_alertatemprana{{/str}}</label>
+                            <textarea class="form-control" id="lat-note-edit-{{id}}" name="note" rows="3" maxlength="{{notemax}}" required>{{raw}}</textarea>
+                            <button type="submit" class="btn btn-primary btn-sm mt-2">{{#str}}savechanges{{/str}}</button>
+                            <a class="btn btn-link btn-sm text-danger mt-2" href="{{deleteurl}}">{{#str}}gnote_delete, local_alertatemprana{{/str}}</a>
+                        </form>
+                    </details>
+                    {{/canedit}}
+                </div>
+                {{/privatenotes}}
+            </div>
+        </details>
+        {{/hasprivatenotes}}
+        {{#hasendedcases}}
+        <details class="lat-casegroup">
+            <summary><strong>{{#str}}gnote_ended, local_alertatemprana{{/str}}</strong> <span class="lat-muted">({{nendedcases}})</span></summary>
+            <div class="lat-casegroup-body">
+                {{#endedcases}}
+                <h5 class="lat-hist-group">{{course}} <span class="lat-muted small">{{detail}}</span></h5>
+                {{#items}}
+                <div class="lat-note">
+                    <div class="lat-note-top"><span class="lat-status {{statusclass}}">{{status}}</span> <span class="lat-muted">{{date}} · {{author}}{{#to}} · {{#str}}gnote_to, local_alertatemprana, {{to}}{{/str}}{{/to}}</span>{{#replyurl}} <a class="btn btn-link btn-sm p-0" href="{{replyurl}}">{{#str}}gnote_reply, local_alertatemprana{{/str}}</a>{{/replyurl}}</div>
+                    {{#hasnote}}<div class="lat-usertext">{{{note}}}</div>{{/hasnote}}
+                    {{#overdue}}<div><span class="lat-urgent">{{#str}}review_overdue, local_alertatemprana{{/str}}</span></div>{{/overdue}}
+                    {{#hasreview}}<div class="lat-muted">{{#str}}review_next, local_alertatemprana, {{review}}{{/str}}</div>{{/hasreview}}
+                </div>
+                {{/items}}
+                {{/endedcases}}
+            </div>
+        </details>
+        {{/hasendedcases}}
     </section>
     {{/shownotes}}
 
+    {{#showrecent}}
     <section class="lat-panel">
         <h4>{{#str}}global_recent, local_alertatemprana{{/str}} {{{help.global_recent}}}</h4>
         {{#hasrecent}}
@@ -276,5 +322,6 @@
         {{/hasrecent}}
         {{^hasrecent}}<p class="lat-muted">{{#str}}history_none, local_alertatemprana{{/str}}</p>{{/hasrecent}}
     </section>
+    {{/showrecent}}
 </div>
 {{> local_alertatemprana/table_cards }}

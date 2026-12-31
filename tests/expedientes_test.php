@@ -16,6 +16,8 @@
 
 namespace local_alertatemprana;
 
+use local_alertatemprana\local\config;
+use local_alertatemprana\local\expediente_export;
 use local_alertatemprana\local\expedientes;
 
 /**
@@ -71,5 +73,41 @@ final class expedientes_test extends \advanced_testcase {
         $DB->delete_records('local_alertatemprana_exp', ['courseid' => $course->id]);
         expedientes::reset_seq((int) $course->id);
         $this->assertSame(1, expedientes::next_seq((int) $course->id));
+    }
+
+    /**
+     * The printed plan always leaves blank rows, and the continuation sheet has only the chosen measures.
+     */
+    public function test_blank_rows_and_continuation_sheet(): void {
+        $this->resetAfterTest();
+        $this->setAdminUser();
+        $course = $this->getDataGenerator()->create_course();
+        $student = $this->getDataGenerator()->create_and_enrol($course, 'student');
+        $cid = (int) $course->id;
+        $uid = (int) $student->id;
+        expedientes::save($cid, $uid, ['notes' => 'Observaciones']);
+        $table = function (array $doc): array {
+            $blocks = expediente_export::layout($doc);
+            return array_values(array_filter($blocks, fn($b) => !empty($b['header'])))[0]['rows'];
+        };
+        $blank = fn(array $rows): int => count(array_filter($rows, fn($r) => ($r[0]['t'] ?? null) === ''));
+        $cfg = config::get($cid);
+        $ids = [];
+        foreach ([0 => 5, 1 => 4, 2 => 3, 5 => 3, 6 => 3] as $n => $expected) {
+            while (count($ids) < $n) {
+                $ids[] = expedientes::save_measure($cid, $uid, ['measure' => 'Medida ' . count($ids), 'duedate' => time()]);
+            }
+            $this->assertSame($expected, $blank($table(expedientes::document($course, $student, $cfg))), "$n measures");
+        }
+        $doc = expediente_export::continuation(expedientes::document($course, $student, $cfg), [$ids[5]]);
+        $this->assertSame([$ids[5]], array_column($doc['measures'], 'id'));
+        $this->assertSame(4, $blank($table($doc)));
+        $text = json_encode(expediente_export::layout($doc), JSON_UNESCAPED_UNICODE);
+        $this->assertStringContainsString('Medida 5', $text);
+        $this->assertStringNotContainsString('Medida 4', $text);
+        $this->assertStringNotContainsString('Observaciones', $text);
+        $this->assertStringStartsWith('%PDF', expediente_export::pdf($doc));
+        // A measure of another student is ignored.
+        $this->assertSame([], expediente_export::continuation($doc, [0])['measures']);
     }
 }

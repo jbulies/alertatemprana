@@ -28,6 +28,13 @@ namespace local_alertatemprana\local;
  * @license    http://www.gnu.org/copyleft/gpl.html GNU GPL v3 or later
  */
 class expediente_export {
+    /** @var int Height of the rows of the measures plan, in mm: room for a signature or two or three handwritten lines. */
+    private const ROWHEIGHT = 14;
+    /** @var int Rows the measures plan has at least. */
+    private const MINROWS = 5;
+    /** @var int Blank rows always left to write measures by hand. */
+    private const BLANKROWS = 3;
+
     /**
      * Plugin string in the site language.
      *
@@ -57,7 +64,21 @@ class expediente_export {
      * @return string
      */
     public static function filename(array $doc): string {
-        return clean_filename(str_replace(' ', '_', self::text('exp_title')) . '_' . $doc['student']);
+        $title = self::text('exp_title') . (empty($doc['continuation']) ? '' : ' ' . self::text('exp_cont_suffix'));
+        return clean_filename(str_replace(' ', '_', $title) . '_' . $doc['student']);
+    }
+
+    /**
+     * Continuation sheet: the same document with only some measures, to print them without repeating the signed ones.
+     *
+     * @param array $doc Data of expedientes::document().
+     * @param int[] $ids Measures.
+     * @return array
+     */
+    public static function continuation(array $doc, array $ids): array {
+        $doc['measures'] = array_values(array_filter($doc['measures'], fn($m) => in_array($m['id'], $ids)));
+        $doc['continuation'] = true;
+        return $doc;
     }
 
     /**
@@ -81,6 +102,10 @@ class expediente_export {
         $blocks[] = ['type' => 'p', 'runs' => [['t' => self::text('exp_pdf_curso') . ' ' . $doc['curso'], 'b' => true]], 'align' =>
             'center', 'after' => 10];
         $title = ($doc['seq'] ?? '') !== '' ? self::text('exp_title_caps_seq', $doc['seq']) : self::text('exp_title_caps');
+        $continuation = !empty($doc['continuation']);
+        if ($continuation) {
+            $title .= ' (' . \core_text::strtoupper(self::text('exp_cont_suffix')) . ')';
+        }
         $blocks[] = ['type' => 'p', 'runs' => [['t' => $title, 'b' => true]], 'after' => 6];
         $blocks[] = ['type' => 'p', 'runs' => [['t' => self::text('exp_l_student') . ' ', 'b' => true], ['t' => $doc['student'],
             'b' => true, 'u' => true]], 'after' => 4];
@@ -97,7 +122,24 @@ class expediente_export {
         }
         $blocks[] = ['type' => 'p', 'runs' => [['t' => self::text('exp_l_datemade') . ' ', 'b' => true], ['t' =>
             self::date($doc['datemade']), 'b' => true]], 'after' => 8];
+        // The continuation sheet has no attendance or assessments: they are on the first one.
+        if (!$continuation) {
+            $blocks = array_merge($blocks, self::situation_blocks($doc, $cuba, $blank));
+        }
+        $blocks[] = ['type' => 'p', 'runs' => [['t' => self::text('exp_plan'), 'b' => true]], 'align' => 'center', 'after' => 6];
+        return array_merge($blocks, self::plan_blocks($doc));
+    }
 
+    /**
+     * Attendance and assessments.
+     *
+     * @param array $doc Data of expedientes::document().
+     * @param bool $cuba With the fields of the official Cuban template.
+     * @param callable $blank Value or a line to fill in.
+     * @return array Blocks.
+     */
+    private static function situation_blocks(array $doc, bool $cuba, callable $blank): array {
+        $blocks = [];
         $blocks[] = ['type' => 'p', 'runs' => [['t' => self::text('exp_current'), 'b' => true]], 'align' => 'center', 'after' => 6];
         $blocks[] = ['type' => 'p', 'runs' => [['t' => self::text('exp_attendance'), 'u' => true]], 'after' => 4];
         $blocks[] = ['type' => 'p', 'runs' => [
@@ -111,7 +153,7 @@ class expediente_export {
         if ($cuba) {
             $blocks = array_merge($blocks, self::fod_blocks($doc['fod']));
         }
-        $blocks[] = ['type' => 'p', 'runs' => [['t' => ' ']], 'after' => 4];
+        $blocks[] = ['type' => 'gap', 'height' => 8];
         $blocks[] = ['type' => 'p', 'runs' => [['t' => self::text('exp_evaluation'), 'u' => true]], 'after' => 4];
         $blocks[] = ['type' => 'p', 'runs' => [
             ['t' => self::text('exp_l_evals') . ' '], ['t' => $blank($doc['eval_total'], 3), 'u' => true],
@@ -123,9 +165,8 @@ class expediente_export {
                 ['t' => '   ' . self::text('exp_l_with2') . ' '], ['t' => $blank($doc[$key . '_fail'], 3), 'u' => true],
             ], 'after' => 3];
         }
-        $blocks[] = ['type' => 'p', 'runs' => [['t' => ' ']], 'after' => 6];
-        $blocks[] = ['type' => 'p', 'runs' => [['t' => self::text('exp_plan'), 'b' => true]], 'align' => 'center', 'after' => 6];
-        return array_merge($blocks, self::plan_blocks($doc));
+        $blocks[] = ['type' => 'gap', 'height' => 8];
+        return $blocks;
     }
 
     /**
@@ -198,14 +239,16 @@ class expediente_export {
                 ['t' => ''], ['t' => ''],
             ];
         }
-        for ($i = count($doc['measures']); $i < 5; $i++) {
+        $empty = max(self::BLANKROWS, self::MINROWS - count($doc['measures']));
+        for ($i = 0; $i < $empty; $i++) {
             $rows[] = [['t' => ''], ['t' => ''], ['t' => ''], ['t' => ''], ['t' => '']];
         }
-        $blocks[] = ['type' => 'table', 'widths' => [31, 14, 27, 14, 14], 'rows' => $rows, 'rowheight' => 9];
-        $blocks[] = ['type' => 'p', 'runs' => [['t' => ' ']], 'after' => 6];
+        $blocks[] = ['type' => 'table', 'widths' => [31, 14, 27, 14, 14], 'rows' => $rows, 'rowheight' => self::ROWHEIGHT,
+            'header' => true];
+        $blocks[] = ['type' => 'gap', 'height' => 8];
         $blocks[] = ['type' => 'p', 'runs' => [['t' => self::text('exp_footnote_pdf'), 'b' => true]], 'align' => 'both', 'after' =>
             6];
-        if ($doc['notes'] !== '') {
+        if ($doc['notes'] !== '' && empty($doc['continuation'])) {
             $blocks[] = ['type' => 'p', 'runs' => [['t' => self::text('exp_f_notes') . ': ', 'b' => true], ['t' => $doc['notes']]],
                 'after' => 4];
         }
@@ -296,8 +339,13 @@ class expediente_export {
         $xml .= '</w:tblGrid>';
         $carry = array_fill(0, count($widths), 0); // Rows still covered by a vertically merged cell.
         $height = (int) ($block['rowheight'] ?? 0);
-        foreach ($block['rows'] as $row) {
-            $xml .= '<w:tr>' . ($height ? '<w:trPr><w:trHeight w:val="' . ($height * 57) . '" w:hRule="atLeast"/></w:trPr>' : '');
+        foreach ($block['rows'] as $i => $row) {
+            // The heading repeats if the table goes on to another page, and no row is split between two.
+            $trpr = $height ? '<w:cantSplit/><w:trHeight w:val="' . ($height * 57) . '" w:hRule="atLeast"/>' : '';
+            if ($i === 0 && !empty($block['header'])) {
+                $trpr = '<w:cantSplit/><w:tblHeader/>';
+            }
+            $xml .= '<w:tr>' . ($trpr ? '<w:trPr>' . $trpr . '</w:trPr>' : '');
             $col = 0;
             $cells = $row;
             while ($col < count($widths)) {
@@ -344,6 +392,9 @@ class expediente_export {
         foreach (self::layout($doc) as $block) {
             if ($block['type'] === 'table') {
                 $body .= self::wtable($block);
+            } else if ($block['type'] === 'gap') {
+                $body .= '<w:p><w:pPr><w:spacing w:before="0" w:after="0" w:line="' . ($block['height'] * 20)
+                    . '" w:lineRule="exact"/></w:pPr></w:p>';
             } else {
                 $body .= self::wpara(
                     $block['runs'],
@@ -356,7 +407,7 @@ class expediente_export {
         $ns = 'xmlns:w="http://schemas.openxmlformats.org/wordprocessingml/2006/main"';
         $document = '<?xml version="1.0" encoding="UTF-8" standalone="yes"?><w:document ' . $ns . '><w:body>' . $body
             . '<w:sectPr><w:pgSz w:w="11906" w:h="16838"/>'
-            . '<w:pgMar w:top="1134" w:right="1134" w:bottom="1134" w:left="1134" w:header="567" w:footer="567" w:gutter="0"/>'
+            . '<w:pgMar w:top="794" w:right="1134" w:bottom="794" w:left="1134" w:header="567" w:footer="567" w:gutter="0"/>'
             . '</w:sectPr>'
             . '</w:body></w:document>';
         $styles = '<?xml version="1.0" encoding="UTF-8" standalone="yes"?><w:styles ' . $ns .
@@ -430,6 +481,10 @@ class expediente_export {
         require_once($CFG->libdir . '/pdflib.php');
         $html = '';
         foreach (self::layout($doc) as $block) {
+            if ($block['type'] === 'gap') {
+                $html .= '<span style="font-size:' . $block['height'] . 'pt"><br/></span>';
+                continue;
+            }
             if ($block['type'] === 'p') {
                 $align = $block['align'] ?? 'left';
                 $style = 'text-align:' . ($align === 'both' ? 'justify' : $align) . ';';
@@ -447,7 +502,9 @@ class expediente_export {
             $height = (int) ($block['rowheight'] ?? 0);
             $table = '<table border="1" cellpadding="3" cellspacing="0" width="100%" style="font-size:9pt">';
             $busy = [];
-            foreach ($block['rows'] as $row) {
+            $header = !empty($block['header']);
+            foreach ($block['rows'] as $i => $row) {
+                $table .= $header && $i === 0 ? '<thead>' : '';
                 $table .= '<tr' . ($height ? ' nobr="true"' : '') . '>';
                 $col = 0;
                 $next = [];
@@ -480,7 +537,7 @@ class expediente_export {
                     $col += $span;
                 }
                 $busy = $next;
-                $table .= '</tr>';
+                $table .= '</tr>' . ($header && $i === 0 ? '</thead>' : '');
             }
             $html .= $table . '</table>';
         }
@@ -490,8 +547,8 @@ class expediente_export {
         $pdf->SetTitle(self::text('exp_title') . ': ' . $doc['student']);
         $pdf->setPrintHeader(false);
         $pdf->setPrintFooter(false);
-        $pdf->SetMargins(18, 16, 18);
-        $pdf->SetAutoPageBreak(true, 15);
+        $pdf->SetMargins(18, 14, 18);
+        $pdf->SetAutoPageBreak(true, 13);
         $pdf->setCellHeightRatio(1.15);
         $pdf->setHtmlVSpace(['div' => [['h' => 0, 'n' => 0], ['h' => 0, 'n' => 0]], 'span' => [['h' => 0, 'n' => 0], ['h' => 0,
             'n' => 0]]]);

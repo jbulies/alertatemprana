@@ -149,6 +149,7 @@ class observer {
         // Notices and notes: those about the user are deleted; those they wrote are left without author.
         $DB->delete_records('local_alertatemprana_gnote', ['userid' => $userid]);
         $DB->set_field('local_alertatemprana_gnote', 'authorid', 0, ['authorid' => $userid]);
+        \local_alertatemprana\local\casehistory::forget_author($userid);
         // Grades per question and history.
         \local_alertatemprana\local\qexam::delete_user($userid);
         $DB->delete_records('local_alertatemprana_hist', ['userid' => $userid]);

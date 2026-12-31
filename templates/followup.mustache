@@ -33,6 +33,19 @@
         {{/summary}}
     </div>
 
+    {{#hastutornotes}}
+    <section class="lat-panel" id="lat-tutornotes">
+        <div class="lat-panel-head"><h4>{{#str}}tnote_title, local_alertatemprana{{/str}} {{{help.tnotes}}}</h4></div>
+        {{#tutornotes}}
+        <div class="lat-note">
+            <div class="lat-note-top"><a class="lat-case-name" href="{{studenturl}}">{{student}}</a> <span class="lat-status {{statusclass}}">{{status}}</span> <span class="lat-muted">{{date}} · {{author}}</span></div>
+            <div class="lat-usertext">{{{note}}}</div>
+            {{#canfollow}}<a class="btn btn-outline-primary btn-sm mt-1" href="{{followurl}}">{{#str}}fup_add, local_alertatemprana{{/str}}</a>{{/canfollow}}
+        </div>
+        {{/tutornotes}}
+    </section>
+    {{/hastutornotes}}
+
     <section class="lat-panel">
         <div class="lat-panel-head"><h4>{{#str}}pending_title, local_alertatemprana{{/str}} {{{help.pending}}}</h4></div>
         {{#haspending}}
@@ -151,7 +164,7 @@
                     <td>{{date}}</td>
                     <td class="lat-card-title"><a href="{{studenturl}}">{{student}}</a>{{#hasscore}} <span class="lat-pill {{levelclass}}">{{score}}</span>{{/hasscore}}</td>
                     <td><span class="lat-status {{statusclass}}">{{status}}</span>{{#messagesent}} <span class="lat-muted">✉</span>{{/messagesent}}</td>
-                    <td><span class="lat-usertext">{{{note}}}</span>{{#overdue}} <span class="lat-urgent">{{#str}}review_overdue, local_alertatemprana{{/str}}</span>{{/overdue}}</td>
+                    <td><span class="lat-usertext">{{{note}}}</span>{{#to}} <span class="lat-muted">{{#str}}gnote_to, local_alertatemprana, {{to}}{{/str}}</span>{{/to}}{{#overdue}} <span class="lat-urgent">{{#str}}review_overdue, local_alertatemprana{{/str}}</span>{{/overdue}}</td>
                     <td>{{author}}</td>
                 </tr>
                 {{/history}}

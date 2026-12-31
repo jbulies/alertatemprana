@@ -50,6 +50,18 @@ if (!isset($users[$userid])) {
     throw new moodle_exception('nostudent', 'local_alertatemprana');
 }
 $doc = expedientes::document($course, $data['students'][$userid], $cfg);
+// Continuation sheet: only the chosen measures.
+if (optional_param('continuation', 0, PARAM_BOOL)) {
+    $doc = expediente_export::continuation($doc, optional_param_array('measures', [], PARAM_INT));
+    if (!$doc['measures']) {
+        redirect(
+            new moodle_url('/local/alertatemprana/expediente.php', ['id' => $id, 'userid' => $userid]),
+            get_string('exp_cont_none', 'local_alertatemprana'),
+            null,
+            \core\output\notification::NOTIFY_WARNING
+        );
+    }
+}
 $name = expediente_export::filename($doc);
 
 // Who downloaded the risk file is recorded in the Moodle log.

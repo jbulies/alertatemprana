@@ -132,6 +132,27 @@
                 </tbody>
             </table>
         </div>
+        {{#cancontinue}}
+        <details class="lat-casegroup" id="lat-exp-cont">
+            <summary>{{#str}}exp_cont, local_alertatemprana{{/str}}</summary>
+            <form method="get" action="{{exporturl}}" class="lat-casegroup-body">
+                <input type="hidden" name="id" value="{{courseid}}">
+                <input type="hidden" name="userid" value="{{userid}}">
+                <input type="hidden" name="continuation" value="1">
+                <fieldset>
+                    <legend class="lat-muted small">{{#str}}exp_cont_desc, local_alertatemprana{{/str}}</legend>
+                    {{#measures}}
+                    <div class="form-check">
+                        <input class="form-check-input" type="checkbox" name="measures[]" value="{{id}}" id="lat-cont-{{id}}"{{#islast}} checked{{/islast}}>
+                        <label class="form-check-label" for="lat-cont-{{id}}">{{#duedatetext}}{{duedatetext}} · {{/duedatetext}}{{type}}: {{measure}}</label>
+                    </div>
+                    {{/measures}}
+                </fieldset>
+                <button type="submit" name="format" value="docx" class="btn btn-outline-secondary btn-sm mt-2">Word (.docx)</button>
+                <button type="submit" name="format" value="pdf" class="btn btn-outline-secondary btn-sm mt-2">PDF</button>
+            </form>
+        </details>
+        {{/cancontinue}}
         <p class="lat-muted lat-exp-foot">{{#str}}exp_footnote, local_alertatemprana{{/str}}</p>
 
         {{#notes}}

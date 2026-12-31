@@ -8,7 +8,7 @@
 <p align="center">
   <img alt="Moodle 5.0+" src="https://img.shields.io/badge/Moodle-5.0%2B-f98012?logo=moodle&logoColor=white">
   <img alt="PHP 8.3" src="https://img.shields.io/badge/PHP-8.3-777bb4?logo=php&logoColor=white">
-  <img alt="Versión 0.39.0" src="https://img.shields.io/badge/versión-0.39.0%20beta-0e7c7b">
+  <img alt="Versión 0.40.0" src="https://img.shields.io/badge/versión-0.40.0%20beta-0e7c7b">
   <a href="https://github.com/jbulies/alertatemprana/actions/workflows/ci.yml"><img alt="Pruebas" src="https://github.com/jbulies/alertatemprana/actions/workflows/ci.yml/badge.svg"></a>
   <img alt="Licencia GPL v3" src="https://img.shields.io/badge/licencia-GPL%20v3-6b7c8a">
   <a href="https://doi.org/10.5281/zenodo.25128498"><img alt="DOI" src="https://zenodo.org/badge/DOI/10.5281/zenodo.25128498.svg"></a>
@@ -176,6 +176,7 @@ Cada grupo (cohorte de la categoría del año) puede tener un **profesor tutor**
 - **Qué no ven:** notas que el estudiante aún no puede ver (evaluación o nota oculta), contenidos de los cursos, el libro completo, ni la edición de seguimientos o expedientes. El ajuste *Notas que ve el profesor tutor* permite mostrar solo el nivel o todas las evaluaciones calificadas (quien ve todos los cursos ve siempre al menos las desaprobadas).
 - **Informes (Excel y PDF):** el tutor descarga el *Informe del grupo* (cifras, una fila por estudiante, evaluaciones desaprobadas y medidas pendientes). El coordinador de año descarga el *Informe del año*, pensado para comparar: una tabla por grupo (tutor, estudiantes, % en riesgo alto y medio, expedientes, medidas vencidas, sin seguimiento; los grupos sin tutor en rojo), otra por asignatura (estudiantes del año en riesgo en cada una y los grupos más afectadas) y los estudiantes en riesgo alto; los dos traen además la hoja o página *Desaprobado*. El administrador y el coordinador de año pueden sacar también el informe de cualquier grupo de su año desde *Coordinadores de año y profesores tutores*. Cada descarga queda en el registro.
 - **Avisar al profesor tutor:** desde la ficha del estudiante en su curso, el profesor envía un aviso al tutor del grupo (si no tiene, al coordinador de año). Llega como mensaje de Moodle y queda en la historia del estudiante; en *Mi grupo* se marca el estudiante con avisos recientes.
+- **Notas del tutor:** el tutor o el coordinador de año escribe sobre una asignatura; a su profesor le llega un mensaje, lee la nota en el historial del caso y la encuentra al principio de *Seguimiento* hasta que registre algo. La nota privada no la ven los profesores de las asignaturas. La ficha del estudiante reúne seguimientos, medidas, avisos y notas, asignatura por asignatura.
 - **Notas del tutor:** en la vista del estudiante en todos sus cursos, el tutor y el coordinador de año escriben notas breves; su autor puede corregirlas o borrarlas durante 24 horas. Avisos y notas los ven el tutor (también el que lo sustituya), el coordinador de año y la administración; no los demás profesores ni el estudiante.
 - **Aviso diario (opcional):** si la administración lo activa, el tutor recibe cada noche los estudiantes de su grupo que pasan a riesgo alto.
 - **Alertas descartadas:** si el profesor descarta la alerta de un estudiante (baja médica, rotación…), esa asignatura no cuenta como riesgo para el tutor.
@@ -199,7 +200,7 @@ Cada grupo (cohorte de la categoría del año) puede tener un **profesor tutor**
 - **Evolución e intervenciones:** la gráfica de evolución de la ficha marca las semanas en que se actuó, para ver cómo cambió el riesgo después de cada intervención (también en el Excel de la ficha).
 - **Descartar una alerta:** por falsa alarma, baja médica, rotación, repitente, licencia u otro motivo, con fecha de vigencia opcional. El puntaje se sigue calculando, pero el estudiante sale de las listas de atención y de los avisos. Se puede reactivar.
 - **Acciones en bloque:** registrar seguimiento, enviar mensaje, crear expedientes o descartar alertas a varios estudiantes a la vez.
-- **Expediente de riesgo:** datos generales, situación docente (con las evaluaciones precargadas desde Moodle) y plan de medidas con la valoración del avance. Código único por curso que no se reutiliza (por ejemplo, `2-001`). Si el estudiante tiene profesor tutor, el documento añade la línea *Profesor tutor* con el que tenía al abrirse el expediente. Se exporta a Word (editable) o PDF. Con el perfil de la educación médica cubana sigue el modelo oficial, con sus campos propios.
+- **Expediente de riesgo:** datos generales, situación docente (con las evaluaciones precargadas desde Moodle) y plan de medidas con la valoración del avance. Código único por curso que no se reutiliza (por ejemplo, `2-001`). Si el estudiante tiene profesor tutor, el documento añade la línea *Profesor tutor* con el que tenía al abrirse el expediente. Se exporta a Word (editable) o PDF. Con el perfil de la educación médica cubana sigue el modelo oficial, con sus campos propios. La *Hoja de continuación* imprime solo las medidas elegidas, para añadirlas a un expediente ya firmado.
 
 </details>
 

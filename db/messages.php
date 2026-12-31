@@ -48,6 +48,13 @@ $messageproviders = [
             'email' => MESSAGE_PERMITTED + MESSAGE_DEFAULT_ENABLED,
         ],
     ],
+    // Note of the class tutor or the year coordinator to the teacher of a course.
+    'tutornote' => [
+        'defaults' => [
+            'popup' => MESSAGE_PERMITTED + MESSAGE_DEFAULT_ENABLED,
+            'email' => MESSAGE_PERMITTED + MESSAGE_DEFAULT_ENABLED,
+        ],
+    ],
     // Optional daily notification to the class tutor: students of their group who move to high risk.
     'guiderisk' => [
         'defaults' => [

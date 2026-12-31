@@ -112,23 +112,7 @@ if ($canglobal || $asguide) {
     $mode = \local_alertatemprana\local\guides::grades_mode_for_user();
     $grades = $mode === 'levels' ? '' : $mode;
 }
-// Notes of the class tutor: they are saved before showing the page.
 $notes = \local_alertatemprana\local\guidenotes::class;
-if (optional_param('addnote', 0, PARAM_BOOL) && confirm_sesskey()) {
-    if (!$notes::can_write($userid)) {
-        throw new moodle_exception('nopermissions', 'error', '', get_string('gnote_add', 'local_alertatemprana'));
-    }
-    $text = optional_param('note', '', PARAM_TEXT);
-    if (trim($text) !== '') {
-        $notes::add_note($userid, $text);
-        redirect(
-            new moodle_url($url, ['courseid' => $courseid], 'lat-notes'),
-            get_string('gnote_saved', 'local_alertatemprana'),
-            null,
-            \core\output\notification::NOTIFY_SUCCESS
-        );
-    }
-}
 // Correct or delete an own note (only in the first 24 hours).
 $notesurl = new moodle_url($url, ['courseid' => $courseid], 'lat-notes');
 if (optional_param('editnote', 0, PARAM_INT) && confirm_sesskey()) {
@@ -186,15 +170,41 @@ if ($histexp && $showhistory) {
     }
     exit;
 }
+// Note of the class tutor: about one of the running courses of the student or private. Nothing is chosen beforehand, so that
+// nobody sends to a teacher what was private.
+$notecourse = optional_param('notecourse', '', PARAM_ALPHANUM);
+$notetext = '';
+if (optional_param('addnote', 0, PARAM_BOOL) && confirm_sesskey()) {
+    if (!$notes::can_write($userid)) {
+        throw new moodle_exception('nopermissions', 'error', '', get_string('gnote_add', 'local_alertatemprana'));
+    }
+    $notetext = optional_param('note', '', PARAM_TEXT);
+    $running = $ctx['casecourses'][(int) $notecourse] ?? null;
+    $about = $notecourse !== '0' && $running && !$running['past'] ? get_course((int) $notecourse) : null;
+    if (trim($notetext) !== '' && ($about || $notecourse === '0')) {
+        $noteid = $notes::add_note($userid, $notetext, $about);
+        if ($about && $notes::send_failed()) {
+            redirect($notesurl);
+        }
+        $to = $about ? (string) $DB->get_field($notes::TABLE, 'recipients', ['id' => $noteid]) : '';
+        $saved = $about ? ($to !== '' ? 'gnote_sent' : 'gnote_sent_nobody') : 'gnote_saved';
+        redirect($notesurl, get_string($saved, 'local_alertatemprana', $to), null, \core\output\notification::NOTIFY_SUCCESS);
+    }
+    \core\notification::error(get_string('gnote_incomplete', 'local_alertatemprana'));
+}
 $ctx['guide'] = \local_alertatemprana\local\guides::guides_of([$userid])[$userid] ?? '';
 if ($notes::can_view($userid)) {
-    $timeline = $notes::timeline($userid);
+    $casefile = \local_alertatemprana\local\casefile::class;
     $ctx['shownotes'] = true;
-    $ctx['notes'] = $timeline;
-    $ctx['hasnotes'] = !empty($timeline);
     $ctx['canwritenote'] = $notes::can_write($userid);
-    $ctx['noteaction'] = (new moodle_url($url, ['courseid' => $courseid]))->out(false);
-    foreach ($ctx['notes'] as &$item) {
+    $studentpage = new moodle_url($url, ['courseid' => $courseid]);
+    $ctx = $casefile::build($userid, $ctx['casecourses'], $studentpage, $ctx['canwritenote']) + $ctx;
+    if ($ctx['canwritenote']) {
+        $ctx['noteoptions'] = $casefile::options($userid, $ctx['casecourses'], $notecourse);
+        $ctx['notetext'] = $notetext;
+    }
+    $ctx['noteaction'] = $studentpage->out(false);
+    foreach ($ctx['privatenotes'] as &$item) {
         if ($item['canedit']) {
             $item['deleteurl'] = (new moodle_url($url, ['courseid' => $courseid, 'deletenote' => $item['id']]))->out(false);
         }

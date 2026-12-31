@@ -268,6 +268,12 @@ body.lat-page #fgroup_id_statusgroup .form-check-inline .lat-status {
 .lat-st-reactivated {
     --lv: #3678b6;
 }
+.lat-st-notice {
+    --lv: #c8622a;
+}
+.lat-st-tutornote {
+    --lv: #7a4fa3;
+}
 .lat-case-hint {
     margin-top: .25rem;
     font-size: .8rem;
@@ -780,6 +786,28 @@ body.lat-page .lat-wrap textarea.form-control {
 }
 .lat-note-top {
     margin-bottom: .2rem;
+}
+.lat-note-course {
+    max-width: 40rem;
+}
+
+/* What was done with a student, by course. */
+.lat-casegroup {
+    border-top: 1px solid var(--lat-line);
+}
+.lat-casegroup > summary {
+    padding: .6rem 0;
+    cursor: pointer;
+}
+.lat-casegroup > summary:focus-visible {
+    outline: 2px solid var(--lat-accent);
+    outline-offset: 2px;
+}
+.lat-casegroup-body {
+    padding: 0 0 .6rem 1.1rem;
+}
+.lat-casegroup-body > .lat-note:first-child {
+    border-top: 0;
 }
 .lat-fup-card {
     display: flex;

@@ -132,6 +132,7 @@ class provider implements
             'levelmax' => 'privacy:metadata:hist:levelmax',
             'followups' => 'privacy:metadata:hist:followups',
             'expdoc' => 'privacy:metadata:hist:expdoc',
+            'actions' => 'privacy:metadata:hist:actions',
         ], 'privacy:metadata:hist');
         $collection->add_database_table('local_alertatemprana_usage', [
             'userid' => 'privacy:metadata:usage:userid',
@@ -543,6 +544,7 @@ class provider implements
         // Notices and notes: those about the user are deleted; those they wrote are left without author.
         $DB->delete_records('local_alertatemprana_gnote', ['userid' => $userid]);
         $DB->set_field('local_alertatemprana_gnote', 'authorid', 0, ['authorid' => $userid]);
+        \local_alertatemprana\local\casehistory::forget_author($userid);
         // History of the student.
         $DB->delete_records('local_alertatemprana_hist', ['userid' => $userid]);
         // Plugin usage.
@@ -599,6 +601,7 @@ class provider implements
                 'highriskdays' => (int) $h->highdays,
                 'followups' => (int) $h->followups,
                 'expediente' => $h->expdoc ? json_decode($h->expdoc, true) : null,
+                'actions' => $h->actions ? json_decode($h->actions, true) : null,
             ];
         }
         if ($rows) {

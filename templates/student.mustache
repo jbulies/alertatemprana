@@ -105,13 +105,13 @@
                 {{{evolution}}}
             </section>
             {{/evolution}}
-        <section class="lat-panel">
+        <section class="lat-panel" id="lat-case">
             <h4>{{#str}}history_title, local_alertatemprana{{/str}} {{{help.history}}}</h4>
             {{#suggestclose}}<div class="alert alert-success lat-case-close">{{#str}}case_suggest_close, local_alertatemprana{{/str}} <a class="btn btn-sm btn-success" href="{{closeurl}}">{{#str}}case_close, local_alertatemprana{{/str}}</a></div>{{/suggestclose}}
             {{#hashistory}}
             {{#history}}
             <div class="lat-note">
-                <div class="lat-note-top"><span class="lat-status {{statusclass}}">{{status}}</span> <span class="lat-muted">{{date}} · {{author}}</span>{{#messagesent}} <span class="lat-muted">✉</span>{{/messagesent}}</div>
+                <div class="lat-note-top"><span class="lat-status {{statusclass}}">{{status}}</span> <span class="lat-muted">{{date}} · {{author}}{{#to}} · {{#str}}gnote_to, local_alertatemprana, {{to}}{{/str}}{{/to}}</span>{{#messagesent}} <span class="lat-muted">✉</span>{{/messagesent}}</div>
                 {{#hasnote}}<div class="lat-usertext">{{{note}}}</div>{{/hasnote}}
                 {{#overdue}}<div><span class="lat-urgent">{{#str}}review_overdue, local_alertatemprana{{/str}}</span></div>{{/overdue}}
                 {{#hasreview}}<div class="lat-muted">{{#str}}review_next, local_alertatemprana, {{review}}{{/str}}{{#reviewdue}} <span class="lat-urgent">{{#str}}review_overdue, local_alertatemprana{{/str}}</span>{{/reviewdue}}</div>{{/hasreview}}

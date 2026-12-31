@@ -68,6 +68,9 @@ if ($form->is_cancelled()) {
     redirect($back);
 } else if ($formdata = $form->get_data()) {
     $to = guidenotes::notify($course, $student, $formdata->message);
+    if ($to !== '' && guidenotes::send_failed()) {
+        redirect($back);
+    }
     redirect(
         $back,
         get_string('notice_sent', 'local_alertatemprana', $to),

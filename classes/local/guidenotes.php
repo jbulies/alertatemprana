@@ -20,7 +20,8 @@ namespace local_alertatemprana\local;
  * Notices from teachers to the class tutor and notes of the tutor about a student.
  *
  * Notices and notes make up the student's history for whoever tutors them: they are seen by the current tutor (also the
- * one who comes later), the year coordinator and whoever sees all courses. Other teachers and the student do not see them.
+ * one who comes later), the year coordinator and whoever sees all courses. A note about a course is also seen by the
+ * teachers of that course; a private note (without course) is not. The student sees none of them.
  *
  * @package    local_alertatemprana
  * @copyright  2026 jbulies
@@ -37,6 +38,21 @@ class guidenotes {
     public const MAXLENGTH = 2000;
     /** @var int Time during which the author can correct or delete their note. */
     public const EDITWINDOW = DAYSECS;
+    /** @var int Days during which a note of the tutor waits on the follow-up page of the teacher. */
+    public const RECENTDAYS = 14;
+
+    /** @var bool Whether a message of the last notice or note could not be sent (its warning is already on the page). */
+    private static $sendfailed = false;
+
+    /**
+     * Whether the message of the last notice or note could not be sent to somebody: its warning already says that the text was
+     * saved, so the page must not say as well that it was sent.
+     *
+     * @return bool
+     */
+    public static function send_failed(): bool {
+        return self::$sendfailed;
+    }
 
     /**
      * Who receives a notice about the student: their current class tutors or, if they have none, the year coordinator.
@@ -127,19 +143,57 @@ class guidenotes {
             'timecreated' => time(),
         ]);
         $url = new \moodle_url('/local/alertatemprana/global.php', ['userid' => $student->id]);
-        foreach ($recipients['users'] as $to) {
-            $lang = !empty($to->lang) && get_string_manager()->translation_exists($to->lang) ? $to->lang : current_language();
-            $previous = force_current_language($lang);
+        self::send($recipients['users'], $course, $url, 'guidenotice', function () use ($course, $student): array {
+            global $USER;
             $a = (object) ['teacher' => fullname($USER), 'student' => fullname($student),
                 'course' => format_string($course->fullname), 'brigade' => brigades::label((int) $course->id, (int) $student->id)];
-            $subject = get_string('notice_subject', 'local_alertatemprana', $a);
-            $body = get_string('notice_body', 'local_alertatemprana', $a) . "\n\n" . $text;
-            $linkname = get_string('notice_link', 'local_alertatemprana');
+            return [
+                get_string('notice_subject', 'local_alertatemprana', $a),
+                get_string('notice_body', 'local_alertatemprana', $a),
+                get_string('notice_link', 'local_alertatemprana'),
+            ];
+        }, $text, 'notice_sendfailed');
+        \local_alertatemprana\event\guide_note_created::create([
+            'context' => \context_course::instance((int) $course->id),
+            'objectid' => $id,
+            'relateduserid' => (int) $student->id,
+            'other' => ['kind' => self::KIND_NOTICE],
+        ])->trigger();
+        return $names;
+    }
+
+    /**
+     * Sends a notice or a note as a Moodle message, to each recipient in their language.
+     *
+     * @param \stdClass[] $users
+     * @param \stdClass $course
+     * @param \moodle_url $url
+     * @param string $provider
+     * @param callable $texts Returns [subject, introduction, name of the link] in the current language.
+     * @param string $text What the person wrote.
+     * @param string $failed String shown if the message cannot be sent.
+     */
+    private static function send(
+        array $users,
+        \stdClass $course,
+        \moodle_url $url,
+        string $provider,
+        callable $texts,
+        string $text,
+        string $failed
+    ): void {
+        global $USER;
+        self::$sendfailed = false;
+        foreach ($users as $to) {
+            $lang = !empty($to->lang) && get_string_manager()->translation_exists($to->lang) ? $to->lang : current_language();
+            $previous = force_current_language($lang);
+            [$subject, $intro, $linkname] = $texts();
+            $body = $intro . "\n\n" . $text;
             force_current_language($previous);
 
             $message = new \core\message\message();
             $message->component = 'local_alertatemprana';
-            $message->name = 'guidenotice';
+            $message->name = $provider;
             $message->userfrom = $USER;
             $message->userto = $to;
             $message->courseid = (int) $course->id;
@@ -151,20 +205,161 @@ class guidenotes {
             $message->notification = 1;
             $message->contexturl = $url->out(false);
             $message->contexturlname = $linkname;
-            // The notice is already stored in the history: if sending fails (for example, email), a warning is shown.
+            // The text is already stored in the history: if sending fails (for example, email), a warning is shown.
             try {
                 message_send($message);
             } catch (\Throwable $e) {
-                \core\notification::warning(get_string('notice_sendfailed', 'local_alertatemprana', fullname($to)));
+                self::$sendfailed = true;
+                \core\notification::warning(get_string($failed, 'local_alertatemprana', fullname($to)));
             }
         }
-        \local_alertatemprana\event\guide_note_created::create([
-            'context' => \context_course::instance((int) $course->id),
-            'objectid' => $id,
-            'relateduserid' => (int) $student->id,
-            'other' => ['kind' => self::KIND_NOTICE],
-        ])->trigger();
-        return $names;
+    }
+
+    /**
+     * Who receives a note about the student in a course: the teacher who carries the case (whoever recorded the last
+     * follow-up, risk file, measure or notice) or, if nobody does or they no longer teach there, the teachers who receive
+     * the alerts of the course. With separate groups, only those who see the student.
+     *
+     * @param \stdClass $course
+     * @param int $studentid
+     * @param int $exclude User who must not receive it (the sender).
+     * @return \stdClass[] userid => user; empty if there is nobody to notify (for example, the sender carries the case).
+     */
+    public static function teachers(\stdClass $course, int $studentid, int $exclude = 0): array {
+        global $DB;
+        $cid = (int) $course->id;
+        $context = \context_course::instance($cid);
+        $last = [0, 0];
+        $p = ['c' => $cid, 'u' => $studentid];
+        foreach (
+            [['fup', 'authorid', 'timecreated', ''], ['exp', 'usermodified', 'timemodified', ''],
+                ['med', 'usermodified', 'timemodified', ''],
+                ['gnote', 'authorid', 'timecreated', " AND kind = '" . self::KIND_NOTICE . "' AND timecreated > "
+                    . cycle::purged($cid)]] as [$table, $author, $time, $and]
+        ) {
+            $sql = "SELECT $author AS author, $time AS t FROM {local_alertatemprana_$table}
+                     WHERE courseid = :c AND userid = :u AND $author > 0$and
+                  ORDER BY $time DESC, id DESC";
+            foreach ($DB->get_records_sql($sql, $p, 0, 1) as $r) {
+                $last = (int) $r->t > $last[1] ? [(int) $r->author, (int) $r->t] : $last;
+            }
+        }
+        $sees = function (int $uid) use ($course, $context, $studentid): bool {
+            $ids = helper::allowed_userids($course, $context, $uid);
+            return $ids === null || in_array($studentid, $ids);
+        };
+        $users = [];
+        if ($last[0] && is_enrolled($context, $last[0], 'local/alertatemprana:followup', true) && $sees($last[0])) {
+            $users = $DB->get_records('user', ['id' => $last[0], 'deleted' => 0, 'suspended' => 0]);
+        }
+        // Also if the account of whoever carried the case is suspended: the note must reach somebody.
+        if (!$users) {
+            $users = array_filter(
+                get_enrolled_users($context, 'local/alertatemprana:receivealerts', 0, 'u.*', null, 0, 0, true),
+                fn($u) => !$u->suspended && $sees((int) $u->id)
+            );
+        }
+        unset($users[$exclude]);
+        return $users;
+    }
+
+    /**
+     * Role with which each note was written: class tutor or year coordinator of the student ('' = another person).
+     *
+     * @param \stdClass[] $notes
+     * @return string[] "author-student" => role
+     */
+    private static function author_roles(array $notes): array {
+        global $DB;
+        if (!$notes) {
+            return [];
+        }
+        [$ain, $aparams] = $DB->get_in_or_equal(array_unique(array_column($notes, 'authorid')), SQL_PARAMS_NAMED, 'a');
+        $appointments = [];
+        foreach ($DB->get_records_select(guides::TABLE, "userid $ain", $aparams) as $a) {
+            $appointments[(int) $a->userid][] = $a;
+        }
+        $cohorts = [];
+        if ($appointments) {
+            [$sin, $sparams] = $DB->get_in_or_equal(array_unique(array_column($notes, 'userid')), SQL_PARAMS_NAMED, 's');
+            foreach (helper::fetch("SELECT userid, cohortid FROM {cohort_members} WHERE userid $sin", $sparams) as $m) {
+                $cohorts[(int) $m->userid][(int) $m->cohortid] = guides::cohort_category((int) $m->cohortid);
+            }
+        }
+        $out = [];
+        foreach ($notes as $n) {
+            $role = '';
+            $mine = $cohorts[(int) $n->userid] ?? [];
+            foreach ($appointments[(int) $n->authorid] ?? [] as $a) {
+                if ($a->role === guides::ROLE_GUIDE && isset($mine[(int) $a->cohortid])) {
+                    $role = guides::ROLE_GUIDE;
+                    break;
+                }
+                if ($a->role === guides::ROLE_COORDINATOR && in_array((int) $a->categoryid, $mine)) {
+                    $role = guides::ROLE_COORDINATOR;
+                }
+            }
+            $out[$n->authorid . '-' . $n->userid] = $role;
+        }
+        return $out;
+    }
+
+    /**
+     * Name of the type of a notice or note: "Notice to the tutor", "Note of the tutor"…
+     *
+     * @param \stdClass $note
+     * @param string[] $roles From author_roles().
+     * @return string
+     */
+    private static function kind_label(\stdClass $note, array $roles): string {
+        if ($note->kind === self::KIND_NOTICE) {
+            return get_string('gnote_kind_notice', 'local_alertatemprana');
+        }
+        $role = $roles[$note->authorid . '-' . $note->userid] ?? '';
+        return get_string($role === '' ? 'gnote_kind_note' : 'gnote_kind_note_' . $role, 'local_alertatemprana');
+    }
+
+    /**
+     * Notices and notes of the current cycle of a course, as actions of the case (for its teachers). The text of a notice is
+     * only for whoever wrote it: the others see that it was sent.
+     *
+     * @param int $courseid
+     * @param int[]|null $userids Students (null = all of the course).
+     * @return array[] Same shape as casehistory::events().
+     */
+    public static function course_events(int $courseid, ?array $userids = null): array {
+        global $DB, $USER;
+        $where = 'courseid = :c AND timecreated > :since';
+        $params = ['c' => $courseid, 'since' => cycle::purged($courseid)];
+        $notes = $DB->get_records_select(self::TABLE, $where, $params);
+        if ($userids !== null) {
+            $flip = array_flip($userids);
+            $notes = array_filter($notes, fn($n) => isset($flip[$n->userid]));
+        }
+        $roles = self::author_roles(array_filter($notes, fn($n) => $n->kind === self::KIND_NOTE));
+        $out = [];
+        foreach ($notes as $n) {
+            $notice = $n->kind === self::KIND_NOTICE;
+            $out[] = [
+                'type' => $notice ? 'notice' : 'tutornote',
+                'id' => (int) $n->id,
+                'time' => (int) $n->timecreated,
+                'created' => (int) $n->timecreated,
+                'userid' => (int) $n->userid,
+                'courseid' => $courseid,
+                'status' => $notice ? 'notice' : 'tutornote',
+                'label' => self::kind_label($n, $roles),
+                'text' => !$notice || (int) $n->authorid === (int) $USER->id ? (string) $n->message : '',
+                'to' => (string) $n->recipients,
+                'authorid' => (int) $n->authorid,
+                'messagesent' => false,
+                'review' => 0,
+                'score' => null,
+                'level' => null,
+                'overdue' => false,
+            ];
+        }
+        return $out;
     }
 
     /**
@@ -194,22 +389,48 @@ class guidenotes {
     }
 
     /**
-     * Saves a note of the tutor.
+     * Saves a note of the tutor. About a course, it is sent to the teacher who carries the case and all the teachers of the
+     * course read it; without a course, it is private.
      *
      * @param int $studentid
      * @param string $text
+     * @param \stdClass|null $course
      * @return int
      */
-    public static function add_note(int $studentid, string $text): int {
+    public static function add_note(int $studentid, string $text, ?\stdClass $course = null): int {
         global $DB, $USER;
-        $id = (int) $DB->insert_record(self::TABLE, (object) [
+        $text = \core_text::substr(trim($text), 0, self::MAXLENGTH);
+        self::$sendfailed = false;
+        $users = $course ? self::teachers($course, $studentid, (int) $USER->id) : [];
+        $note = (object) [
             'userid' => $studentid,
             'authorid' => (int) $USER->id,
-            'courseid' => 0,
+            'courseid' => $course ? (int) $course->id : 0,
             'kind' => self::KIND_NOTE,
-            'message' => \core_text::substr(trim($text), 0, self::MAXLENGTH),
+            'message' => $text,
+            'recipients' => $users ? \core_text::substr(self::names($users), 0, 255) : null,
             'timecreated' => time(),
-        ]);
+        ];
+        $id = (int) $DB->insert_record(self::TABLE, $note);
+        if ($users) {
+            $student = \core_user::get_user($studentid, '*', MUST_EXIST);
+            $role = self::author_roles([$note])[$note->authorid . '-' . $studentid];
+            $url = helper::url((int) $course->id, 'student', ['userid' => $studentid]);
+            $url->set_anchor('lat-case');
+            self::send($users, $course, $url, 'tutornote', function () use ($course, $student, $role): array {
+                global $USER;
+                $author = fullname($USER);
+                if ($role !== '') {
+                    $author .= ' (' . \core_text::strtolower(get_string('guide_role_' . $role, 'local_alertatemprana')) . ')';
+                }
+                $a = (object) ['author' => $author, 'student' => fullname($student), 'course' => format_string($course->fullname)];
+                return [
+                    get_string('tnote_subject', 'local_alertatemprana', $a),
+                    get_string('tnote_body', 'local_alertatemprana', $a),
+                    get_string('tnote_link', 'local_alertatemprana'),
+                ];
+            }, $text, 'gnote_sendfailed');
+        }
         \local_alertatemprana\event\guide_note_created::create([
             'context' => \context_system::instance(),
             'objectid' => $id,
@@ -220,15 +441,25 @@ class guidenotes {
     }
 
     /**
-     * The user can correct or delete the note: it is theirs, it is a note (not a notice, which was already sent), 24 hours
-     * have not passed and they are still the student's tutor or year coordinator.
+     * Names of several people, separated by commas.
+     *
+     * @param \stdClass[] $users
+     * @return string
+     */
+    public static function names(array $users): string {
+        return implode(', ', array_map(fn($u) => fullname($u), $users));
+    }
+
+    /**
+     * The user can correct or delete the note: it is theirs, it is private (a notice or a note about a course was already
+     * sent), 24 hours have not passed and they are still the student's tutor or year coordinator.
      *
      * @param \stdClass $note
      * @return bool
      */
     public static function can_edit(\stdClass $note): bool {
         global $USER;
-        return $note->kind === self::KIND_NOTE && (int) $note->authorid === (int) $USER->id
+        return $note->kind === self::KIND_NOTE && !(int) $note->courseid && (int) $note->authorid === (int) $USER->id
             && time() - (int) $note->timecreated < self::EDITWINDOW && self::can_write((int) $note->userid);
     }
 
@@ -297,8 +528,7 @@ class guidenotes {
             return [];
         }
         $authors = $DB->get_records_list('user', 'id', array_unique(array_column($records, 'authorid')));
-        $courseids = array_filter(array_unique(array_column($records, 'courseid')));
-        $courses = $courseids ? $DB->get_records_list('course', 'id', $courseids, '', 'id, shortname') : [];
+        $roles = self::author_roles(array_filter($records, fn($r) => $r->kind === self::KIND_NOTE));
         $out = [];
         $fmt = get_string('strftimedatetimeshort', 'langconfig');
         foreach ($records as $r) {
@@ -311,12 +541,15 @@ class guidenotes {
                 'until' => $canedit ? userdate((int) $r->timecreated + self::EDITWINDOW, $fmt) : '',
                 'edited' => (int) ($r->timemodified ?? 0) > 0 ? userdate((int) $r->timemodified, $fmt) : '',
                 'notice' => $notice,
-                'kind' => get_string('gnote_kind_' . $r->kind, 'local_alertatemprana'),
+                'status' => self::kind_label($r, $roles),
+                'statusclass' => $notice ? 'lat-st-notice' : 'lat-st-tutornote',
                 'author' => isset($authors[$r->authorid]) ? fullname($authors[$r->authorid]) : '-',
-                'course' => isset($courses[$r->courseid]) ? format_string($courses[$r->courseid]->shortname) : '',
-                'date' => userdate((int) $r->timecreated, get_string('strftimedatetimeshort', 'langconfig')),
-                'text' => format_text((string) $r->message, FORMAT_PLAIN),
-                'recipients' => (string) $r->recipients,
+                'courseid' => (int) $r->courseid,
+                'time' => (int) $r->timecreated,
+                'date' => userdate((int) $r->timecreated, $fmt),
+                'note' => s((string) $r->message),
+                'hasnote' => true,
+                'to' => (string) $r->recipients,
             ];
         }
         return $out;
@@ -352,9 +585,10 @@ class guidenotes {
      */
     public static function last_notice(int $courseid, int $studentid): ?\stdClass {
         global $DB;
-        $records = $DB->get_records(
+        $records = $DB->get_records_select(
             self::TABLE,
-            ['courseid' => $courseid, 'userid' => $studentid, 'kind' => self::KIND_NOTICE],
+            'courseid = :c AND userid = :u AND kind = :k AND timecreated > :since',
+            ['c' => $courseid, 'u' => $studentid, 'k' => self::KIND_NOTICE, 'since' => cycle::purged($courseid)],
             'timecreated DESC, id DESC',
             '*',
             0,
